@@ -1,11 +1,14 @@
 const CACHE_PREFIX = 'examlab-v2-';
-const CACHE_NAME = `${CACHE_PREFIX}cache-1`;
+const CACHE_NAME = `${CACHE_PREFIX}cache-2`;
 const CORE_FILES = [
   './', './index.html', './manifest.json', './css/style.css',
   './js/storage.js', './js/parser.js', './js/exam-engine.js', './js/charts.js', './js/app.js', './js/motion.js',
   './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png',
   './assets/media/hero-poster.jpg', './assets/media/celebration-poster.jpg',
-  './data/exams.json', './data/questions/network.json', './data/questions/web.json', './data/questions/general.json'
+  './data/exams.json',
+  './data/questions/Thue_99_cau_loc_trung_ExamLab.json',
+  './data/questions/Lich_su_Dang_69_cau_ExamLab.json',
+  './data/questions/Lich_su_Dang_cuoi_ki_81_cau_thu_tu_goc_ExamLab.json'
 ];
 
 self.addEventListener('install', event => {

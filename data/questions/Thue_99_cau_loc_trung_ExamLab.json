@@ -1,0 +1,1296 @@
+{
+  "id": "thue-99-cau-loc-trung",
+  "title": "Ngân hàng câu hỏi trắc nghiệm Thuế (99 câu đã lọc trùng)",
+  "category": "Thuế",
+  "difficulty": "Trung bình",
+  "durationMinutes": 60,
+  "questions": [
+    {
+      "id": "thue-001",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Anh Hậu nộp thuế GTGT theo phương pháp khấu trừ trong lĩnh vực xây dựng, trong kỳ mua 350 lít dầu phục vụ công trình với giá thanh toán 5.500.000 đồng. Nhận định nào sau đây là ĐÚNG?",
+      "options": [
+        "Thuế GTGT đầu vào của dầu là 550.000 đồng.",
+        "Thuế GTGT đầu vào của dầu là 5.000.000 đồng.",
+        "Thuế GTGT đầu vào của dầu không được khấu trừ.",
+        "Thuế GTGT đầu vào của dầu được khấu trừ."
+      ],
+      "answerIndex": 3,
+      "explanation": "Dầu mua về phục vụ trực tiếp công trình xây dựng (hoạt động chịu thuế GTGT) của doanh nghiệp nộp thuế theo phương pháp khấu trừ nên thuế GTGT đầu vào được khấu trừ. Lưu ý: giá chưa thuế = 5.500.000 / 1,1 = 5.000.000 đồng và thuế GTGT đầu vào = 500.000 đồng (nên A, B sai)."
+    },
+    {
+      "id": "thue-002",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Anh Hậu nộp thuế GTGT theo phương pháp khấu trừ, thuộc lĩnh vực xây dựng, trong kỳ mua 01 thiết bị chịu thuế GTGT 10% trị giá thanh toán 8,8 tỷ đồng. Công ty thuê DNTN Thế Nam vận chuyển về kho đơn vị. Biết, công ty đã nhận được hóa đơn GTGT và thanh toán đầy đủ qua ngân hàng các khoản. Nhận định nào sau đây là SAI?",
+      "options": [
+        "Thuế GTGT đầu vào của dịch vụ vận chuyển được khấu trừ.",
+        "Thuế GTGT đầu vào của thiết bị được khấu trừ.",
+        "Thuế GTGT đầu vào của thiết bị theo hóa đơn là 800 triệu đồng.",
+        "Thuế GTGT đầu vào của dịch vụ vận chuyển không được khấu trừ."
+      ],
+      "answerIndex": 3,
+      "explanation": "Cả thiết bị (thuế GTGT = 8,8 tỷ / 1,1 × 10% = 800 triệu đồng) và dịch vụ vận chuyển đều phục vụ sản xuất kinh doanh chịu thuế GTGT, có đủ hóa đơn GTGT và chứng từ thanh toán qua ngân hàng nên đều được khấu trừ. Do đó nhận định D là sai."
+    },
+    {
+      "id": "thue-003",
+      "topic": "Thuế GTGT",
+      "text": "Trường hợp nào sau đây, doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ thỏa mãn điều kiện khấu trừ thuế GTGT?",
+      "options": [
+        "Công ty Minh Khánh đã nhận Hóa đơn bán hàng của hàng hóa mua từ đơn vị nộp thuế GTGT theo phương pháp trực tiếp.",
+        "Công ty Minh Khánh đã nộp thuế GTGT của hàng nhập khẩu và thanh toán bằng hình thức nộp tiền mặt vào tài khoản người bán đối với hóa đơn có tổng giá thanh toán trên 20 triệu đồng.",
+        "Công ty Minh Khánh chưa nộp thuế GTGT của hàng nhập khẩu.",
+        "Công ty Minh Khánh đã nhận Hóa đơn GTGT mua hàng hóa và thanh toán bằng chuyển khoản."
+      ],
+      "answerIndex": 3,
+      "explanation": "Điều kiện khấu trừ thuế GTGT đầu vào: có hóa đơn GTGT hợp pháp (hoặc chứng từ nộp thuế GTGT khâu nhập khẩu) và có chứng từ thanh toán không dùng tiền mặt (chuyển khoản) đối với hàng hóa, dịch vụ mua vào từ 20 triệu đồng trở lên."
+    },
+    {
+      "id": "thue-004",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Hồng Vân chuyên sản xuất điều hòa có công suất từ 90.000 BTU trở xuống (chịu thuế GTGT 10%; thuế TTĐB 10%). Trong kỳ, bán 1.000 chiếc điều hòa cho siêu thị điện máy Xanh với đơn giá chưa thuế GTGT trên hóa đơn GTGT là 2.200.000 đồng/chiếc. Nhận định nào sau đây là đúng?",
+      "options": [
+        "Siêu thị điện máy Xanh là đối tượng nộp thuế TTĐB.",
+        "Công ty Hồng Vân là đối tượng nộp thuế TTĐB.",
+        "1.000 chiếc điều hòa không chịu thuế TTĐB.",
+        "Giá tính thuế TTĐB của 1 chiếc điều hòa là 200.000 đồng."
+      ],
+      "answerIndex": 1,
+      "explanation": "Cơ sở trực tiếp sản xuất hàng hóa chịu thuế TTĐB (Công ty Hồng Vân) là người nộp thuế TTĐB. Lưu ý: giá tính thuế TTĐB của 1 chiếc là 2.200.000 / 1,1 = 2.000.000 đồng (200.000 đồng là tiền thuế TTĐB)."
+    },
+    {
+      "id": "thue-005",
+      "topic": "Thuế TNDN",
+      "text": "Công ty X nộp thuế GTGT theo phương pháp khấu trừ, trong năm N có doanh thu tính thuế: 90.000 trđ; giá vốn hàng bán: 60.000 trđ; lỗ năm N-1 là 1.000 trđ; thuế suất thuế TNDN là 20%. Xác định thuế thu nhập doanh nghiệp phải nộp năm N?",
+      "options": [
+        "18.000 triệu đồng",
+        "6.000 triệu đồng",
+        "6.200 triệu đồng",
+        "5.800 triệu đồng"
+      ],
+      "answerIndex": 3,
+      "explanation": "Thu nhập chịu thuế = 90.000 - 60.000 = 30.000 trđ. Thu nhập tính thuế sau khi chuyển lỗ = 30.000 - 1.000 = 29.000 trđ. Thuế TNDN phải nộp = 29.000 × 20% = 5.800 triệu đồng."
+    },
+    {
+      "id": "thue-006",
+      "topic": "Thuế TTĐB",
+      "text": "Đối tượng nào sau đây thuộc đối tượng chịu thuế TTĐB?",
+      "options": [
+        "Điều hòa từ 90.000 BTU trở xuống do Công ty Đại Ánh (tại Bình Dương) sản xuất và ủy thác cho Công ty Nam Minh xuất khẩu sang Lào.",
+        "Thuốc lá do Công ty thuốc lá Thăng Long sản xuất và xuất khẩu sang thị trường Châu Âu.",
+        "Điều hòa từ 90.000 BTU trở xuống do Công ty Đại Ánh (tại Bình Dương) sản xuất và bán cho khu phi thuế quan.",
+        "Thuốc lá do Công ty thuốc lá Thăng Long sản xuất và bán vào thị trường trong nước."
+      ],
+      "answerIndex": 3,
+      "explanation": "Hàng hóa do cơ sở sản xuất trực tiếp xuất khẩu, ủy thác xuất khẩu hoặc bán vào khu phi thuế quan (trừ ô tô dưới 24 chỗ) không chịu thuế TTĐB. Thuốc lá sản xuất và tiêu thụ trong nước thuộc đối tượng chịu thuế TTĐB."
+    },
+    {
+      "id": "thue-007",
+      "topic": "Thuế TNCN",
+      "text": "Chị Nguyễn Thị Mây phát sinh thu nhập từ tiền lương sau khi trừ bảo hiểm theo quy định là 25 triệu đồng/tháng; đăng ký 01 mẹ già ngoài độ tuổi lao động, không có thu nhập và 1 con nhỏ làm người phụ thuộc. Chị Mây không đóng góp khoản từ thiện nào. Nhận định nào sau đây là ĐÚNG?",
+      "options": [
+        "Chị Mây được miễn thuế TNCN từ tiền lương.",
+        "Chị Mây chỉ được giảm trừ cho người phụ thuộc (1 con nhỏ) 4.400.000 đồng/tháng.",
+        "Chị Mây phát sinh nghĩa vụ thuế TNCN từ tiền lương.",
+        "Chị Mây không phát sinh nghĩa vụ thuế TNCN từ tiền lương."
+      ],
+      "answerIndex": 2,
+      "explanation": "Tổng giảm trừ gia cảnh của chị Mây = 11 triệu (bản thân) + 2 × 4,4 triệu (2 người phụ thuộc) = 19,8 triệu đồng/tháng. Vì thu nhập 25 triệu > 19,8 triệu (TNTT = 5,2 triệu) nên chị Mây phát sinh nghĩa vụ thuế TNCN từ tiền lương."
+    },
+    {
+      "id": "thue-008",
+      "topic": "Thuế GTGT",
+      "text": "Tại doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ: Thuế GTGT đầu vào là 3.000 trđ, trong đó thuế GTGT đầu vào được khấu trừ là 2.800 trđ; thuế GTGT đầu ra là 4.800 trđ. Tính thuế GTGT phải nộp?",
+      "options": [
+        "2.000 triệu đồng",
+        "2.800 triệu đồng",
+        "0 đồng",
+        "1.800 triệu đồng"
+      ],
+      "answerIndex": 0,
+      "explanation": "Thuế GTGT phải nộp = Thuế GTGT đầu ra - Thuế GTGT đầu vào được khấu trừ = 4.800 - 2.800 = 2.000 triệu đồng."
+    },
+    {
+      "id": "thue-009",
+      "topic": "Thuế TNCN",
+      "text": "Thu nhập nào sau đây là thu nhập miễn thuế TNCN?",
+      "options": [
+        "Thu nhập từ kinh doanh cá đông lạnh do chị Ánh mua và phân phối, doanh thu ước tính 300 trđ/năm.",
+        "Thu nhập từ dịch vụ chăm sóc sắc đẹp 400 trđ/năm của chị Nguyễn Thị Minh.",
+        "Thu nhập từ kinh doanh dịch vụ vận chuyển 210 trđ/năm của anh Trần Văn Hạnh.",
+        "Thu nhập từ kinh doanh cá đông lạnh do cá nhân tự đánh bắt và bán."
+      ],
+      "answerIndex": 3,
+      "explanation": "Thu nhập của hộ gia đình, cá nhân trực tiếp sản xuất nông nghiệp, lâm nghiệp, làm muối, nuôi trồng, đánh bắt thủy sản chưa qua chế biến hoặc chỉ qua sơ chế thông thường (như tự đánh bắt, đông lạnh và bán) được miễn thuế TNCN."
+    },
+    {
+      "id": "thue-010",
+      "topic": "Thuế XNK",
+      "text": "Ngày 16/05/201X Công ty Cổ phần Minh Anh nộp thuế nhập khẩu của 5.000 sản phẩm A từ Mỹ; giá mua theo điều kiện CIF là 10 USD/sp; tỷ giá 1 USD = 22.500 VND; thuế suất thuế nhập khẩu 20%. Biết qua kiểm tra hải quan, số lượng thực nhập khẩu là 4.950 sản phẩm. Hao hụt định mức 0%. Số thuế nhập khẩu công ty cổ phần Minh Anh được hoàn lại là:",
+      "options": [
+        "112.500.000 đồng",
+        "Công ty cổ phần Minh Anh không được hoàn thuế nhập khẩu",
+        "2.250.000 đồng",
+        "110.250.000 đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Số lượng hàng thực nhập ít hơn số lượng đã nộp thuế là 5.000 - 4.950 = 50 sản phẩm. Số thuế nhập khẩu được hoàn lại = 50 × 10 USD × 22.500 VND × 20% = 2.250.000 đồng."
+    },
+    {
+      "id": "thue-011",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty TNHH Sao Mai tại Hải Phòng nhập khẩu 5.000 két bia đen mua từ công ty SWF tại Đức. Sau đó, Công ty TNHH Sao Mai bán 1.000 két bia cho Công ty cổ phần Mây An tại Hà Nội. Nhận định nào sau đây là sai?",
+      "options": [
+        "Công ty SWF không thuộc đối tượng nộp thuế tiêu thụ đặc biệt tại Việt Nam.",
+        "Công ty cổ phần Mây An là đối tượng nộp thuế tiêu thụ đặc biệt tại Việt Nam.",
+        "Công ty TNHH Sao Mai là đối tượng nộp thuế tiêu thụ đặc biệt tại Việt Nam.",
+        "Công ty cổ phần Mây An không thuộc đối tượng nộp thuế tiêu thụ đặc biệt tại Việt Nam."
+      ],
+      "answerIndex": 1,
+      "explanation": "Đối tượng nộp thuế TTĐB là tổ chức, cá nhân sản xuất, nhập khẩu hàng hóa chịu thuế TTĐB (Công ty TNHH Sao Mai). Công ty cổ phần Mây An chỉ mua lại bia trong nước để kinh doanh thương mại nên không phải đối tượng nộp thuế TTĐB; do đó B là nhận định sai."
+    },
+    {
+      "id": "thue-012",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Sao Mai tại Hải Phòng nhập khẩu 5.000 két bia đen mua từ công ty SWF tại Đức. Hàng đã làm thủ tục Hải quan tại cảng Hải Phòng. Sau đó công ty TNHH Sao Mai thuê công ty Nam Hà vận chuyển lô hàng trên bằng đường biển về Cửa Lò để nhập kho đơn vị. Nhận định nào sau đây là đúng?",
+      "options": [
+        "Giá tính thuế NK được xác định tại Cửa Lò",
+        "Giá tính thuế NK được xác định tại cảng Hải Phòng",
+        "Công ty TNHH Sao Mai phát sinh nghĩa vụ thuế NK đồng thời tại 2 điểm: Cảng Cửa Lò và Cảng Hải Phòng",
+        "Giá tính thuế NK xác định là giá mua chưa bao gồm chi phí vận chuyển và bảo hiểm quốc tế tại cửa khẩu nhập cuối cùng"
+      ],
+      "answerIndex": 1,
+      "explanation": "Trị giá tính thuế hàng nhập khẩu là giá thực tế phải trả tính đến cửa khẩu nhập đầu tiên (cảng Hải Phòng, nơi hàng làm thủ tục hải quan nhập khẩu)."
+    },
+    {
+      "id": "thue-013",
+      "topic": "Thuế XNK",
+      "text": "Cty TNHH Hải Minh NK 50.000 chai rượu mua từ cty JOK tại Úc. Hàng đã làm thủ tục Hải quan tại cảng Cam Ranh. Công ty TNHH Hải Minh thuê vận chuyển lô hàng trên về kho đơn vị. Nhận định nào sau đây là sai theo quy định của pháp luật về thuế tại VN?",
+      "options": [
+        "Công ty TNHH Hải Minh là đối tượng nộp thuế NK, thuế TTĐB, thuế GTGT.",
+        "Công ty JOK là đối tượng nộp thuế XK tại VN.",
+        "50.000 chai rượu chịu thuế NK, thuế TTĐB, thuế GTGT.",
+        "Thuế NK được xác định tại Cam Ranh."
+      ],
+      "answerIndex": 1,
+      "explanation": "Công ty JOK ở nước ngoài (Úc) là bên bán hàng xuất khẩu sang Việt Nam, không phải đối tượng nộp thuế xuất khẩu tại Việt Nam. Do đó nhận định B là sai."
+    },
+    {
+      "id": "thue-014",
+      "topic": "Thuế TTĐB",
+      "text": "Đối tượng nào sau đây không phải là đối tượng chịu thuế TTĐB?",
+      "options": [
+        "Thuốc lá do Siêu thị X tại Hải Phòng nhập khẩu từ nước ngoài về Việt Nam.",
+        "30 gà do Doanh nghiệp Ánh Hào sản xuất và xuất khẩu sang thị trường nước ngoài.",
+        "Thuốc lá do công ty Bình An sản xuất và bán vào thị trường trong nước.",
+        "30 gà do Doanh nghiệp Ánh Hào sản xuất và bán vào thị trường trong nước."
+      ],
+      "answerIndex": 1,
+      "explanation": "Hàng hóa do cơ sở sản xuất trực tiếp xuất khẩu ra nước ngoài (và bản thân sản phẩm gia cầm không nằm trong danh mục chịu thuế TTĐB) không thuộc đối tượng chịu thuế TTĐB. (Theo đáp án Azota là B; lưu ý trong đề gốc chữ '30 gà' khả năng là lỗi gõ từ 'bài lá' / 'bia lon' hoặc tương tự)."
+    },
+    {
+      "id": "thue-015",
+      "topic": "Thuế TNDN",
+      "text": "Công ty X nộp thuế GTGT theo phương pháp khấu trừ, doanh thu tính thuế: 90.000 trđ; giá vốn hàng bán: 60.000 trđ; lương nhân viên bán hàng và quản lý doanh nghiệp theo quy định: 3.000 triệu đồng; chi phí khấu hao theo quy định: 2.000 triệu đồng; thuế suất thuế TNDN là 20%. Xác định thu nhập tính thuế TNDN?",
+      "options": [
+        "27.000 triệu đồng",
+        "28.000 triệu đồng",
+        "75.000 triệu đồng",
+        "25.000 triệu đồng"
+      ],
+      "answerIndex": 3,
+      "explanation": "Thu nhập tính thuế TNDN = Doanh thu tính thuế - Tổng chi phí được trừ = 90.000 - (60.000 + 3.000 + 2.000) = 25.000 triệu đồng."
+    },
+    {
+      "id": "thue-016",
+      "topic": "Thuế TNCN",
+      "text": "Ông Nathan quốc tịch Mỹ đến Việt Nam từ 01/01/N đến 20/5/N, phát sinh thu nhập từ kinh doanh sản phẩm công nghệ tại Việt Nam là 1 tỷ đồng. Nhận định nào sau đây là ĐÚNG theo quy định pháp luật về thuế TNCN tại Việt Nam?",
+      "options": [
+        "Ông Nathan là cá nhân cư trú tại Việt Nam.",
+        "Thu nhập từ kinh doanh sản phẩm công nghệ phát sinh tại Mỹ của Ông Nathan thuộc khoản thu nhập chịu thuế TNCN tại Việt Nam.",
+        "Ông Nathan là cá nhân không cư trú tại Việt Nam.",
+        "Ông Nathan phát sinh nghĩa vụ thuế TNCN cho thu nhập phát sinh trong và ngoài lãnh thổ Việt Nam."
+      ],
+      "answerIndex": 2,
+      "explanation": "Từ 01/01/N đến 20/5/N chỉ khoảng 140–141 ngày (< 183 ngày trong năm dương lịch) và không có thông tin nơi ở thường xuyên tại Việt Nam, nên ông Nathan là cá nhân không cư trú tại Việt Nam (chỉ nộp thuế TNCN đối với thu nhập phát sinh tại Việt Nam)."
+    },
+    {
+      "id": "thue-017",
+      "topic": "Thuế TNDN",
+      "text": "Doanh nghiệp Minh Tài nộp thuế GTGT theo phương pháp khấu trừ, khoản chi nào sau đây là khoản chi \"không được trừ\" khi xác định thu nhập chịu thuế TNDN?",
+      "options": [
+        "Chi tiền lương của chủ doanh nghiệp tư nhân.",
+        "Chi tiền lương cho người lao động theo đúng quy định.",
+        "Chi mua thiết bị tài trợ cho trạm y tế tại huyện Quế Phong có đầy đủ hóa đơn, chứng từ.",
+        "Chi mua máy tính tài trợ trường tiểu học tại huyện Kỳ Sơn có đầy đủ hóa đơn, chứng từ."
+      ],
+      "answerIndex": 0,
+      "explanation": "Tiền lương, tiền công của chủ doanh nghiệp tư nhân hoặc chủ công ty TNHH một thành viên do cá nhân làm chủ không được tính vào chi phí được trừ khi xác định thu nhập chịu thuế TNDN. Tài trợ y tế và giáo dục có đủ hồ sơ, hóa đơn được trừ."
+    },
+    {
+      "id": "thue-018",
+      "topic": "Thuế XNK",
+      "text": "Ngày 05/11/201X Công ty TNHH Minh Hải xuất khẩu 20.000 sản phẩm X sang Mỹ và nộp số thuế xuất khẩu là 200 triệu đồng. Ngày 25/12/20XX, Công ty TNHH Minh Hải tái nhập 1.000 sản phẩm X do khách hàng trả lại. Hàng đã làm thủ tục hải quan và nhập kho đơn vị. Nhận định nào sau đây là đúng?",
+      "options": [
+        "Công ty TNHH Minh Hải được hoàn thuế nhập khẩu 10 triệu đồng khi tái nhập 10.000 sản phẩm.",
+        "Công ty TNHH Minh Hải được hoàn thuế xuất khẩu 10 triệu đồng khi tái nhập 1.000 sản phẩm.",
+        "Công ty TNHH Minh Hải không được hoàn thuế xuất khẩu khi tái nhập 1.000 sản phẩm.",
+        "Công ty TNHH Minh Hải phải nộp thuế nhập khẩu khi tái nhập 1.000 sản phẩm."
+      ],
+      "answerIndex": 1,
+      "explanation": "Hàng hóa đã xuất khẩu nhưng phải tái nhập do khách hàng trả lại được hoàn thuế xuất khẩu đã nộp tương ứng với số lượng thực tế tái nhập và không phải nộp thuế nhập khẩu: 200 triệu × (1.000 / 20.000) = 10 triệu đồng."
+    },
+    {
+      "id": "thue-019",
+      "topic": "Thuế GTGT",
+      "text": "Đối tượng nào sau đây chịu thuế GTGT?",
+      "options": [
+        "Tôm tươi do người nông dân nuôi và bán cho công ty CMX tại Cà Mau.",
+        "Nước uống có gas bán tại siêu thị Vinmart.",
+        "Hàng nhận viện trợ nhân đạo, viện trợ không hoàn lại.",
+        "Cá hồi đông lạnh do công ty Nam Anh nhập khẩu bán vào trong nước."
+      ],
+      "answerIndex": 1,
+      "explanation": "Nước uống có gas là sản phẩm đã qua chế biến công nghiệp nên thuộc đối tượng chịu thuế GTGT (thuế suất 10%). Các phương án còn lại là thủy sản chưa qua chế biến ở khâu tự sản xuất/nhập khẩu hoặc hàng viện trợ nhân đạo không chịu thuế GTGT."
+    },
+    {
+      "id": "thue-020",
+      "topic": "Thuế GTGT",
+      "text": "Công ty TNHH An Nam chuyên sản xuất bia chịu thuế TTĐB 65%, chịu thuế GTGT 10%. Trong kỳ, xuất kho bia để bán cho khách hàng, biết tổng giá thanh toán là 770.000.000 đồng. Thuế GTGT đầu vào của nguyên liệu và dịch vụ mua trong kỳ được khấu trừ là 20.000.000 đồng. Tính thuế GTGT phải nộp trong kỳ?",
+      "options": [
+        "70.000.000 đồng",
+        "90.000.000 đồng",
+        "42.727.273 đồng",
+        "50.000.000 đồng"
+      ],
+      "answerIndex": 3,
+      "explanation": "Giá tính thuế GTGT = 770.000.000 / (1 + 10%) = 700.000.000 đồng → Thuế GTGT đầu ra = 700.000.000 × 10% = 70.000.000 đồng. Thuế GTGT phải nộp = 70.000.000 - 20.000.000 = 50.000.000 đồng."
+    },
+    {
+      "id": "thue-021",
+      "topic": "Thuế GTGT",
+      "text": "Tại doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ, chuyên kinh doanh đồ nội thất: Thuế GTGT của hàng nhập khẩu đã nộp là 100 trđ; Thuế GTGT của hàng hóa mua trong nước là 300 trđ (đã có Hóa đơn GTGT và thanh toán bằng chuyển khoản); Thuế GTGT đầu ra là 500 trđ. Tính thuế GTGT phải nộp?",
+      "options": [
+        "200 triệu đồng",
+        "400 triệu đồng",
+        "300 triệu đồng",
+        "100 triệu đồng"
+      ],
+      "answerIndex": 3,
+      "explanation": "Tổng thuế GTGT đầu vào được khấu trừ = 100 + 300 = 400 trđ. Thuế GTGT phải nộp = 500 - 400 = 100 triệu đồng."
+    },
+    {
+      "id": "thue-022",
+      "topic": "Thuế TNCN",
+      "text": "Nhận định nào sau đây là ĐÚNG khi xác định thu nhập tính thuế TNCN từ tiền lương, tiền công của cá nhân cư trú?",
+      "options": [
+        "Giảm trừ cho bản thân người nộp thuế 11 trđ/người/tháng.",
+        "Giảm trừ cho bản thân người nộp thuế 9 trđ/người/tháng.",
+        "Giảm trừ cho bản thân người nộp thuế 4,4 trđ/người/tháng.",
+        "Giảm trừ cho bản thân người nộp thuế 3,6 trđ/người/tháng."
+      ],
+      "answerIndex": 0,
+      "explanation": "Theo Nghị quyết 954/2020/UBTVQH14 (áp dụng trong chương trình học), mức giảm trừ gia cảnh cho bản thân người nộp thuế là 11 triệu đồng/tháng (132 triệu đồng/năm) và cho mỗi người phụ thuộc là 4,4 triệu đồng/tháng."
+    },
+    {
+      "id": "thue-023",
+      "topic": "Thuế GTGT",
+      "text": "Tại doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ, chuyên kinh doanh đồ nội thất: Thuế GTGT của hàng nhập khẩu đã nộp là 400 trđ; Thuế GTGT đầu ra là 500 trđ. Tính thuế GTGT được khấu trừ?",
+      "options": [
+        "200 triệu đồng",
+        "400 triệu đồng",
+        "300 triệu đồng",
+        "100 triệu đồng"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thuế GTGT hàng nhập khẩu đã nộp (có chứng từ nộp thuế khâu nhập khẩu) được khấu trừ toàn bộ: 400 triệu đồng. (Lưu ý đề hỏi 'thuế GTGT được khấu trừ', không phải thuế GTGT phải nộp)."
+    },
+    {
+      "id": "thue-024",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Minh Hải mua 2.000 kg nguyên liệu X (chịu thuế TTĐB) từ cơ sở sản xuất An Hà. Trong kỳ, Minh Hải xuất toàn bộ số nguyên liệu X để sản xuất 2.000 sản phẩm Y (chịu thuế TTĐB). Biết thuế TTĐB của 2.000 kg nguyên liệu X là 300 trđ; thuế TTĐB của 1.000 sản phẩm Y đã bán ra trong nước là 500 trđ. Tính thuế TTĐB còn phải nộp cuối kỳ?",
+      "options": [
+        "200 triệu đồng",
+        "500 triệu đồng",
+        "350 triệu đồng",
+        "300 triệu đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Thuế TTĐB nguyên liệu được khấu trừ chỉ tính tương ứng với lượng sản phẩm Y đã bán ra trong kỳ: 300 × (1.000 / 2.000) = 150 trđ. Thuế TTĐB còn phải nộp = 500 - 150 = 350 triệu đồng."
+    },
+    {
+      "id": "thue-025",
+      "topic": "Thuế XNK",
+      "text": "Ngày 25/02/20XX, Công ty TNHH Hoàng Long ủy thác cho Công ty cổ phần Kim Tín thực hiện nhập khẩu 1 thiết bị từ Trung Quốc của công ty EVERAGE. Nhận định nào sau đây là sai?",
+      "options": [
+        "Công ty EVERAGE không phát sinh nghĩa vụ thuế nhập khẩu tại Việt Nam.",
+        "Thiết bị là đối tượng chịu thuế nhập khẩu tại Việt Nam.",
+        "Công ty EVERAGE là đối tượng nộp thuế nhập khẩu tại Việt Nam.",
+        "Công ty cổ phần Kim Tín là đối tượng nộp thuế nhập khẩu tại Việt Nam."
+      ],
+      "answerIndex": 2,
+      "explanation": "Trong nhập khẩu ủy thác, bên nhận ủy thác (Công ty cổ phần Kim Tín) là đối tượng nộp thuế nhập khẩu tại Việt Nam; công ty EVERAGE ở Trung Quốc là bên xuất khẩu nước ngoài nên không nộp thuế nhập khẩu tại Việt Nam → C sai."
+    },
+    {
+      "id": "thue-026",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Sao Mai nhập khẩu 10.000 két bia đen mua từ công ty SWF tại Đức. Biết bia chịu thuế nhập khẩu thuế suất 35%, thuế TTĐB thuế suất 65%; thuế GTGT thuế suất 10%. Nhận định nào sau đây là sai?",
+      "options": [
+        "Công ty SWF không phát sinh nghĩa vụ thuế nhập khẩu, thuế tiêu thụ đặc biệt, thuế giá trị gia tăng tại Việt Nam.",
+        "10.000 két bia đen là đối tượng chịu thuế nhập khẩu, thuế tiêu thụ đặc biệt, thuế giá trị gia tăng tại Việt Nam.",
+        "Công ty SWF là đối tượng nộp thuế nhập khẩu, thuế tiêu thụ đặc biệt, thuế giá trị gia tăng tại Việt Nam.",
+        "Công ty TNHH Sao Mai là đối tượng nộp thuế nhập khẩu, thuế tiêu thụ đặc biệt, thuế giá trị gia tăng."
+      ],
+      "answerIndex": 2,
+      "explanation": "Người nhập khẩu hàng hóa (Công ty TNHH Sao Mai) mới là người nộp thuế NK, TTĐB, GTGT khâu nhập khẩu tại Việt Nam; công ty SWF tại Đức không phải đối tượng nộp các loại thuế này tại Việt Nam → C sai."
+    },
+    {
+      "id": "thue-027",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Sao Mai nhập khẩu 5.000 két bia đen mua từ công ty SWF tại Đức, giá mua tại cửa khẩu nhập là 20 USD/két. Tỷ giá tính thuế 1 USD = 22.880 VND. Thuế suất thuế nhập khẩu 52%. Tính thuế nhập khẩu phải nộp phát sinh?",
+      "options": [
+        "1.160.016.000 đồng",
+        "2.230.800.000 đồng",
+        "1.189.760.000 đồng",
+        "2.288.000.000 đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Trị giá tính thuế NK (CIF) = 5.000 × 20 × 22.880 = 2.288.000.000 đồng. Thuế nhập khẩu phải nộp = 2.288.000.000 × 52% = 1.189.760.000 đồng."
+    },
+    {
+      "id": "thue-028",
+      "topic": "Thuế TTĐB",
+      "text": "Đối tượng nào sau đây thuộc đối tượng không chịu thuế TTĐB?",
+      "options": [
+        "Ô tô 4 chỗ ngồi có dung tích dưới 1.500 cm3 do Doanh nghiệp Ánh Hào nhập khẩu sau đó bán vào thị trường trong nước.",
+        "Ô tô 4 chỗ ngồi có dung tích dưới 1.500 cm3 do Công ty Vinfa (tại Hà Nội) sản xuất và bán vào thị trường Việt Nam.",
+        "Ô tô 4 chỗ ngồi có dung tích dưới 1.500 cm3 do Công ty Kim Liên mua từ nhà sản xuất tại Việt Nam để thực hiện hoạt động xuất khẩu, nhưng không xuất khẩu mà bán vào thị trường Việt Nam.",
+        "Ô tô 4 chỗ ngồi có dung tích dưới 1.500 cm3 do Công ty Vinfa (tại Hà Nội) sản xuất và xuất khẩu sang Mỹ."
+      ],
+      "answerIndex": 1,
+      "explanation": "Lưu ý đáp án: Trên Azota câu này đang tô xanh đáp án B, tuy nhiên theo đúng Luật Thuế TTĐB thì ô tô sản xuất và xuất khẩu ra nước ngoài (đáp án D) mới thuộc đối tượng KHÔNG chịu thuế TTĐB, còn ô tô bán vào thị trường Việt Nam (B) là đối tượng CHỊU thuế TTĐB."
+    },
+    {
+      "id": "thue-029",
+      "topic": "Thuế TNDN",
+      "text": "Doanh nghiệp Minh Tài nộp thuế GTGT theo phương pháp khấu trừ, có doanh thu từ bán hàng hóa trong nước chưa thuế GTGT 10% là 3.000 triệu đồng, doanh thu từ xuất khẩu chưa thuế GTGT 0% là 2.000 triệu đồng. Vậy doanh thu tính thuế TNDN là:",
+      "options": [
+        "5.000 triệu đồng",
+        "3.000 triệu đồng",
+        "3.300 triệu đồng",
+        "2.000 triệu đồng"
+      ],
+      "answerIndex": 0,
+      "explanation": "Với doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ, doanh thu tính thuế TNDN là toàn bộ doanh thu bán hàng (trong nước và xuất khẩu) chưa bao gồm thuế GTGT: 3.000 + 2.000 = 5.000 triệu đồng."
+    },
+    {
+      "id": "thue-030",
+      "topic": "Thuế TNDN",
+      "text": "Công ty X nộp thuế GTGT theo phương pháp khấu trừ, trong năm N có thu nhập tính thuế TNDN là 10.000 trđ; trích lập Quỹ phát triển khoa học công nghệ tối đa 10% thu nhập tính thuế; thuế suất thuế TNDN là 20%. Xác định thuế thu nhập doanh nghiệp phải nộp năm N?",
+      "options": [
+        "2.000 triệu đồng",
+        "2.200 triệu đồng",
+        "1.800 triệu đồng",
+        "10.000 triệu đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Trích lập Quỹ phát triển KH&CN = 10% × 10.000 = 1.000 trđ. Thuế TNDN phải nộp = (10.000 - 1.000) × 20% = 1.800 triệu đồng."
+    },
+    {
+      "id": "thue-031",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Minh Hải mua 1.000 kg nguyên liệu X (chịu thuế TTĐB) từ cơ sở sản xuất An Hà. Trong kỳ, Minh Hải xuất toàn bộ số nguyên liệu X để sản xuất 2.000 sản phẩm Y (chịu thuế TTĐB) bán trong nước. Biết thuế TTĐB của 1.000 kg nguyên liệu X là 300 trđ; thuế TTĐB của 2.000 sản phẩm Y đã bán ra là 500 trđ. Tính thuế TTĐB còn phải nộp cuối kỳ?",
+      "options": [
+        "800 triệu đồng",
+        "200 triệu đồng",
+        "300 triệu đồng",
+        "500 triệu đồng"
+      ],
+      "answerIndex": 1,
+      "explanation": "Toàn bộ 1.000 kg nguyên liệu X dùng sản xuất 2.000 sản phẩm Y đã bán hết trong kỳ nên được khấu trừ toàn bộ 300 trđ. Thuế TTĐB còn phải nộp = 500 - 300 = 200 triệu đồng."
+    },
+    {
+      "id": "thue-032",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Hải Hồng nộp thuế GTGT theo phương pháp khấu trừ, sản xuất sản phẩm A chịu thuế GTGT và sản phẩm B không chịu thuế GTGT. Trong kỳ mua 1.000 kg nguyên liệu X chịu thuế GTGT 10% dùng cho sản xuất A và B. Nhận định nào sau đây là SAI?",
+      "options": [
+        "Thuế GTGT đầu vào của X dùng cho sản xuất sản phẩm B không được khấu trừ.",
+        "Thuế GTGT đầu vào của X dùng cho sản xuất sản phẩm A được khấu trừ.",
+        "Thuế GTGT đầu vào của X được khấu trừ toàn bộ.",
+        "Chỉ được khấu trừ thuế GTGT của lượng nguyên liệu X dùng cho sản xuất sản phẩm A."
+      ],
+      "answerIndex": 2,
+      "explanation": "Nguyên liệu X dùng đồng thời cho sản phẩm chịu thuế (A) và không chịu thuế (B) thì chỉ được khấu trừ phần thuế GTGT đầu vào tương ứng với sản phẩm A chịu thuế, KHÔNG được khấu trừ toàn bộ → C sai."
+    },
+    {
+      "id": "thue-033",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Sơn Hải nhập khẩu 20.000 sp A mua từ công ty Nana tại Hàn Quốc, giá mua tại cửa khẩu xuất là 10 USD/sp, chưa bao gồm chi phí vận chuyển và bảo hiểm quốc tế là 0,5 USD/sp. Tỷ giá tính thuế 1 USD = 22.880 VND. Thuế nhập khẩu: 5.000 đồng/sản phẩm. Nhận định nào sau đây là đúng?",
+      "options": [
+        "Công ty TNHH Sơn Hải không phát sinh nghĩa vụ thuế nhập khẩu.",
+        "Sản phẩm A là hàng hóa áp dụng thuế suất thuế nhập khẩu theo tỷ lệ %.",
+        "Công ty TNHH Sơn Hải phải nộp thuế nhập khẩu là 100.000.000 đồng.",
+        "Công ty Nana là đối tượng nộp thuế xuất khẩu tại Việt Nam."
+      ],
+      "answerIndex": 2,
+      "explanation": "Sản phẩm A áp dụng mức thuế tuyệt đối 5.000 đồng/sản phẩm (không phụ thuộc trị giá USD). Thuế nhập khẩu phải nộp = 20.000 × 5.000 = 100.000.000 đồng."
+    },
+    {
+      "id": "thue-034",
+      "topic": "Thuế TNDN",
+      "text": "Công ty X nộp thuế GTGT theo phương pháp khấu trừ, phát sinh thu nhập chịu thuế TNDN năm N là 4.000 triệu đồng; thu nhập miễn thuế 500 triệu đồng, thu nhập tính thuế TNDN 3.500 triệu đồng, thuế suất thuế TNDN là 20%. Tính thuế TNDN phải nộp?",
+      "options": [
+        "600 triệu đồng",
+        "700 triệu đồng",
+        "800 triệu đồng",
+        "960 triệu đồng"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thuế TNDN phải nộp = Thu nhập tính thuế × Thuế suất = 3.500 × 20% = 700 triệu đồng."
+    },
+    {
+      "id": "thue-035",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Hải An xuất khẩu 100.000 sản phẩm X sang Mỹ, giá bán theo điều kiện FOB là 5 USD/sp, chưa bao gồm chi phí vận chuyển và bảo hiểm quốc tế là 0,2 USD/sp. Tỷ giá tính thuế 1 USD = 23.000 VND. Biết thuế suất thuế xuất khẩu của X là 2%. Tính thuế xuất khẩu phải nộp?",
+      "options": [
+        "239.200.000 đồng",
+        "230.000.000 đồng",
+        "10.400.000 đồng",
+        "220.800.000 đồng"
+      ],
+      "answerIndex": 1,
+      "explanation": "Giá tính thuế xuất khẩu là giá bán tại cửa khẩu xuất (FOB), không bao gồm vận chuyển và bảo hiểm quốc tế. Thuế xuất khẩu = 100.000 × 5 USD × 23.000 VND × 2% = 230.000.000 đồng."
+    },
+    {
+      "id": "thue-036",
+      "topic": "Thuế TNDN",
+      "text": "Công ty TNHH CHOLOS (tại Hà Nội) chi trang phục cho người lao động đồng thời bằng hai hình thức: tiền mặt là 7 triệu đồng/người/năm và chi 50 bộ đồng phục (giá mua chưa thuế GTGT 10% của 50 bộ là 90 triệu đồng). Nhận định nào sau đây là SAI?",
+      "options": [
+        "Chi trang phục bằng tiền được trừ là 5 triệu đồng/người/năm.",
+        "Chi trang phục bằng tiền được trừ là 7 triệu đồng/người/năm.",
+        "Chi trang phục bằng tiền không được trừ là 2 triệu đồng/người/năm.",
+        "Chi bằng trang phục được trừ toàn bộ 90 triệu đồng."
+      ],
+      "answerIndex": 1,
+      "explanation": "Khi chi trang phục bằng cả tiền và hiện vật: phần bằng hiện vật có đầy đủ hóa đơn được trừ toàn bộ (90 triệu đồng), còn phần bằng tiền bị khống chế tối đa 5 triệu đồng/người/năm (nên vượt 2 triệu không được trừ) → B nói được trừ 7 triệu là SAI."
+    },
+    {
+      "id": "thue-037",
+      "topic": "Thuế TNDN",
+      "text": "Công ty X nộp thuế GTGT theo phương pháp khấu trừ, trong năm N có thu nhập chịu thuế TNDN là 20.000 trđ; thu nhập được miễn thuế TNDN là 1.000 trđ; phần trích lập Quỹ phát triển khoa học công nghệ tối đa 10% thu nhập tính thuế; thuế suất thuế TNDN là 20%. Xác định thuế thu nhập doanh nghiệp phải nộp năm N?",
+      "options": [
+        "3.420 triệu đồng",
+        "3.600 triệu đồng",
+        "3.800 triệu đồng",
+        "3.600 triệu đồng"
+      ],
+      "answerIndex": 0,
+      "explanation": "Thu nhập tính thuế = 20.000 - 1.000 = 19.000 trđ. Trích Quỹ KH&CN (10%) = 1.900 trđ. Thuế TNDN phải nộp = (19.000 - 1.900) × 20% = 3.420 triệu đồng. (Lưu ý đề gốc trên Azota có 2 phương án nhiễu giống nhau)."
+    },
+    {
+      "id": "thue-038",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Mai Anh nhập khẩu 10.000 chiếc ô tô 5 chỗ ngồi (chịu thuế TTĐB 50%) từ thị trường Đức. Trong kỳ, Công ty Mai Anh bán 4.000 chiếc ô tô 5 chỗ ngồi cho Công ty TNHH Kim Liên. Nhận định nào sau đây là sai?",
+      "options": [
+        "Công ty TNHH Kim Liên là đối tượng nộp thuế TTĐB khi bán vào thị trường trong nước.",
+        "10.000 chiếc ô tô 5 chỗ ngồi là đối tượng chịu thuế TTĐB ở khâu nhập khẩu.",
+        "Công ty Mai Anh là đối tượng nộp thuế TTĐB ở khâu nhập khẩu và khâu bán ra.",
+        "4.000 chiếc ô tô 5 chỗ ngồi bán cho Công ty TNHH Kim Liên là đối tượng chịu thuế TTĐB ở khâu bán ra."
+      ],
+      "answerIndex": 0,
+      "explanation": "Công ty Mai Anh (cơ sở nhập khẩu) nộp thuế TTĐB ở cả khâu nhập khẩu và khâu bán ra trong nước (có khấu trừ thuế TTĐB đã nộp khâu nhập khẩu). Công ty TNHH Kim Liên chỉ là đơn vị kinh doanh thương mại mua lại trong nước nên không phải người nộp thuế TTĐB → A sai."
+    },
+    {
+      "id": "thue-039",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Mai Hiền mua nguyên liệu X chịu thuế TTĐB từ Công ty Hà Anh. Sau đó, xuất kho X để sản xuất sản phẩm Y chịu thuế TTĐB. Trường hợp nào sau đây Công ty Mai Hiền được áp dụng nguyên tắc khấu trừ thuế TTĐB?",
+      "options": [
+        "Công ty Hà Anh nhập khẩu nguyên liệu X; Công ty Mai Hiền đã có chứng từ thanh toán qua ngân hàng và nhận được Hóa đơn GTGT.",
+        "Công ty Hà Anh trực tiếp sản xuất nguyên liệu X; Công ty Mai Hiền chưa có hóa đơn, chứng từ về việc mua nguyên liệu X.",
+        "Công ty Hà Anh trực tiếp sản xuất nguyên liệu X; Công ty Mai Hiền đã có chứng từ thanh toán qua ngân hàng và nhận được Hóa đơn GTGT.",
+        "Công ty Hà Anh không trực tiếp sản xuất nguyên liệu X; Công ty Mai Hiền đã có chứng từ thanh toán qua ngân hàng và nhận được Hóa đơn GTGT."
+      ],
+      "answerIndex": 2,
+      "explanation": "Nguyên liệu chịu thuế TTĐB mua trong nước chỉ được khấu trừ thuế TTĐB khi mua trực tiếp từ cơ sở sản xuất (Công ty Hà Anh trực tiếp sản xuất X), có hợp đồng mua bán, hóa đơn GTGT và chứng từ thanh toán qua ngân hàng."
+    },
+    {
+      "id": "thue-040",
+      "topic": "Thuế TTĐB",
+      "text": "Cty Mai Hiền trực tiếp nhập khẩu nguyên liệu X (chịu thuế TTĐB). Sau đó xuất kho X để sản xuất sản phẩm Y (chịu thuế TTĐB). Nhận định nào sau đây là đúng?",
+      "options": [
+        "CTY Mai Hiền không được áp dụng nguyên tắc trừ thuế TTĐB.",
+        "Cty Mai Hiền có chứng từ thanh toán qua ngân hàng thì đủ điều kiện khấu trừ thuế TTĐB.",
+        "Cty Mai Hiền có chứng từ nộp thuế TTĐB ở khâu nhập khẩu thì đủ điều kiện áp dụng nguyên tắc khấu trừ thuế TTĐB.",
+        "Cty Mai Hiền áp dụng nguyên tắc khấu trừ thuế TTĐB, kể cả chưa nộp thuế TTĐB ở khâu NK."
+      ],
+      "answerIndex": 2,
+      "explanation": "Với nguyên liệu chịu thuế TTĐB trực tiếp nhập khẩu để sản xuất hàng chịu thuế TTĐB, điều kiện để được khấu trừ thuế TTĐB đầu vào là phải có chứng từ nộp thuế TTĐB ở khâu nhập khẩu."
+    },
+    {
+      "id": "thue-041",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty TNHH Sao Mai nhập khẩu 5.000 két bia đen mua từ công ty SWF tại Đức, giá mua tại cửa khẩu nhập là 20 USD/két, đã bao gồm chi phí vận chuyển và bảo hiểm quốc tế là 0,5 USD/két. Tỷ giá tính thuế 1 USD = 22.880 VND. Thuế suất thuế nhập khẩu 52%, thuế suất thuế TTĐB 65%, thuế suất thuế GTGT 10%. Tính thuế tiêu thụ đặc biệt phải nộp phát sinh?",
+      "options": [
+        "2.317.057.600 đồng",
+        "2.204.030.400 đồng",
+        "2.260.544.000 đồng",
+        "3.477.760.000 đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Trị giá tính thuế NK (CIF) = 5.000 × 20 × 22.880 = 2.288.000.000 đồng. Thuế NK (52%) = 1.189.760.000 đồng. Giá tính thuế TTĐB = 2.288.000.000 + 1.189.760.000 = 3.477.760.000 đồng. Thuế TTĐB (65%) = 3.477.760.000 × 65% = 2.260.544.000 đồng."
+    },
+    {
+      "id": "thue-042",
+      "topic": "Thuế XNK",
+      "text": "Ngày 11/01/20XX Công ty Cổ phần Minh Anh ủy thác cho Công ty TNHH DOLPHIN Việt Nam thực hiện xuất khẩu 10.000 sản phẩm A cho Công ty ELC ở Ấn Độ. Nhận định nào sau đây là sai?",
+      "options": [
+        "Công ty TNHH DOLPHIN Việt Nam là đối tượng nộp thuế xuất khẩu tại Việt Nam.",
+        "10.000 sản phẩm A là đối tượng chịu thuế xuất khẩu tại Việt Nam.",
+        "Công ty ELC là đối tượng nộp thuế nhập khẩu tại Việt Nam.",
+        "Công ty ELC không phát sinh nghĩa vụ thuế xuất khẩu tại Việt Nam."
+      ],
+      "answerIndex": 2,
+      "explanation": "Công ty ELC ở Ấn Độ là bên mua hàng nước ngoài, không thuộc đối tượng nộp thuế nhập khẩu tại Việt Nam. Bên nhận ủy thác xuất khẩu (DOLPHIN Việt Nam) là người nộp thuế xuất khẩu tại Việt Nam → C sai."
+    },
+    {
+      "id": "thue-043",
+      "topic": "Thuế GTGT",
+      "text": "Trường hợp cơ sở kinh doanh nộp thuế GTGT theo phương pháp khấu trừ mua hàng hóa nhận được hóa đơn GTGT số 0001223 chỉ ghi giá thanh toán, không ghi giá chưa có thuế và thuế GTGT. Nhận định nào sau đây là đúng tại cơ sở kinh doanh?",
+      "options": [
+        "Thuế GTGT của hàng hóa trên Hóa đơn số 0001223 bằng Giá mua chưa thuế GTGT nhân Thuế suất thuế GTGT.",
+        "Thuế GTGT của hàng hóa trên Hóa đơn số 0001223 bằng Giá thanh toán nhân Thuế suất thuế GTGT.",
+        "Cơ sở kinh doanh không được khấu trừ thuế GTGT đầu vào của hóa đơn số 0001223.",
+        "Cơ sở kinh doanh được khấu trừ thuế GTGT đầu vào của hóa đơn số 0001223."
+      ],
+      "answerIndex": 2,
+      "explanation": "Hóa đơn GTGT không ghi tách riêng giá chưa thuế và tiền thuế GTGT (chỉ ghi tổng giá thanh toán, trừ trường hợp đặc thù được phép dùng tem/vé in sẵn) là hóa đơn không hợp lệ để khấu trừ → không được khấu trừ thuế GTGT đầu vào."
+    },
+    {
+      "id": "thue-044",
+      "topic": "Thuế XNK",
+      "text": "Ngày 12/10/20XX Công ty Cổ phần Minh Anh ủy thác cho Công ty cổ phần xây dựng Kim Hưng thực hiện nhập khẩu 1 tài sản cố định từ Trung Quốc của công ty LINGSEN. Nhận định nào sau đây là sai?",
+      "options": [
+        "Công ty LINGSEN không phát sinh nghĩa vụ thuế nhập khẩu tại Việt Nam.",
+        "Công ty cổ phần xây dựng Kim Hưng là đối tượng nộp thuế nhập khẩu tại Việt Nam.",
+        "Công ty LINGSEN là đối tượng nộp thuế nhập khẩu tại Việt Nam.",
+        "Tài sản cố định là đối tượng chịu thuế nhập khẩu tại Việt Nam."
+      ],
+      "answerIndex": 2,
+      "explanation": "Công ty LINGSEN ở Trung Quốc là bên xuất khẩu nước ngoài nên không phải đối tượng nộp thuế nhập khẩu tại Việt Nam; bên nhận ủy thác nhập khẩu (Công ty Kim Hưng) mới là đối tượng nộp thuế NK tại Việt Nam → C sai."
+    },
+    {
+      "id": "thue-045",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty ABC đã nộp thuế TTĐB của 1.000 sản phẩm A nhập khẩu là 3.000 triệu đồng. Trong kỳ, phát sinh thuế TTĐB của 500 sản phẩm A bán ra là 2.000 triệu đồng. Tính thuế TTĐB còn phải nộp cuối kỳ?",
+      "options": [
+        "5.000 triệu đồng",
+        "1.000 triệu đồng",
+        "2.000 triệu đồng",
+        "500 triệu đồng"
+      ],
+      "answerIndex": 3,
+      "explanation": "Thuế TTĐB đã nộp khâu nhập khẩu được khấu trừ tương ứng 500 sp bán ra = 3.000 × (500 / 1.000) = 1.500 triệu đồng. Thuế TTĐB còn phải nộp = 2.000 - 1.500 = 500 triệu đồng."
+    },
+    {
+      "id": "thue-046",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Minh Hồng chuyên sản xuất sản phẩm A chịu thuế GTGT 10%. Trong kỳ, xuất kho 10.000 sản phẩm A để gửi bán đại lý biết tổng giá thanh toán là 770.000.000 đồng, hoa hồng đại lý chưa thuế GTGT là 5% trên giá bán chưa thuế GTGT. Đại lý thông báo đã bán được 80% số sản phẩm. Tính thuế GTGT đầu ra của công ty Minh Hồng?",
+      "options": [
+        "56.000.000 đồng",
+        "77.000.000 đồng",
+        "70.000.000 đồng",
+        "3.500.000 đồng"
+      ],
+      "answerIndex": 0,
+      "explanation": "Tổng giá chưa thuế GTGT của 10.000 sp = 770.000.000 / 1,1 = 700.000.000 đồng. Đại lý đã bán được 80% → giá tính thuế GTGT đầu ra = 700.000.000 × 80% = 560.000.000 đồng (không trừ hoa hồng đại lý). Thuế GTGT đầu ra = 560.000.000 × 10% = 56.000.000 đồng."
+    },
+    {
+      "id": "thue-047",
+      "topic": "Thuế TNDN",
+      "text": "Doanh nghiệp Minh Tài nộp thuế GTGT theo phương pháp khấu trừ, khoản chi nào sau đây là khoản chi \"được trừ\" khi xác định thu nhập chịu thuế TNDN?",
+      "options": [
+        "Chi phí khấu hao của tài sản thuê tài chính.",
+        "Chi phí khấu hao của nhà xưởng là 50 trđ vào năm 20X2, biết tài sản này đã hết khấu hao vào năm 20X1.",
+        "Chi phí khấu hao của máy phát điện (do đơn vị mua) nhưng không có chứng từ chứng minh quyền sở hữu.",
+        "Chi phí khấu hao của văn phòng đi thuê trong 2 năm."
+      ],
+      "answerIndex": 0,
+      "explanation": "Tài sản cố định thuê tài chính được tính trích khấu hao vào chi phí được trừ theo quy định. Tài sản đã hết khấu hao, không có giấy tờ chứng minh quyền sở hữu hoặc tài sản đi thuê hoạt động không được trích khấu hao vào chi phí được trừ."
+    },
+    {
+      "id": "thue-048",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Hải Hồng nộp thuế GTGT theo phương pháp khấu trừ, sản xuất sản phẩm A chịu thuế GTGT và sản phẩm B không chịu thuế GTGT. Trong kỳ mua 1.000 kg nguyên liệu X (tiền thuế GTGT là 200 triệu đồng), đã nhận được hóa đơn GTGT và thanh toán bằng chuyển khoản. Biết 700 kg X dùng cho sản xuất A và 300 kg X dùng cho sản xuất B. Nhận định nào sau đây là ĐÚNG?",
+      "options": [
+        "Thuế GTGT đầu vào của X không được khấu trừ là 20 triệu đồng.",
+        "Thuế GTGT đầu vào của X được khấu trừ là 140 triệu đồng.",
+        "Thuế GTGT đầu vào của X được khấu trừ là 200 triệu đồng.",
+        "Thuế GTGT đầu vào của X được khấu trừ là 60 triệu đồng."
+      ],
+      "answerIndex": 1,
+      "explanation": "Thuế GTGT đầu vào được khấu trừ tương ứng phần nguyên liệu dùng sản xuất sản phẩm A chịu thuế = 200 × (700 / 1.000) = 140 triệu đồng (60 triệu dùng cho sản phẩm B không chịu thuế không được khấu trừ)."
+    },
+    {
+      "id": "thue-049",
+      "topic": "Thuế XNK",
+      "text": "Ngày 15/10/20XX Công ty TNHH Hải An xuất khẩu 100.000 sản phẩm X sang Mỹ và nộp số thuế xuất khẩu là 200 triệu đồng. Ngày 25/12/20XX, Công ty TNHH Hải An tái nhập 10.000 sản phẩm X do khách hàng trả lại. Nhận định nào sau đây là đúng?",
+      "options": [
+        "Công ty TNHH Hải An được hoàn thuế xuất khẩu 20 triệu đồng khi tái nhập 10.000 sản phẩm.",
+        "Công ty TNHH Hải An không được hoàn thuế xuất khẩu khi tái nhập 10.000 sản phẩm.",
+        "Công ty TNHH Hải An phải nộp thuế nhập khẩu khi tái nhập 10.000 sản phẩm.",
+        "Công ty TNHH Hải An được hoàn thuế nhập khẩu 20 triệu đồng khi tái nhập 10.000 sản phẩm."
+      ],
+      "answerIndex": 0,
+      "explanation": "Hàng hóa xuất khẩu bị trả lại phải tái nhập được hoàn thuế xuất khẩu đã nộp tương ứng số lượng tái nhập: 200 triệu × (10.000 / 100.000) = 20 triệu đồng và không phải nộp thuế nhập khẩu."
+    },
+    {
+      "id": "thue-050",
+      "topic": "Thuế TNDN",
+      "text": "Công ty TNHH Chi Linh nộp thuế GTGT theo phương pháp khấu trừ, chi 66 triệu đồng (theo tổng giá thanh toán trên hóa đơn GTGT) bằng hình thức chuyển khoản để mua quần áo làm đồng phục cho 10 nhân viên. Nhận định nào sau đây là SAI?",
+      "options": [
+        "Chi trang phục được trừ khi xác định thu nhập chịu thuế TNDN là 60 triệu đồng.",
+        "Thuế GTGT đầu vào được khấu trừ khi xác định thuế GTGT phải nộp là 6 triệu đồng.",
+        "Quần áo thuộc đối tượng chịu thuế GTGT.",
+        "Giá trị quần áo vượt quá 5 triệu đồng/người không được coi là khoản chi được trừ khi xác định thu nhập chịu thuế TNDN."
+      ],
+      "answerIndex": 3,
+      "explanation": "Chi trang phục bằng hiện vật (quần áo) có đầy đủ hóa đơn, chứng từ hợp pháp được trừ toàn bộ giá chưa thuế (66 / 1,1 = 60 triệu đồng), KHÔNG bị khống chế mức 5 triệu đồng/người/năm như chi bằng tiền mặt → D sai."
+    },
+    {
+      "id": "thue-051",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Hạnh Hưng nhập khẩu 8.000 két bia mua từ công ty HUH tại Bỉ, giá mua tại cửa khẩu xuất là 10 USD/két, chưa bao gồm chi phí vận chuyển và bảo hiểm quốc tế là 1 USD/két. Tỷ giá tính thuế 1 USD = 22.800 VND. Thuế suất thuế nhập khẩu 30%. Xác định thuế nhập khẩu phải nộp?",
+      "options": [
+        "601.920.000 đồng",
+        "526.680.000 đồng",
+        "547.200.000 đồng",
+        "492.480.000 đồng"
+      ],
+      "answerIndex": 0,
+      "explanation": "Giá CIF tại cửa khẩu nhập = 10 + 1 = 11 USD/két. Trị giá tính thuế NK = 8.000 × 11 × 22.800 = 2.006.400.000 đồng. Thuế NK phải nộp = 2.006.400.000 × 30% = 601.920.000 đồng."
+    },
+    {
+      "id": "thue-052",
+      "topic": "Thuế GTGT",
+      "text": "Tại doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ, chuyên kinh doanh xe máy: Thuế GTGT của hàng nhập khẩu chưa nộp là 100 trđ; Thuế GTGT của hàng hóa mua trong nước là 300 trđ; Thuế GTGT đầu ra là 350 trđ. Tính thuế GTGT được khấu trừ?",
+      "options": [
+        "400 triệu đồng.",
+        "350 triệu đồng.",
+        "100 triệu đồng.",
+        "300 triệu đồng."
+      ],
+      "answerIndex": 3,
+      "explanation": "Thuế GTGT hàng nhập khẩu chưa nộp thì chưa có chứng từ nộp thuế nên chưa được khấu trừ. Do đó thuế GTGT đầu vào được khấu trừ chỉ gồm phần mua trong nước = 300 triệu đồng."
+    },
+    {
+      "id": "thue-053",
+      "topic": "Thuế GTGT",
+      "text": "Tại doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ, chuyên kinh doanh xe máy: Thuế GTGT của hàng nhập khẩu chưa nộp là 100 trđ; Thuế GTGT của hàng hóa mua trong nước là 300 trđ; Thuế GTGT đầu ra là 350 trđ. Tính thuế GTGT phải nộp?",
+      "options": [
+        "250 triệu đồng.",
+        "350 triệu đồng.",
+        "50 triệu đồng",
+        "Không phải nộp thuế GTGT"
+      ],
+      "answerIndex": 2,
+      "explanation": "Thuế GTGT đầu vào được khấu trừ = 300 trđ (hàng NK chưa nộp thuế nên chưa được khấu trừ). Thuế GTGT phải nộp = 350 - 300 = 50 triệu đồng."
+    },
+    {
+      "id": "thue-054",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Minh Khánh nộp thuế GTGT theo phương pháp khấu trừ mua 01 xe máy trị giá 55 triệu đồng (đã có thuế GTGT 10%) của công ty YAMALL Việt Nam. Công ty Minh Khánh \"KHÔNG\" đáp ứng đủ điều kiện khấu trừ thuế GTGT đầu vào trong trường hợp nào sau đây?",
+      "options": [
+        "Công ty Minh Khánh đã nhận Hóa đơn GTGT của hàng mua và Giấy báo Nợ.",
+        "Công ty Minh Khánh đã nhận Hóa đơn GTGT của hàng mua và nộp tiền mặt vào tài khoản người bán.",
+        "Công ty Minh Khánh đã nhận Hóa đơn GTGT của hàng mua và thanh toán bằng hình thức bù trừ công nợ.",
+        "Công ty Minh Khánh đã nhận Hóa đơn GTGT của hàng mua và thanh toán qua ngân hàng."
+      ],
+      "answerIndex": 1,
+      "explanation": "Với hóa đơn từ 20 triệu đồng trở lên (55 triệu), hình thức nộp tiền mặt trực tiếp vào tài khoản ngân hàng của người bán KHÔNG được coi là chứng từ thanh toán không dùng tiền mặt hợp lệ để khấu trừ thuế GTGT."
+    },
+    {
+      "id": "thue-055",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Minh Hải nộp thuế GTGT theo phương pháp khấu trừ, thuế GTGT đầu vào được khấu trừ là 200 trđ; thuế GTGT đầu ra là 550 trđ. Tính thuế GTGT còn phải nộp cuối kỳ?",
+      "options": [
+        "300 triệu đồng",
+        "350 triệu đồng",
+        "500 triệu đồng",
+        "200 triệu đồng"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thuế GTGT còn phải nộp cuối kỳ = Thuế GTGT đầu ra - Thuế GTGT đầu vào được khấu trừ = 550 - 200 = 350 triệu đồng."
+    },
+    {
+      "id": "thue-056",
+      "topic": "Thuế TNCN",
+      "text": "Đối tượng nào sau đây là cá nhân \"không cư trú\" theo quy định pháp luật về thuế TNCN?",
+      "options": [
+        "Bà Nguyễn Thị Minh có quốc tịch Việt Nam, hộ khẩu thường trú tại Thành phố Vinh, Tỉnh Nghệ An.",
+        "Ông Smith quốc tịch Mỹ nhập cảnh tại Việt Nam vào 23h00 ngày 1/1/20XX và xuất cảnh vào 1h00 ngày 31/05/20XX.",
+        "Bà Linda quốc tịch Bỉ định cư tại Việt Nam từ 01/01/N đến 31/12/N.",
+        "Ông Brat quốc tịch Anh nhập cảnh tại Việt Nam vào 23h00 ngày 1/2/20XX và xuất cảnh vào 1h00 ngày 31/08/20XX."
+      ],
+      "answerIndex": 1,
+      "explanation": "Ngày đến và ngày đi được tính là 1 ngày, nhưng tổng thời gian ông Smith có mặt tại Việt Nam từ 1/1 đến 31/5 chỉ khoảng 151–152 ngày (< 183 ngày) nên là cá nhân không cư trú. Ông Brat từ 1/2 đến 31/8 là khoảng 212–213 ngày (≥ 183 ngày, là cá nhân cư trú)."
+    },
+    {
+      "id": "thue-057",
+      "topic": "Thuế TNDN",
+      "text": "Khoản chi nào sau đây là khoản \"chi được trừ\" khi xác định thu nhập chịu thuế TNDN?",
+      "options": [
+        "Chi đoàn thể, ủng hộ khối xóm, phường xã nơi đóng trụ sở chính.",
+        "Chi mua vật tư phục vụ đầu tư xây dựng cơ bản.",
+        "Chi tiền lương của chủ công ty TNHH một thành viên.",
+        "Chi mua và sử dụng tài liệu kỹ thuật phân bổ đều hàng năm, trong thời gian 36 tháng, có đầy đủ hóa đơn, chứng từ."
+      ],
+      "answerIndex": 3,
+      "explanation": "Chi phí mua tài liệu kỹ thuật phục vụ sản xuất kinh doanh có đầy đủ hóa đơn, chứng từ và phân bổ dần tối đa không quá 3 năm (36 tháng) được tính vào chi phí được trừ. Các khoản A, B, C đều không được trừ khi tính thuế TNDN."
+    },
+    {
+      "id": "thue-058",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Anh Hậu nộp thuế GTGT theo phương pháp khấu trừ, chuyên kinh doanh sắt thép. Trong kỳ mua 01 chiếc ô tô 7 chỗ ngồi (chịu thuế GTGT 10%, trị giá thanh toán 2,2 tỷ đồng) phục vụ bộ phận quản lý. Nhận định nào sau đây là ĐÚNG?",
+      "options": [
+        "Thuế GTGT đầu vào của ô tô được khấu trừ là 160 triệu đồng.",
+        "Thuế GTGT đầu vào của ô tô không được khấu trừ toàn bộ.",
+        "Thuế GTGT đầu vào của ô tô được khấu trừ là 200 triệu đồng.",
+        "Thuế GTGT đầu vào của ô tô được khấu trừ là 40 triệu đồng."
+      ],
+      "answerIndex": 0,
+      "explanation": "Ô tô chở người từ 9 chỗ ngồi trở xuống không dùng kinh doanh vận tải/du lịch có giá chưa thuế = 2,2 / 1,1 = 2 tỷ đồng (> 1,6 tỷ đồng). Phần thuế GTGT đầu vào vượt mức 1,6 tỷ không được khấu trừ, chỉ được khấu trừ tối đa = 1,6 tỷ × 10% = 160 triệu đồng."
+    },
+    {
+      "id": "thue-059",
+      "topic": "Thuế TNDN",
+      "text": "Công ty TNHH Kim Minh vay 1.000.000.000 đồng của anh Trần về phục vụ sản xuất kinh doanh, lãi suất vay là 15%/năm, lãi suất do Ngân hàng nhà nước quy định là 10%/năm, thời gian vay từ tháng 01/N đến tháng 12/N. Biết, vốn điều lệ còn thiếu là 2 tỷ đồng. Chi phí lãi vay được trừ khi xác định thu nhập chịu thuế TNDN năm N là:",
+      "options": [
+        "150.000.000 đồng",
+        "0 đồng.",
+        "120.000.000 đồng",
+        "100.000.000 đồng."
+      ],
+      "answerIndex": 1,
+      "explanation": "Phần chi phí trả lãi tiền vay tương ứng với phần vốn điều lệ đã đăng ký còn thiếu theo tiến độ góp vốn không được tính vào chi phí được trừ. Vì khoản vay 1 tỷ ≤ vốn điều lệ còn thiếu (2 tỷ) nên toàn bộ lãi vay không được trừ (0 đồng)."
+    },
+    {
+      "id": "thue-060",
+      "topic": "Thuế TNDN",
+      "text": "Công ty cổ phần Minh Hiền kinh doanh đồ nội thất, trong năm 20X2 phát sinh thu nhập từ kinh doanh là 20 tỷ đồng, thu nhập nhận được từ lợi nhuận sau thuế TNDN khi đầu tư vào công ty cổ phần DPG là 1 tỷ đồng. Nhận định nào sau đây là SAI?",
+      "options": [
+        "Thu nhập nhận được từ lợi nhuận sau thuế TNDN khi đầu tư vào công ty cổ phần DPG là thu nhập miễn thuế TNDN.",
+        "Công ty cổ phần Minh Hiền thuộc đối tượng nộp thuế thu nhập doanh nghiệp.",
+        "Thu nhập nhận được từ lợi nhuận sau thuế TNDN khi đầu tư vào công ty cổ phần DPG là thu nhập tính thuế TNDN.",
+        "Thu nhập từ kinh doanh đồ nội thất chịu thuế thu nhập doanh nghiệp."
+      ],
+      "answerIndex": 0,
+      "explanation": "Lưu ý đáp án: Trên Azota câu này đang tô xanh đáp án A, tuy nhiên theo Luật Thuế TNDN thì thu nhập được chia từ lợi nhuận sau thuế TNDN khi góp vốn vào doanh nghiệp trong nước là thu nhập MIỄN thuế TNDN, nên nhận định SAI đúng luật phải là C."
+    },
+    {
+      "id": "thue-061",
+      "topic": "Thuế TTĐB",
+      "text": "Đối tượng nào sau đây không phải là đối tượng chịu thuế TTĐB?",
+      "options": [
+        "Rượu Chivas do siêu thị X tại Hải Phòng nhập khẩu từ nước ngoài về Việt Nam.",
+        "Rượu do công ty Bình An sản xuất và bán vào thị trường trong nước.",
+        "Rượu do doanh nghiệp Ánh Hào nhập khẩu sau đó bán vào thị trường trong nước.",
+        "Rượu Chivas do doanh nghiệp X mua từ siêu thị Y tại Hà Nội."
+      ],
+      "answerIndex": 3,
+      "explanation": "Thuế TTĐB đánh ở khâu sản xuất hoặc nhập khẩu. Rượu Chivas mua lại trong khâu lưu thông thương mại trong nước (mua từ siêu thị Y tại Hà Nội) không phát sinh nghĩa vụ thuế TTĐB ở giao dịch này."
+    },
+    {
+      "id": "thue-062",
+      "topic": "Thuế TNCN",
+      "text": "Nhận định nào sau đây là SAI khi xác định thu nhập tính thuế TNCN từ tiền lương, tiền công của cá nhân cư trú?",
+      "options": [
+        "Giảm trừ cho bản thân người nộp thuế 108trđ/người/năm",
+        "Giảm trừ cho bản thân người nộp thuế 11trđ/người/tháng",
+        "Giảm trừ người phụ thuộc 52,8trđ/người/năm",
+        "Giảm trừ cho bản thân người nộp thuế 132trđ/người/năm"
+      ],
+      "answerIndex": 0,
+      "explanation": "Theo Nghị quyết 954/2020/UBTVQH14, mức giảm trừ bản thân là 11 trđ/tháng = 132 trđ/năm (không phải mức cũ 9 trđ/tháng = 108 trđ/năm), và người phụ thuộc là 4,4 trđ/tháng = 52,8 trđ/năm → A sai."
+    },
+    {
+      "id": "thue-063",
+      "topic": "Thuế TNCN",
+      "text": "Chị Nguyễn Thị Mây phát sinh thu nhập từ tiền lương sau khi trừ bảo hiểm theo quy định là 20trđ/tháng; đăng ký 1 con gái 2 tuổi làm người phụ thuộc. Chị Mây không đóng góp khoản từ thiện nào. Nhận định nào sau đây là đúng?",
+      "options": [
+        "Chị Mây không được giảm trừ gia cảnh.",
+        "Chị Mây được giảm trừ gia cảnh 15.400.000đ/tháng.",
+        "Chị Mây được giảm trừ gia cảnh 19.800.000đ/tháng.",
+        "Chị Mây được giảm trừ gia cảnh 11.000.000đ/tháng."
+      ],
+      "answerIndex": 1,
+      "explanation": "Tổng giảm trừ gia cảnh của chị Mây = 11.000.000 (bản thân) + 4.400.000 (1 người phụ thuộc) = 15.400.000 đồng/tháng."
+    },
+    {
+      "id": "thue-064",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Sơn Hải kinh doanh theo phương thức tạm nhập tái xuất. Trong tháng 3/20XX tạm nhập 4.000 sản phẩm X, thời gian tạm nhập là 60 ngày. Công ty đã đặt cọc 100 trđ tương đương số thuế phải nộp. Công ty đã tái xuất hàng vào ngày 26/4/20XX. Nhận định nào sau đây là đúng?",
+      "options": [
+        "4.000 sản phẩm X là đối tượng phải chịu thuế nhập khẩu.",
+        "4.000 sản phẩm X là đối tượng miễn thuế nhập khẩu.",
+        "Công ty TNHH Sơn Hải phải nộp thuế xuất khẩu khi tái xuất.",
+        "Công ty TNHH Sơn Hải là đối tượng nộp thuế nhập khẩu."
+      ],
+      "answerIndex": 0,
+      "explanation": "Lưu ý đáp án: Trên Azota câu này đang tô xanh đáp án A (hàng tạm nhập tái xuất nằm trong diện chịu thuế nhưng được miễn thuế trong thời hạn tạm nhập khi có bảo lãnh/đặt cọc và tái xuất đúng hạn theo Luật Thuế XNK 107/2016 — nhiều tài liệu xét là miễn thuế nhập khẩu ở phương án B)."
+    },
+    {
+      "id": "thue-065",
+      "topic": "Thuế TNCN",
+      "text": "Thu nhập nào sau đây là thu nhập miễn thuế TNCN?",
+      "options": [
+        "Tiền lương hàng tháng của chị Hạnh.",
+        "Phụ cấp chức vụ quản lý của anh Hải.",
+        "Lương hưu do quỹ bảo hiểm xã hội chi trả.",
+        "[Đáp án D bị cắt ở mép dưới ảnh chụp — đáp án đúng là C]"
+      ],
+      "answerIndex": 2,
+      "explanation": "Tiền lương hưu do Quỹ bảo hiểm xã hội chi trả theo quy định của Luật Bảo hiểm xã hội thuộc các khoản thu nhập được miễn thuế TNCN. (Lưu ý: phương án nhiễu D bị cắt ở mép dưới ảnh chụp)."
+    },
+    {
+      "id": "thue-066",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Trâm Anh bán máy vi tính chịu thuế GTGT 10% cho chị Trần Thị Minh. Nhận định nào sau đây SAI?",
+      "options": [
+        "Chị Trần Thị Minh là người chịu thuế GTGT.",
+        "Công ty Trâm Anh là đối tượng nộp thuế GTGT.",
+        "Chị Minh là đối tượng nộp thuế GTGT.",
+        "Máy vi tính là đối tượng chịu thuế GTGT."
+      ],
+      "answerIndex": 2,
+      "explanation": "Thuế GTGT là thuế gián thu: người tiêu dùng (chị Trần Thị Minh) là người chịu thuế, còn cơ sở bán hàng (Công ty Trâm Anh) là đối tượng nộp thuế GTGT vào ngân sách nhà nước → C sai."
+    },
+    {
+      "id": "thue-067",
+      "topic": "Thuế TNDN",
+      "text": "Công ty X nộp thuế GTGT theo phương pháp khấu trừ, doanh thu tính thuế 60.000 trđ, chi phí hoạt động phát sinh là 25.000 trđ (trong đó có khoản chi góp vốn để xây dựng trường tiểu học là 10.000 trđ), lãi của hoạt động tài chính là 8.000 trđ. Thuế suất 20%. Xác định thuế TNDN phải nộp?",
+      "options": [
+        "6.600 trđ",
+        "8.600 trđ",
+        "10.000 trđ",
+        "10.600 trđ"
+      ],
+      "answerIndex": 3,
+      "explanation": "Khoản chi góp vốn xây dựng trường tiểu học (10.000 trđ, khác với tài trợ giáo dục không hoàn lại) không được trừ vào chi phí → Chi phí được trừ = 25.000 - 10.000 = 15.000 trđ. Thu nhập tính thuế = 60.000 - 15.000 + 8.000 = 53.000 trđ → Thuế TNDN = 53.000 × 20% = 10.600 trđ."
+    },
+    {
+      "id": "thue-068",
+      "topic": "Thuế TNDN",
+      "text": "Công ty X nộp thuế GTGT theo phương pháp khấu trừ, trong năm N có phát sinh các khoản chi phí sau: Giá vốn hàng bán là 26.000trđ; lương nhân viên theo quy định: 1.000trđ; chi khấu hao theo quy định: 3.000trđ; chi nộp vi phạm hành chính: 100trđ. Chi phí được trừ khi xác định thu nhập chịu thuế TNDN là:",
+      "options": [
+        "30.000 trđ",
+        "27.000 trđ",
+        "29.900 trđ",
+        "30.100 trđ"
+      ],
+      "answerIndex": 0,
+      "explanation": "Khoản tiền phạt vi phạm hành chính (100 trđ) không được tính vào chi phí được trừ. Tổng chi phí được trừ = 26.000 + 1.000 + 3.000 = 30.000 trđ."
+    },
+    {
+      "id": "thue-069",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Sao Mai nhập khẩu 10.000 chai rượu mua từ công ty SUE tại Úc. Công ty thuê DNTN Nam vận chuyển lô hàng về kho. Nhận định nào sau đây là sai?",
+      "options": [
+        "Giá tính thuế nhập khẩu được xác định tại cảng Sài Gòn.",
+        "Công ty SUE là đối tượng nộp thuế xuất khẩu tại Việt Nam.",
+        "10.000 chai rượu chịu thuế nhập khẩu, thuế TTĐB, thuế GTGT.",
+        "Công ty TNHH Sao Mai là đối tượng nộp thuế nhập khẩu, thuế TTĐB, thuế GTGT."
+      ],
+      "answerIndex": 1,
+      "explanation": "Công ty SUE tại Úc là nhà cung cấp nước ngoài, không thuộc đối tượng nộp thuế xuất khẩu tại Việt Nam → B sai."
+    },
+    {
+      "id": "thue-070",
+      "topic": "Thuế TNDN",
+      "text": "Doanh nghiệp Minh Tài nộp thuế GTGT theo phương pháp khấu trừ, bán lô hàng có trị giá thanh toán là 660trđ (thuế suất thuế GTGT 10%). Vậy doanh thu tính thuế TNDN là:",
+      "options": [
+        "60 trđ",
+        "600 trđ",
+        "0 trđ",
+        "660 trđ"
+      ],
+      "answerIndex": 1,
+      "explanation": "Với doanh nghiệp nộp thuế GTGT theo phương pháp khấu trừ, doanh thu tính thuế TNDN là doanh thu chưa bao gồm thuế GTGT = 660 / (1 + 10%) = 600 trđ."
+    },
+    {
+      "id": "thue-071",
+      "topic": "Thuế GTGT",
+      "text": "Đối tượng nào sau đây không chịu thuế GTGT?",
+      "options": [
+        "Nho tươi bán tại siêu thị Vinmart.",
+        "Nho khô bán tại siêu thị Vinmart.",
+        "Nước ép đóng chai bán tại siêu thị Vinmart.",
+        "Nho tươi do người nông dân trồng và bán vào thị trường trong nước."
+      ],
+      "answerIndex": 3,
+      "explanation": "Sản phẩm trồng trọt (nho tươi) chưa chế biến thành sản phẩm khác hoặc chỉ qua sơ chế thông thường do tổ chức, cá nhân tự sản xuất bán ra thuộc đối tượng không chịu thuế GTGT."
+    },
+    {
+      "id": "thue-072",
+      "topic": "Thuế TNDN",
+      "text": "Doanh nghiệp Minh Tài nộp thuế GTGT theo phương pháp khấu trừ, phát sinh thu nhập chịu thuế TNDN là 2.400 triệu đồng; lỗ của năm N-1 là 100 triệu đồng, thu nhập miễn thuế năm N là 300 triệu đồng. Vậy thu nhập tính thuế TNDN là?",
+      "options": [
+        "2.300 triệu đồng",
+        "2.100 triệu đồng",
+        "2.000 triệu đồng",
+        "2.400 triệu đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Thu nhập tính thuế TNDN = Thu nhập chịu thuế - Thu nhập miễn thuế - Các khoản lỗ được kết chuyển = 2.400 - 300 - 100 = 2.000 triệu đồng."
+    },
+    {
+      "id": "thue-073",
+      "topic": "Thuế XNK",
+      "text": "Ngày 21/01/20XX Công ty Cổ phần Minh Anh nộp thuế NK của 400 sản phẩm A từ Úc, giá mua theo điều kiện CIF là 10 USD/sp; tỷ giá 1 USD = 22.500 VND, thuế suất thuế NK là 50%. Biết qua kiểm tra hải quan, số lượng thực nhập khẩu là 390 sản phẩm. Hao hụt định mức 0%. Nhận định nào sau đây là ĐÚNG?",
+      "options": [
+        "Công ty Cổ phần Minh Anh được hoàn thuế nhập khẩu 1.125.000 đồng.",
+        "Công ty Cổ phần Minh Anh được hoàn thuế nhập khẩu 45.000.000 đồng.",
+        "Công ty Cổ phần Minh Anh được hoàn thuế nhập khẩu 43.875.000 đồng.",
+        "Công ty Cổ phần Minh Anh không được hoàn thuế nhập khẩu."
+      ],
+      "answerIndex": 0,
+      "explanation": "Số lượng thực nhập thiếu so với khai báo nộp thuế = 400 - 390 = 10 sản phẩm. Số thuế NK được hoàn = 10 × 10 USD × 22.500 VND × 50% = 1.125.000 đồng."
+    },
+    {
+      "id": "thue-074",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty TNHH Sơn Hải NK 10.000 sp A mua từ công ty Nana tại Hàn Quốc, giá mua tại cửa khẩu nhập là 10 USD/sp; Tỷ giá tính thuế 1 USD = 22.500 VND; Biết sản phẩm A chịu thuế NK 30%, Thuế TTĐB là 50%. Nhận định nào sau đây đúng?",
+      "options": [
+        "10.000 sản phẩm A không chịu thuế TTĐB tại Việt Nam.",
+        "Công ty TNHH Sơn Hải phải nộp thuế TTĐB là 675.000.000 đồng.",
+        "Công ty TNHH Sơn Hải phải nộp thuế TTĐB là 1.462.500.000 đồng.",
+        "Công ty Nana là đối tượng nộp thuế TTĐB."
+      ],
+      "answerIndex": 2,
+      "explanation": "Trị giá tính thuế NK = 10.000 × 10 × 22.500 = 2.250.000.000 đồng. Thuế NK (30%) = 675.000.000 đồng. Giá tính thuế TTĐB = 2.250.000.000 + 675.000.000 = 2.925.000.000 đồng → Thuế TTĐB (50%) = 2.925.000.000 × 50% = 1.462.500.000 đồng."
+    },
+    {
+      "id": "thue-075",
+      "topic": "Thuế TNDN",
+      "text": "Công ty X nộp thuế GTGT theo phương pháp khấu trừ, phát sinh thu nhập chịu thuế TNDN năm N là 4.600 triệu đồng; thu nhập được chia từ lợi nhuận kế toán sau thuế TNDN do đầu tư vào công ty Y là 600 triệu đồng. Thuế suất thuế TNDN là 20%. Tính thuế TNDN phải nộp?",
+      "options": [
+        "920 triệu đồng",
+        "960 triệu đồng",
+        "800 triệu đồng",
+        "720 triệu đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Thu nhập được chia từ lợi nhuận sau thuế TNDN (600 triệu đồng) là thu nhập miễn thuế TNDN. Thu nhập tính thuế = 4.600 - 600 = 4.000 trđ → Thuế TNDN phải nộp = 4.000 × 20% = 800 triệu đồng."
+    },
+    {
+      "id": "thue-076",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Sao Mai tại Bình Thuận xuất bán 10.000 sản phẩm Y cho công ty APS nằm trong khu chế xuất tại Việt Nam. Thuế suất thuế NK, XK của Y lần lượt là 30%, 1%. Nhận định nào sau đây là đúng?",
+      "options": [
+        "10.000 sản phẩm Y là đối tượng chịu thuế NK tại Việt Nam.",
+        "Công ty APS là đối tượng nộp thuế XK tại Việt Nam.",
+        "Không phát sinh đối tượng nộp thuế XK, NK.",
+        "Công ty TNHH Sao Mai là đối tượng nộp thuế XK tại Việt Nam."
+      ],
+      "answerIndex": 3,
+      "explanation": "Hàng hóa từ thị trường trong nước đưa vào khu phi thuế quan (khu chế xuất) là hàng xuất khẩu chịu thuế xuất khẩu; doanh nghiệp nội địa xuất bán (Công ty TNHH Sao Mai) là đối tượng nộp thuế xuất khẩu tại Việt Nam."
+    },
+    {
+      "id": "thue-077",
+      "topic": "Thuế TNDN",
+      "text": "Doanh nghiệp Minh Tài nộp thuế GTGT theo phương pháp trực tiếp, bán lô hàng có giá trị thanh toán là 550trđ (mặt hàng này thuộc đối tượng chịu thuế GTGT 10%). Vậy doanh thu tính thuế TNDN là?",
+      "options": [
+        "50 triệu đồng",
+        "0 triệu đồng",
+        "550 triệu đồng",
+        "500 triệu đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Với doanh nghiệp nộp thuế GTGT theo phương pháp trực tiếp, doanh thu tính thuế TNDN là toàn bộ tiền bán hàng bao gồm cả thuế GTGT = 550 triệu đồng."
+    },
+    {
+      "id": "thue-078",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Minh Hương NK 3.000 chiếc ô tô 5 chỗ ngồi (chịu thuế TTĐB 50%) từ thị trường Đức, thuế TTĐB đã nộp của 1 chiếc ô tô là 115 trđ/chiếc. Trong kỳ, công ty bán 500 chiếc ô tô 5 chỗ ngồi cho Công ty TNHH Kim Liên với số thuế TTĐB của hàng bán ra là 200trđ/chiếc. Tính thuế TTĐB còn phải nộp trong kỳ?",
+      "options": [
+        "42.500 triệu đồng",
+        "445.000 triệu đồng",
+        "100.000 triệu đồng",
+        "85 triệu đồng"
+      ],
+      "answerIndex": 0,
+      "explanation": "Thuế TTĐB được khấu trừ cho 500 chiếc đã bán = 500 × 115 = 57.500 trđ. Thuế TTĐB đầu ra của 500 chiếc = 500 × 200 = 100.000 trđ. Thuế TTĐB còn phải nộp = 100.000 - 57.500 = 42.500 triệu đồng."
+    },
+    {
+      "id": "thue-079",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Minh Hồng chuyên sản xuất bia chịu thuế TTĐB 65%. Trong kỳ, xuất kho bia để bán cho khách hàng, biết giá bán chưa thuế GTGT 10% là 165.000.000 đồng. Tính thuế TTĐB của bia bán ra?",
+      "options": [
+        "Không phát sinh thuế TTĐB phải nộp.",
+        "65.000.000 đồng",
+        "100.000.000 đồng",
+        "16.500.000 đồng"
+      ],
+      "answerIndex": 1,
+      "explanation": "Giá tính thuế TTĐB = 165.000.000 / (1 + 65%) = 100.000.000 đồng → Thuế TTĐB phải nộp = 100.000.000 × 65% = 65.000.000 đồng."
+    },
+    {
+      "id": "thue-080",
+      "topic": "Thuế TNCN",
+      "text": "Ông Nathan quốc tịch Anh sang Việt Nam từ 01/01/N đến 31/10/N, phát sinh thu nhập từ kinh doanh khóa thông minh tại Việt Nam là 500 trđ. Nhận định nào sau đây là ĐÚNG?",
+      "options": [
+        "Ông Nathan là cá nhân cư trú tại Việt Nam.",
+        "Thu nhập từ kinh doanh khóa thông minh của ông Nathan không thuộc khoản thu nhập chịu thuế TNCN tại Việt Nam.",
+        "Ông Nathan là cá nhân không cư trú tại Việt Nam.",
+        "Ông Nathan chỉ phát sinh nghĩa vụ thuế TNCN cho phần thu nhập phát sinh trong lãnh thổ Việt Nam."
+      ],
+      "answerIndex": 0,
+      "explanation": "Từ 01/01/N đến 31/10/N là 304–305 ngày (≥ 183 ngày trong năm dương lịch), do đó ông Nathan là cá nhân cư trú tại Việt Nam (và chịu thuế TNCN trên thu nhập toàn cầu)."
+    },
+    {
+      "id": "thue-081",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Hồng Vân chuyên sản xuất điều hòa có công suất từ 90.000 BTU trở xuống (chịu thuế GTGT 10%; thuế TTĐB 10%). Trong kỳ, bán 1.000 chiếc điều hòa cho siêu thị điện máy Xanh với đơn giá chưa thuế GTGT trên hóa đơn GTGT là 2.200.000 đồng/chiếc. Tính thuế TTĐB của 1.000 chiếc điều hòa bán ra?",
+      "options": [
+        "220.000.000 đồng",
+        "2.000.000 đồng",
+        "200.000.000 đồng",
+        "2.000.000.000 đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Giá tính thuế TTĐB của 1 chiếc = 2.200.000 / (1 + 10%) = 2.000.000 đồng → Thuế TTĐB của 1 chiếc = 200.000 đồng → Thuế TTĐB của 1.000 chiếc = 200.000.000 đồng."
+    },
+    {
+      "id": "thue-082",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Hải An xuất khẩu 4.000 sản phẩm X sang Trung Quốc, giá thực thanh toán tại cửa khẩu Lạng Sơn là 4 USD/sp, chưa bao gồm chi phí vận chuyển và bảo hiểm quốc tế là 100 USD cho cả lô hàng. Tỷ giá tính thuế 1 USD = 23.000 VND. Biết thuế suất thuế xuất khẩu của X là 1%. Tính thuế xuất khẩu phải nộp?",
+      "options": [
+        "787.500 đồng",
+        "3.703.000 đồng",
+        "3.680.000 đồng",
+        "3.657.000 đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Giá tính thuế xuất khẩu là giá bán tại cửa khẩu xuất (Lạng Sơn), không cộng chi phí vận chuyển và bảo hiểm quốc tế: 4.000 × 4 USD × 23.000 VND = 368.000.000 đồng → Thuế XK (1%) = 3.680.000 đồng."
+    },
+    {
+      "id": "thue-083",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty ABC nhập khẩu 200 sản phẩm X chịu thuế TTĐB 30%, đã nộp các loại thuế ở khâu nhập khẩu. Trong kỳ, công ty ABC bán 100 sản phẩm X. Nhận định nào sau đây là đúng?",
+      "options": [
+        "Công ty ABC được khấu trừ thuế TTĐB đã nộp ở khâu nhập khẩu tương ứng với 200 sản phẩm.",
+        "Công ty ABC không thỏa mãn điều kiện khấu trừ thuế TTĐB.",
+        "Công ty ABC được khấu trừ thuế TTĐB đã nộp ở khâu nhập khẩu tương ứng với 100 sản phẩm bán ra.",
+        "Công ty ABC không được khấu trừ thuế TTĐB."
+      ],
+      "answerIndex": 2,
+      "explanation": "Cơ sở nhập khẩu hàng hóa chịu thuế TTĐB khi bán ra trong nước chỉ được khấu trừ số thuế TTĐB đã nộp ở khâu nhập khẩu tương ứng với số lượng hàng hóa thực tế bán ra trong kỳ (100 sản phẩm)."
+    },
+    {
+      "id": "thue-084",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Hải Hà nộp thuế GTGT theo phương pháp khấu trừ mua 01 chiếc máy tính xách tay trị giá 22 triệu đồng (đã có thuế GTGT 10%) từ công ty Hồng Hoa. Công ty Hải Hà đáp ứng đủ điều kiện khấu trừ thuế GTGT đầu vào là 2 triệu đồng trong trường hợp nào sau đây?",
+      "options": [
+        "Công ty Hải Hà đã nhận Hóa đơn GTGT của hàng mua và thanh toán bằng tiền mặt.",
+        "Công ty Hải Hà đã nhận Hóa đơn GTGT của hàng mua và thanh toán qua ngân hàng.",
+        "Công ty Hải Hà đã nhận Hóa đơn GTGT của hàng mua và nộp tiền mặt vào TK ng bán.",
+        "Công ty Hải Hà đã nhận Hóa đơn bán hàng của hàng mua và thanh toán qua ngân hàng."
+      ],
+      "answerIndex": 1,
+      "explanation": "Hàng mua có giá thanh toán từ 20 triệu đồng trở lên (22 triệu) phải có hóa đơn GTGT hợp pháp và chứng từ thanh toán không dùng tiền mặt (chuyển khoản qua ngân hàng) mới đủ điều kiện khấu trừ 2 triệu thuế GTGT đầu vào."
+    },
+    {
+      "id": "thue-085",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Minh Hồng chuyên sản xuất bia chịu thuế TTĐB 65%, chịu thuế GTGT 10%. Trong kỳ, xuất kho bia để bán cho khách hàng, biết rằng giá tính thuế GTGT là 800.000.000 đồng. Tính thuế GTGT của bia bán ra?",
+      "options": [
+        "80.000.000 đồng",
+        "132.000.000 đồng",
+        "88.000.000 đồng",
+        "72.727.273 đồng"
+      ],
+      "answerIndex": 0,
+      "explanation": "Đã cho sẵn giá tính thuế GTGT = 800.000.000 đồng → Thuế GTGT đầu ra = 800.000.000 × 10% = 80.000.000 đồng."
+    },
+    {
+      "id": "thue-086",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Minh Hồng chuyên sản xuất bia chịu thuế TTĐB 65%. Trong kỳ, xuất kho bia để bán cho khách hàng, biết rằng giá tính thuế GTGT là 726.000.000 đồng. Tính thuế TTĐB của bia bán ra?",
+      "options": [
+        "79.757.576 đồng",
+        "286.000.000 đồng",
+        "471.900.000 đồng",
+        "0 đồng"
+      ],
+      "answerIndex": 2,
+      "explanation": "Lưu ý đáp án: Trên Azota câu này đang tô xanh đáp án C (471.900.000 = 726.000.000 × 65%). Tuy nhiên theo đúng công thức Luật Thuế TTĐB, vì đề cho 'giá tính thuế GTGT' (đã gồm thuế TTĐB) = 726.000.000 đồng nên giá tính thuế TTĐB = 726.000.000 / 1,65 = 440.000.000 đồng và thuế TTĐB đúng luật là 440.000.000 × 65% = 286.000.000 đồng (phương án B)."
+    },
+    {
+      "id": "thue-087",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty TNHH Anh Đào đã nộp thuế TTĐB của 1.000 sản phẩm A nhập khẩu là 3.000 triệu đồng. Trong kỳ, phát sinh thuế TTĐB của 500 sản phẩm A bán ra là 2.000 triệu đồng. Tính thuế TTĐB được khấu trừ tương ứng với 500 sản phẩm bán ra?",
+      "options": [
+        "Không được khấu trừ thuế TTĐB",
+        "1.500 trđ",
+        "3.000 trđ",
+        "[Đáp án D bị cắt ở mép dưới ảnh chụp — đáp án đúng là B]"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thuế TTĐB đã nộp ở khâu nhập khẩu được khấu trừ tương ứng 500 sản phẩm bán ra = 3.000 × (500 / 1.000) = 1.500 trđ. (Lưu ý: phương án nhiễu D bị cắt ở mép dưới ảnh chụp)."
+    },
+    {
+      "id": "thue-088",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Hạnh Hưng nhập khẩu 12.000 két bia mua từ công ty SWF tại Đức, giá mua tại cửa khẩu nhập là 15 USD/két, đã bao gồm chi phí vận chuyển và bảo hiểm quốc tế là 0,5 USD/két. Tỷ giá tính thuế 1 USD = 22.800 VND. Thuế suất thuế nhập khẩu 35%. Xác định thuế nhập khẩu của 12.000 két bia?",
+      "options": [
+        "1.388.520.000 đồng",
+        "1.484.280.000 đồng",
+        "4.104.000.000 đồng",
+        "1.436.400.000 đồng"
+      ],
+      "answerIndex": 3,
+      "explanation": "Giá tính thuế NK tại cửa khẩu nhập đã gồm vận chuyển và bảo hiểm quốc tế = 15 USD/két → Trị giá tính thuế = 12.000 × 15 × 22.800 = 4.104.000.000 đồng → Thuế NK (35%) = 4.104.000.000 × 35% = 1.436.400.000 đồng."
+    },
+    {
+      "id": "thue-089",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty TNHH Hạnh Hưng nhập khẩu 12.000 két bia mua từ công ty SWF tại Đức, giá mua tại cửa khẩu nhập là 15 USD/két, đã bao gồm chi phí vận chuyển và bảo hiểm quốc tế là 0,5 USD/két. Tỷ giá tính thuế 1 USD = 22.800 VND. Thuế suất thuế nhập khẩu, thuế TTĐB lần lượt là 35%, 65%. Xác định thuế TTĐB của 12.000 két bia nhập khẩu?",
+      "options": [
+        "3.721.302.000 đồng",
+        "5.540.400.000 đồng",
+        "3.481.218.000 đồng",
+        "3.601.260.000 đồng"
+      ],
+      "answerIndex": 3,
+      "explanation": "Trị giá tính thuế NK = 4.104.000.000 đồng; Thuế NK (35%) = 1.436.400.000 đồng → Giá tính thuế TTĐB = 4.104.000.000 + 1.436.400.000 = 5.540.400.000 đồng → Thuế TTĐB (65%) = 5.540.400.000 × 65% = 3.601.260.000 đồng."
+    },
+    {
+      "id": "thue-090",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Sao Mai nhập khẩu 5.000 két bia đen mua từ công ty SWF tại Đức. Nhận định nào sau đây là đúng?",
+      "options": [
+        "Công ty SWF là đối tượng nộp thuế xuất khẩu tại Việt Nam.",
+        "Công ty SWF là đối tượng nộp thuế nhập khẩu tại Việt Nam.",
+        "Công ty TNHH Sao Mai là đối tượng nộp thuế nhập khẩu tại Việt Nam.",
+        "5.000 két bia đen là đối tượng nộp thuế nhập khẩu tại Việt Nam."
+      ],
+      "answerIndex": 2,
+      "explanation": "Tổ chức trực tiếp nhập khẩu hàng hóa qua biên giới Việt Nam (Công ty TNHH Sao Mai) là đối tượng nộp thuế nhập khẩu; 5.000 két bia đen là đối tượng chịu thuế (không phải đối tượng nộp thuế)."
+    },
+    {
+      "id": "thue-091",
+      "topic": "Thuế GTGT",
+      "text": "Công ty TNHH Hạnh Hưng nhập khẩu 12.000 két bia mua từ công ty SWF tại Đức, giá mua tại cửa khẩu nhập là 15 USD/két, đã bao gồm chi phí vận chuyển và bảo hiểm quốc tế là 0,5 USD/két. Tỷ giá tính thuế 1 USD = 22.800 VND. Thuế suất thuế nhập khẩu, thuế TTĐB, thuế GTGT lần lượt là 35%, 65%, 10%. Xác định thuế GTGT của hàng nhập khẩu?",
+      "options": [
+        "944.638.200 đồng",
+        "1.388.520.000 đồng",
+        "883.693.800 đồng",
+        "914.166.000 đồng"
+      ],
+      "answerIndex": 3,
+      "explanation": "Giá tính thuế GTGT hàng nhập khẩu = Trị giá NK + Thuế NK + Thuế TTĐB = 4.104.000.000 + 1.436.400.000 + 3.601.260.000 = 9.141.660.000 đồng → Thuế GTGT (10%) = 914.166.000 đồng."
+    },
+    {
+      "id": "thue-092",
+      "topic": "Thuế XNK",
+      "text": "Công ty Anha tại khu chế xuất Tân Thuận bán 1 lô hàng cho công ty MITU (tại khu chế xuất Linh Trung). Nhận định nào sau đây là đúng?",
+      "options": [
+        "Lô hàng trên không chịu thuế xuất khẩu, nhập khẩu.",
+        "Công ty MITU tại khu chế xuất Linh Trung là đối tượng nộp thuế nhập khẩu.",
+        "Lô hàng trên thuộc đối tượng chịu thuế xuất khẩu, nhập khẩu.",
+        "Công ty Anha tại khu chế xuất Tân Thuận là đối tượng nộp thuế xuất khẩu."
+      ],
+      "answerIndex": 0,
+      "explanation": "Hàng hóa mua bán giữa các khu phi thuế quan (khu chế xuất) với nhau thuộc đối tượng không chịu thuế xuất khẩu, thuế nhập khẩu."
+    },
+    {
+      "id": "thue-093",
+      "topic": "Thuế TNCN",
+      "text": "Thu nhập nào sau đây là thu nhập miễn thuế TNCN?",
+      "options": [
+        "Thu nhập từ trúng thưởng vượt trên 10 trđ của chị Hải.",
+        "Thu nhập từ chuyển nhượng cổ phiếu APS của chị Mây.",
+        "Học bổng chính phủ Đức trao tặng cho sinh viên Trần Minh Anh.",
+        "Thu nhập từ kinh doanh bánh kẹo của chị Mỹ từ 300 trđ/năm."
+      ],
+      "answerIndex": 2,
+      "explanation": "Học bổng nhận được từ ngân sách nhà nước hoặc từ các tổ chức trong nước và ngoài nước theo chương trình hỗ trợ khuyến học (như học bổng Chính phủ Đức) được miễn thuế TNCN."
+    },
+    {
+      "id": "thue-094",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Minh Hải mua 2.000 kg nguyên liệu X (chịu thuế TTĐB) đủ điều kiện khấu trừ. Trong kỳ, Minh Hải sản xuất 4.000 sản phẩm Y (chịu thuế TTĐB). Biết thuế TTĐB của 2.000 kg nguyên liệu X là 400 trđ; thuế TTĐB của 1.000 sản phẩm Y đã bán ra là 400 trđ. Tính thuế TTĐB còn phải nộp cuối kỳ?",
+      "options": [
+        "800 trđ",
+        "300 trđ",
+        "400 trđ",
+        "0 trđ"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thuế TTĐB đầu vào được khấu trừ ứng với 1.000/4.000 sản phẩm Y đã bán ra = 400 × (1.000 / 4.000) = 100 trđ → Thuế TTĐB còn phải nộp = 400 - 100 = 300 trđ."
+    },
+    {
+      "id": "thue-095",
+      "topic": "Thuế GTGT",
+      "text": "Công ty Hải Hà mua 1 chiếc máy tính xách tay trị giá 22 triệu đồng (đã có thuế GTGT 10%) từ công ty Hồng Hoa. Nhận định nào sau đây là sai?",
+      "options": [
+        "Tại công ty Hải Hà, thuế GTGT đầu vào của chiếc máy tính là 2 triệu đồng.",
+        "Tại công ty Hải Hà, thuế GTGT đầu ra của chiếc máy tính là 2 triệu đồng.",
+        "Tại công ty Hồng Hoa, thuế GTGT đầu ra của chiếc máy tính là 2 triệu đồng.",
+        "Giá tính thuế GTGT của chiếc máy tính là 20 triệu đồng."
+      ],
+      "answerIndex": 1,
+      "explanation": "Công ty Hải Hà là bên mua hàng nên 2 triệu đồng (22 / 1,1 × 10%) là thuế GTGT đầu vào của Công ty Hải Hà và là thuế GTGT đầu ra của bên bán (Công ty Hồng Hoa) → B sai."
+    },
+    {
+      "id": "thue-096",
+      "topic": "Thuế TTĐB",
+      "text": "Công ty Minh Hải mua 1.000 kg nguyên liệu X (chịu thuế TTĐB) từ cơ sở sản xuất An Hà. Trong kỳ, Minh Hải xuất 500kg nguyên liệu X để sản xuất 2.000 sản phẩm Y (chịu thuế TTĐB) bán trong nước. Biết thuế TTĐB của 1.000 kg nguyên liệu X là 300 trđ; thuế TTĐB của 2.000 sản phẩm Y đã bán ra là 400 trđ. Tính thuế TTĐB còn phải nộp cuối kỳ?",
+      "options": [
+        "400 trđ",
+        "250 trđ",
+        "100 trđ",
+        "300 trđ"
+      ],
+      "answerIndex": 1,
+      "explanation": "Chỉ xuất 500/1.000 kg nguyên liệu X để sản xuất 2.000 sp Y đã bán hết → Thuế TTĐB đầu vào được khấu trừ = 300 × (500 / 1.000) = 150 trđ. Thuế TTĐB còn phải nộp = 400 - 150 = 250 trđ."
+    },
+    {
+      "id": "thue-097",
+      "topic": "Thuế XNK",
+      "text": "Công ty TNHH Sơn Hải nhập khẩu 10.000 sp A mua từ công ty Nana tại Hàn Quốc, giá mua tại cửa khẩu nhập là 10 USD/sp, đã bao gồm chi phí vận chuyển và bảo hiểm quốc tế là 0,5 USD/sp. Tỷ giá tính thuế 1 USD = 22.880 VND. Thuế nhập khẩu: 2.000 đồng/sp. Nhận định nào sau đây là đúng?",
+      "options": [
+        "Sản phẩm A là hàng hóa áp dụng thuế suất thuế nhập khẩu theo tỷ lệ %.",
+        "Công ty TNHH Sơn Hải phải nộp thuế NK là 20.000.000 đồng.",
+        "Công ty Nana là đối tượng nộp thuế XK tại Việt Nam.",
+        "10.000 sản phẩm A chịu thuế XK tại Việt Nam."
+      ],
+      "answerIndex": 1,
+      "explanation": "Sản phẩm A áp dụng thuế nhập khẩu tuyệt đối 2.000 đồng/sp → Thuế nhập khẩu phải nộp = 10.000 × 2.000 = 20.000.000 đồng."
+    },
+    {
+      "id": "thue-098",
+      "topic": "Thuế TNCN",
+      "text": "Chị Nguyễn Thị Mây phát sinh thu nhập từ tiền lương sau khi trừ bảo hiểm theo quy định là 20 triệu đồng/tháng; đăng ký 2 con nhỏ 3 tuổi và 5 tuổi làm người phụ thuộc. Chị Mây không đóng góp khoản từ thiện nào. Nhận định nào sau đây là ĐÚNG khi xác định thu nhập tính thuế TNCN của chị Mây?",
+      "options": [
+        "Chị Mây không được giảm trừ gia cảnh.",
+        "Chị Mây được giảm trừ gia cảnh 19.800.000 đồng/tháng.",
+        "Chị Mây được giảm trừ gia cảnh 15.400.000 đồng/tháng.",
+        "Chị Mây được giảm trừ gia cảnh 11.000.000 đồng/tháng."
+      ],
+      "answerIndex": 1,
+      "explanation": "Tổng mức giảm trừ gia cảnh của chị Mây = 11.000.000 (bản thân) + 2 × 4.400.000 (2 người phụ thuộc) = 19.800.000 đồng/tháng."
+    },
+    {
+      "id": "thue-099",
+      "topic": "Thuế TNDN",
+      "text": "Công ty X nộp thuế GTGT theo phương pháp khấu trừ, trong năm N có thu nhập chịu thuế TNDN là 6.400 trđ, thu nhập miễn thuế 400trđ; thuế suất thuế TNDN là 20%. Xác định thuế TNDN phải nộp năm N?",
+      "options": [
+        "1.360 triệu đồng",
+        "80 triệu đồng",
+        "1.280 triệu đồng",
+        "1.200 triệu đồng"
+      ],
+      "answerIndex": 3,
+      "explanation": "Thu nhập tính thuế TNDN = 6.400 - 400 = 6.000 trđ → Thuế TNDN phải nộp = 6.000 × 20% = 1.200 triệu đồng."
+    }
+  ]
+}
