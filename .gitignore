@@ -1,0 +1,7 @@
+tests/
+qa-shots/
+shots/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

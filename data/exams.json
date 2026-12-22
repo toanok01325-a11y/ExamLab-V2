@@ -1,0 +1,5 @@
+[
+  {"id":"network-fundamentals","title":"Nền tảng mạng máy tính","category":"Mạng máy tính","difficulty":"Trung bình","durationMinutes":15,"description":"Từ mô hình OSI đến định tuyến và bảo mật.","file":"data/questions/network.json"},
+  {"id":"web-development","title":"Phát triển Web căn bản","category":"Lập trình Web","difficulty":"Cơ bản","durationMinutes":15,"description":"HTML, CSS, JavaScript và các nguyên tắc web nền tảng.","file":"data/questions/web.json"},
+  {"id":"general-knowledge","title":"Tư duy & kiến thức tổng hợp","category":"Kỹ năng","difficulty":"Trung bình","durationMinutes":15,"description":"Khoa học, tư duy phản biện, dữ liệu và kỹ năng học tập.","file":"data/questions/general.json"}
+]
