@@ -81,3 +81,26 @@ body{font-family:"Be Vietnam Pro","Plus Jakarta Sans",Inter,ui-sans-serif,system
 .score-panel.is-celebrating .score-center small{color:#dce2fa}
 .score-panel.is-celebrating h2{color:#ffffff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .score-panel.is-celebrating .muted{color:#d5dcf7;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+
+/* ---- ExamLab V2 personal footer & easter egg ---- */
+.site-footer{margin-top:8px;padding:18px 0 calc(26px + var(--safe-bottom));border-top:1px solid var(--line);text-align:center;color:var(--muted)}
+#app:has(#exam-page.active) .site-footer{display:none}
+.footer-inner{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:520px;margin:0 auto;padding:0 8px}
+.footer-signature{margin:0;font-size:13px;font-weight:500;color:var(--muted);line-height:1.5}
+.footer-heart{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0 2px;margin:0;color:#e14d6c;font-size:15px;line-height:1;vertical-align:-1px;cursor:pointer;animation:heartPulse 2.4s ease-in-out infinite}
+.footer-heart:hover{filter:brightness(1.12)}
+.footer-author{color:var(--text);font-weight:700;cursor:pointer;border-radius:6px;padding:1px 3px;transition:color .18s ease}
+.footer-author:hover{color:var(--primary)}
+.footer-sub{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
+.footer-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:6px;max-width:100%}
+.footer-pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12px;font-weight:600;line-height:1;transition:transform .16s ease,border-color .16s ease,color .16s ease,background .16s ease;white-space:nowrap}
+.footer-pill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;color:var(--primary)}
+.footer-pill:hover{border-color:color-mix(in srgb,var(--primary) 48%,var(--line));color:var(--primary);transform:translateY(-1px)}
+.footer-pill:active{transform:scale(.97)}
+.egg-toast{position:fixed;z-index:55;bottom:calc(24px + var(--safe-bottom));left:50%;transform:translate(-50%,16px);opacity:0;pointer-events:none;max-width:min(calc(100vw - 28px),400px);padding:12px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--primary) 26%,rgba(255,255,255,.35));background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--text);font-size:13px;font-weight:500;line-height:1.45;text-align:center;box-shadow:0 16px 38px rgba(24,26,52,.18);transition:opacity .28s ease,transform .28s cubic-bezier(.22,1,.36,1)}
+[data-theme=dark] .egg-toast{background:color-mix(in srgb,var(--surface) 76%,transparent);border-color:color-mix(in srgb,var(--primary) 34%,rgba(255,255,255,.16));box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.egg-toast.show{opacity:1;transform:translate(-50%,0)}
+.egg-particle{position:fixed;z-index:60;left:0;top:0;pointer-events:none;user-select:none;font-size:14px;line-height:1;opacity:1;will-change:transform,opacity;animation:eggBurst var(--dur,1100ms) cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes heartPulse{0%,100%{transform:scale(1)}14%{transform:scale(1.16)}28%{transform:scale(1)}42%{transform:scale(1.1)}56%,100%{transform:scale(1)}}
+@keyframes eggBurst{0%{transform:translate(-50%,-50%) scale(.5) rotate(0deg);opacity:0}18%{opacity:1}100%{transform:translate(calc(-50% + var(--tx,0px)),calc(-50% + var(--ty,-70px))) scale(1.1) rotate(var(--rot,20deg));opacity:0}}
+@media(prefers-reduced-motion:reduce){.footer-heart{animation:none}.egg-particle{display:none!important}.egg-toast{transition:opacity .15s ease}}
