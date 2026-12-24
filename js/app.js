@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const letters = ['A', 'B', 'C', 'D'];
   const pageIds = ['dashboard', 'exam-page', 'results-page', 'history-page', 'wrong-book-page'];
-  const dialogIds = ['setup-modal', 'import-modal', 'confirm-modal', 'action-modal', 'expired-modal', 'question-sheet'];
+  const dialogIds = ['setup-modal', 'import-modal', 'confirm-modal', 'action-modal', 'expired-modal', 'goal-modal', 'shortcuts-modal', 'question-sheet'];
   const FOCUSABLE_SELECTOR = [
     'button:not([disabled])',
     '[href]',
@@ -28,6 +28,13 @@
   let actionConfirmHandler = null;
   let actionCancelHandler = null;
   let lastQuotaToastAt = 0;
+  let lastRenderedQuestionIndex = null;
+  let lastAnsweredCount = 0;
+  let lastDashboardAnimated = false;
+  let pendingGoalTarget = 20;
+  let wrongBookMode = 'list';
+  let flashcardIndex = 0;
+  let flashcardFlipped = false;
 
   function text(id, value) {
     const el = $(id);
@@ -334,7 +341,63 @@
     else if (dir === 'down') el.classList.add('down');
   }
 
+  function getEffectiveStreak(goal) {
+    if (!goal || !goal.lastActiveDate) return 0;
+    const today = ExamStorage.getLocalDateKey();
+    const yesterday = ExamStorage.shiftLocalDateKey(today, -1);
+    if (goal.lastActiveDate === today || goal.lastActiveDate === yesterday) {
+      return Math.max(0, Number(goal.streak) || 0);
+    }
+    return 0;
+  }
+
+  function renderStudyGoal() {
+    const strip = $('study-goal-strip');
+    if (!strip) return;
+    const goal = ExamStorage.getStudyGoal();
+    const today = ExamStorage.getLocalDateKey();
+    const done = Math.max(0, Number(goal.dailyDone[today]) || 0);
+    const target = Math.max(1, Number(goal.dailyTarget) || 20);
+    const streak = getEffectiveStreak(goal);
+    const pct = Math.min(100, Math.round((done / target) * 100));
+
+    text('goal-progress-text', `${done} / ${target} câu hôm nay`);
+    const streakPill = $('goal-streak-pill');
+    if (streakPill) {
+      streakPill.textContent = `🔥 ${streak} ngày`;
+      streakPill.classList.toggle('is-active', streak > 0);
+      streakPill.classList.toggle('is-done', done >= target);
+    }
+    const bar = $('goal-progress-bar');
+    if (bar) bar.style.width = `${pct}%`;
+    const pb = $('goal-progressbar');
+    if (pb) {
+      pb.setAttribute('aria-valuemax', String(target));
+      pb.setAttribute('aria-valuenow', String(Math.min(done, target)));
+    }
+  }
+
+  function syncGoalPresets(value) {
+    document.querySelectorAll('[data-goal-target]').forEach(btn => {
+      const active = Number(btn.dataset.goalTarget) === Number(value);
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function openGoalModal(triggerEl) {
+    const goal = ExamStorage.getStudyGoal();
+    const today = ExamStorage.getLocalDateKey();
+    const done = Math.max(0, Number(goal.dailyDone[today]) || 0);
+    const streak = getEffectiveStreak(goal);
+    pendingGoalTarget = goal.dailyTarget || 20;
+    syncGoalPresets(pendingGoalTarget);
+    text('goal-modal-summary', `Hôm nay bạn đã làm ${done} câu · Chuỗi học liên tiếp: ${streak} ngày.`);
+    openDialog('goal-modal', triggerEl);
+  }
+
   function renderStats() {
+    renderStudyGoal();
     const hist = ExamStorage.getHistory().filter(x => Number.isFinite(Number(x.total)) && Number(x.total) >= 0);
     const avg = hist.length
       ? hist.reduce((a, x) => a + (Number.isFinite(Number(x.score10)) ? Number(x.score10) : 0), 0) / hist.length
@@ -508,6 +571,19 @@
       });
 
     $('no-exams').classList.toggle('hidden', grid.children.length > 0);
+    if (!lastDashboardAnimated && exams.length > 0) {
+      lastDashboardAnimated = true;
+      const histAll = ExamStorage.getHistory().filter(x => Number.isFinite(Number(x.total)) && Number(x.total) >= 0);
+      const tQ = histAll.reduce((a, x) => a + (Number(x.total) || 0), 0);
+      const tC = histAll.reduce((a, x) => a + (Number(x.correct) || 0), 0);
+      window.dispatchEvent(new CustomEvent('examlab:dashboard', {
+        detail: {
+          totalQuestions: exams.reduce((sum, ex) => sum + getExamQuestionCount(ex), 0),
+          attempts: histAll.length,
+          accuracy: tQ ? Math.round((tC / tQ) * 100) : null
+        }
+      }));
+    }
   }
 
   function syncSetupPresets(maxCount) {
@@ -538,6 +614,8 @@
     pendingExpiredDraft = null;
     session = ExamEngine.createSession(exam, opts);
     session.currentIndex = 0;
+    lastRenderedQuestionIndex = 0;
+    lastAnsweredCount = 0;
     lastResult = null;
     closeDialog(false);
     showPage('exam-page');
@@ -627,11 +705,21 @@
     if (footer) footer.classList.add('hidden');
   }
 
-  function renderQuestion(focusOptionIndex) {
+  function renderQuestion(focusOptionIndex, triggerOptionFeedback) {
     if (!session) return;
     const i = session.currentIndex || 0;
     const q = session.questions[i];
     if (!q) return;
+
+    const qCard = $('question-card');
+    if (qCard && lastRenderedQuestionIndex !== null && lastRenderedQuestionIndex !== i) {
+      const dirClass = i > lastRenderedQuestionIndex ? 'slide-next' : 'slide-prev';
+      qCard.classList.remove('slide-next', 'slide-prev');
+      void qCard.offsetWidth;
+      qCard.classList.add(dirClass);
+      qCard.addEventListener('animationend', () => qCard.classList.remove(dirClass), { once: true });
+    }
+    lastRenderedQuestionIndex = i;
 
     text('exam-title-short', session.examTitle);
     const badge = $('exam-mode-badge');
@@ -643,7 +731,15 @@
     text('question-topic', q.topic);
     text('question-text', q.text);
     const answeredCount = Object.keys(session.answers).length;
-    $('exam-progress').style.width = `${answeredCount / session.questions.length * 100}%`;
+    const progEl = $('exam-progress');
+    progEl.style.width = `${answeredCount / session.questions.length * 100}%`;
+    if (answeredCount > lastAnsweredCount) {
+      progEl.classList.remove('is-shimmering');
+      void progEl.offsetWidth;
+      progEl.classList.add('is-shimmering');
+      progEl.addEventListener('animationend', () => progEl.classList.remove('is-shimmering'), { once: true });
+    }
+    lastAnsweredCount = answeredCount;
     text('exam-progress-text', `${answeredCount}/${session.questions.length}`);
     text('bottom-count', `${answeredCount} / ${session.questions.length}`);
     text('desktop-count', `${answeredCount}/${session.questions.length}`);
@@ -678,10 +774,11 @@
       let stateGlyph = '';
       if (showPracticeState) {
         if (n === q.displayAnswerIndex) {
-          b.classList.add('correct');
+          b.classList.add('correct', 'correct-glow');
           stateGlyph = '✓';
         } else if (chosen === n) {
           b.classList.add('wrong');
+          if (triggerOptionFeedback && n === focusOptionIndex) b.classList.add('shake-wrong');
           stateGlyph = '✕';
         }
       } else if (chosen === n) {
@@ -726,9 +823,13 @@
   function chooseAnswer(n) {
     if (!session) return;
     const i = session.currentIndex || 0;
+    const wasAnswered = session.answers[i] !== undefined;
     session.answers[i] = n;
+    if (!wasAnswered) {
+      ExamStorage.recordStudyProgress(1);
+    }
     saveDraft();
-    renderQuestion(n);
+    renderQuestion(n, true);
   }
 
   function renderQuestionGrid() {
@@ -841,6 +942,14 @@
     };
     ExamStorage.addHistory(summary);
     if (record.examId) ExamStorage.saveLastResult(record.examId, summary);
+    const answeredCount = Math.max(0, (Number(record.total) || 0) - (Number(record.blank) || 0));
+    if (answeredCount > 0) {
+      const goal = ExamStorage.getStudyGoal();
+      const today = ExamStorage.getLocalDateKey();
+      if (goal.lastActiveDate !== today) {
+        ExamStorage.recordStudyProgress(0);
+      }
+    }
     const wrongEntries = extractWrongEntries(record);
     if (wrongEntries.length) ExamStorage.addWrongQuestions(wrongEntries);
   }
@@ -1066,18 +1175,182 @@
     });
   }
 
+  function leitnerBoxLabel(box) {
+    if (box >= 2) return 'Hộp 2 · Đã thuộc';
+    if (box === 1) return 'Hộp 1 · Đang nhớ';
+    return 'Hộp 0 · Cần ôn';
+  }
+
+  function getOrderedFlashcards() {
+    return ExamStorage.getWrongBook().slice().sort((a, b) => {
+      const boxDiff = (a.box || 0) - (b.box || 0);
+      if (boxDiff !== 0) return boxDiff;
+      const reviewDiff = (a.nextReviewAt || 0) - (b.nextReviewAt || 0);
+      if (reviewDiff !== 0) return reviewDiff;
+      return (b.wrongCount || 1) - (a.wrongCount || 1);
+    });
+  }
+
+  function setFlashcardFlipped(flipped) {
+    flashcardFlipped = Boolean(flipped);
+    const inner = $('flashcard-inner');
+    const front = $('flashcard-front');
+    const back = $('flashcard-back');
+    if (inner) inner.classList.toggle('is-flipped', flashcardFlipped);
+    if (front) {
+      front.setAttribute('aria-hidden', flashcardFlipped ? 'true' : 'false');
+      front.inert = flashcardFlipped;
+    }
+    if (back) {
+      back.setAttribute('aria-hidden', flashcardFlipped ? 'false' : 'true');
+      back.inert = !flashcardFlipped;
+    }
+  }
+
+  function renderFlashcard() {
+    const items = getOrderedFlashcards();
+    const wrap = $('wrong-book-flashcard');
+    if (!wrap) return;
+    if (!items.length || wrongBookMode !== 'flashcard') {
+      wrap.classList.add('hidden');
+      return;
+    }
+    wrap.classList.remove('hidden');
+    if (flashcardIndex >= items.length) flashcardIndex = 0;
+    if (flashcardIndex < 0) flashcardIndex = items.length - 1;
+    const item = items[flashcardIndex];
+    const box = Math.min(2, Math.max(0, Number(item.box) || 0));
+
+    text('flashcard-counter', `Thẻ ${flashcardIndex + 1} / ${items.length}`);
+    const badge = $('flashcard-box-badge');
+    if (badge) {
+      badge.className = `leitner-badge box-${box}`;
+      badge.textContent = leitnerBoxLabel(box);
+    }
+    text('flashcard-topic', item.topic || 'Tổng hợp');
+    text('flashcard-wrong-count', `Sai ${item.wrongCount || 1} lần`);
+    text('flashcard-question', item.text);
+    text('flashcard-answer', `${letters[item.answerIndex]}. ${item.options[item.answerIndex]}`);
+    const expEl = $('flashcard-explanation');
+    if (expEl) {
+      expEl.textContent = item.explanation || 'Chưa có giải thích cho câu hỏi này.';
+      expEl.classList.toggle('muted', !item.explanation);
+    }
+    setFlashcardFlipped(flashcardFlipped);
+    $('flashcard-prev').disabled = items.length <= 1;
+    $('flashcard-next').disabled = items.length <= 1;
+  }
+
+  function handleFlashcardForgot() {
+    const items = getOrderedFlashcards();
+    if (!items.length) return;
+    const current = items[flashcardIndex];
+    const nextKey = items.length > 1 ? items[(flashcardIndex + 1) % items.length].key : current.key;
+    ExamStorage.updateWrongQuestion(current.key, {
+      box: 0,
+      nextReviewAt: Date.now(),
+      wrongCount: (current.wrongCount || 1) + 1
+    });
+    const reordered = getOrderedFlashcards();
+    const nextIdx = reordered.findIndex(x => x.key === nextKey);
+    flashcardFlipped = false;
+    flashcardIndex = nextIdx >= 0 ? nextIdx : 0;
+    renderWrongBookPage();
+    notify('Đã đưa thẻ về Hộp 0 để ưu tiên ôn lại.');
+  }
+
+  function handleFlashcardKnown(triggerEl) {
+    const items = getOrderedFlashcards();
+    if (!items.length) return;
+    const current = items[flashcardIndex];
+    const nextKey = items.length > 1 ? items[(flashcardIndex + 1) % items.length].key : current.key;
+    const nextBox = Math.min(2, (Number(current.box) || 0) + 1);
+    const delayDays = nextBox === 1 ? 1 : 3;
+    ExamStorage.updateWrongQuestion(current.key, {
+      box: nextBox,
+      nextReviewAt: Date.now() + delayDays * 86400000
+    });
+    flashcardFlipped = false;
+
+    if (nextBox >= 2) {
+      const reordered = getOrderedFlashcards();
+      const stayIdx = reordered.findIndex(x => x.key === current.key);
+      if (stayIdx >= 0) flashcardIndex = stayIdx;
+      renderWrongBookPage();
+      openConfirmDialog({
+        eyebrow: 'ĐÃ THUỘC (HỘP 2/2)',
+        title: 'Gỡ khỏi sổ tay câu sai?',
+        message: 'Bạn đã nắm vững câu này ở bậc Hộp 2/2. Bạn có muốn gỡ khỏi sổ tay câu sai để danh sách gọn hơn không?',
+        confirmLabel: 'Gỡ khỏi sổ tay',
+        cancelLabel: 'Giữ lại',
+        triggerEl,
+        onConfirm: () => {
+          ExamStorage.removeWrongQuestion(current.key);
+          const after = getOrderedFlashcards();
+          const idx = after.findIndex(x => x.key === nextKey);
+          flashcardIndex = idx >= 0 ? idx : 0;
+          flashcardFlipped = false;
+          renderWrongBookPage();
+          notify('Đã gỡ câu đã thuộc khỏi sổ tay.');
+        },
+        onCancel: () => {
+          const after = getOrderedFlashcards();
+          const idx = after.findIndex(x => x.key === nextKey);
+          flashcardIndex = idx >= 0 ? idx : 0;
+          renderWrongBookPage();
+        }
+      });
+      return;
+    }
+
+    const reordered = getOrderedFlashcards();
+    const nextIdx = reordered.findIndex(x => x.key === nextKey);
+    flashcardIndex = nextIdx >= 0 ? nextIdx : 0;
+    renderWrongBookPage();
+    notify('Tốt lắm! Đã nâng thẻ lên Hộp 1 (ôn lại sau 1 ngày).');
+  }
+
+  function setWrongBookMode(mode) {
+    wrongBookMode = mode === 'flashcard' ? 'flashcard' : 'list';
+    flashcardFlipped = false;
+    document.querySelectorAll('[data-wrong-mode]').forEach(btn => {
+      const active = btn.dataset.wrongMode === wrongBookMode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    renderWrongBookPage();
+  }
+
   function renderWrongBookPage() {
     const items = ExamStorage.getWrongBook().slice().reverse();
     text('wrong-book-summary', `${items.length} câu cần ôn`);
     $('retry-wrong-book').disabled = items.length === 0;
     $('clear-wrong-book').disabled = items.length === 0;
+    const modeSwitch = $('wrong-mode-switch');
+    if (modeSwitch) modeSwitch.classList.toggle('hidden', items.length === 0);
     const list = $('wrong-book-list');
     list.replaceChildren();
     $('wrong-book-empty').classList.toggle('hidden', items.length > 0);
+    list.classList.toggle('hidden', wrongBookMode === 'flashcard' || items.length === 0);
+
+    if (wrongBookMode === 'flashcard' && items.length > 0) {
+      renderFlashcard();
+      return;
+    }
+    const wrap = $('wrong-book-flashcard');
+    if (wrap) wrap.classList.add('hidden');
 
     items.forEach(item => {
       const card = document.createElement('article');
       card.className = 'review-card is-wrong';
+      const box = Math.min(2, Math.max(0, Number(item.box) || 0));
+
+      const topRow = document.createElement('div');
+      topRow.className = 'wrong-card-head';
+      const badge = document.createElement('span');
+      badge.className = `leitner-badge box-${box}`;
+      badge.textContent = leitnerBoxLabel(box);
+      topRow.append(badge);
 
       const h = document.createElement('h3');
       h.textContent = item.text;
@@ -1090,7 +1363,7 @@
       answer.className = 'review-answer';
       answer.textContent = `Đáp án đúng: ${letters[item.answerIndex]}. ${item.options[item.answerIndex]}`;
 
-      card.append(h, meta, answer);
+      card.append(topRow, h, meta, answer);
       if (item.explanation) {
         const details = document.createElement('details');
         details.className = 'review-details';
@@ -1191,7 +1464,8 @@
       history: ExamStorage.getHistory(),
       customExams: ExamStorage.getCustomExams(),
       lastResults: ExamStorage.getLastResults(),
-      wrongBook: ExamStorage.getWrongBook()
+      wrongBook: ExamStorage.getWrongBook(),
+      studyGoal: ExamStorage.getStudyGoal()
     });
     notify('Đã tải file sao lưu.');
   }
@@ -1261,6 +1535,27 @@
         }
       });
       ExamStorage.saveWrongBook(Array.from(wrongMap.values()));
+    }
+    if (backup.studyGoal && typeof backup.studyGoal === 'object' && !Array.isArray(backup.studyGoal)) {
+      const currGoal = ExamStorage.getStudyGoal();
+      const incoming = backup.studyGoal;
+      const mergedDone = { ...currGoal.dailyDone };
+      if (incoming.dailyDone && typeof incoming.dailyDone === 'object' && !Array.isArray(incoming.dailyDone)) {
+        Object.keys(incoming.dailyDone).forEach(k => {
+          const val = Math.floor(Number(incoming.dailyDone[k]));
+          if (Number.isFinite(val) && val > 0) {
+            mergedDone[k] = Math.max(mergedDone[k] || 0, val);
+          }
+        });
+      }
+      const incDate = typeof incoming.lastActiveDate === 'string' ? incoming.lastActiveDate : '';
+      const pickIncoming = incDate > currGoal.lastActiveDate;
+      ExamStorage.setStudyGoal({
+        dailyTarget: Number(incoming.dailyTarget) || currGoal.dailyTarget,
+        dailyDone: mergedDone,
+        streak: pickIncoming ? Math.max(0, Math.floor(Number(incoming.streak) || 0)) : currGoal.streak,
+        lastActiveDate: pickIncoming ? incDate : currGoal.lastActiveDate
+      });
     }
 
     exams = exams.filter(item => !item.custom).concat(nextExams);
@@ -1361,6 +1656,40 @@
   $('wrong-home').addEventListener('click', () => showPage('dashboard'));
   $('clear-all-data').addEventListener('click', ev => clearAllUserData(ev.currentTarget));
   $('retry-wrong-book').addEventListener('click', () => startWrongBookPractice(ExamStorage.getWrongBook()));
+  document.querySelectorAll('[data-wrong-mode]').forEach(btn => {
+    btn.addEventListener('click', () => setWrongBookMode(btn.dataset.wrongMode));
+  });
+  const flipBtn = $('flashcard-flip-btn');
+  if (flipBtn) flipBtn.addEventListener('click', () => setFlashcardFlipped(!flashcardFlipped));
+  const unflipBtn = $('flashcard-unflip-btn');
+  if (unflipBtn) unflipBtn.addEventListener('click', () => setFlashcardFlipped(false));
+  const fcFront = $('flashcard-front');
+  if (fcFront) {
+    fcFront.addEventListener('click', ev => {
+      if (ev.target.closest('button')) return;
+      setFlashcardFlipped(true);
+    });
+  }
+  const fcForgot = $('flashcard-forgot');
+  if (fcForgot) fcForgot.addEventListener('click', handleFlashcardForgot);
+  const fcKnown = $('flashcard-known');
+  if (fcKnown) fcKnown.addEventListener('click', ev => handleFlashcardKnown(ev.currentTarget));
+  const fcPrev = $('flashcard-prev');
+  if (fcPrev) {
+    fcPrev.addEventListener('click', () => {
+      flashcardFlipped = false;
+      flashcardIndex -= 1;
+      renderFlashcard();
+    });
+  }
+  const fcNext = $('flashcard-next');
+  if (fcNext) {
+    fcNext.addEventListener('click', () => {
+      flashcardFlipped = false;
+      flashcardIndex += 1;
+      renderFlashcard();
+    });
+  }
   $('clear-wrong-book').addEventListener('click', ev => {
     openConfirmDialog({
       eyebrow: 'XÁC NHẬN',
@@ -1574,6 +1903,27 @@
 
   $('open-question-list').addEventListener('click', ev => openSheet(ev.currentTarget));
   $('close-sheet').addEventListener('click', () => closeDialog(true));
+  const openGoalBtn = $('open-goal-modal');
+  if (openGoalBtn) openGoalBtn.addEventListener('click', ev => openGoalModal(ev.currentTarget));
+  document.querySelectorAll('[data-goal-target]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pendingGoalTarget = Number(btn.dataset.goalTarget) || 20;
+      syncGoalPresets(pendingGoalTarget);
+    });
+  });
+  const saveGoalBtn = $('save-goal');
+  if (saveGoalBtn) {
+    saveGoalBtn.addEventListener('click', () => {
+      ExamStorage.setDailyTarget(pendingGoalTarget);
+      renderStudyGoal();
+      closeDialog(true);
+      notify(`Đã đặt mục tiêu ${pendingGoalTarget} câu/ngày.`);
+    });
+  }
+  const openShortcutsBtn = $('open-shortcuts');
+  if (openShortcutsBtn) {
+    openShortcutsBtn.addEventListener('click', ev => openDialog('shortcuts-modal', ev.currentTarget));
+  }
   document.querySelectorAll('[data-question-filter]').forEach(b => {
     b.addEventListener('click', () => {
       questionFilter = b.dataset.questionFilter;
@@ -1763,7 +2113,7 @@
   // Global keyboard handler: dialog focus trap + Escape + exam shortcuts
   document.addEventListener('keydown', e => {
     if (activeDialogId) {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' || (e.key === '?' && activeDialogId === 'shortcuts-modal')) {
         closeDialog(true);
         e.preventDefault();
         return;
@@ -1788,11 +2138,41 @@
       return;
     }
 
+    // Flashcard shortcuts inside Wrong Book
+    if ($('wrong-book-page').classList.contains('active') && wrongBookMode === 'flashcard') {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t && t.nodeType === 1 && t.matches('input,textarea,select,[contenteditable=""],[contenteditable=true]')) return;
+      const items = getOrderedFlashcards();
+      if (!items.length) return;
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (t && t.nodeType === 1 && t.closest('button,a')) return;
+        e.preventDefault();
+        setFlashcardFlipped(!flashcardFlipped);
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        flashcardFlipped = false;
+        flashcardIndex -= 1;
+        renderFlashcard();
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        flashcardFlipped = false;
+        flashcardIndex += 1;
+        renderFlashcard();
+        return;
+      }
+    }
+
     if (!$('exam-page').classList.contains('active') || !session) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const target = e.target;
     if (target && target.nodeType === 1 && target.matches('input,textarea,select,[contenteditable=""],[contenteditable=true]')) return;
-    if (e.key === 'ArrowLeft') { goPrevQuestion(); e.preventDefault(); }
+    if (e.key === '?') { openDialog('shortcuts-modal'); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { goPrevQuestion(); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { goNextQuestion(); e.preventDefault(); }
     else if (e.key.toLowerCase() === 'f' && !e.repeat) { toggleFlagCurrent(); }
     else if (/^[1-4]$/.test(e.key)) { chooseAnswer(Number(e.key) - 1); }

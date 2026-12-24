@@ -2,15 +2,55 @@
 (function (global) {
   'use strict';
   const PREFIX = 'examlab.v1.';
-  const DATA_KEYS = ['history', 'draft', 'customExams', 'lastResults', 'wrongBook'];
+  const DATA_KEYS = ['history', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal'];
+  const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const defaults = {
     history: [],
     draft: null,
     customExams: [],
     lastResults: {},
     wrongBook: [],
+    studyGoal: { dailyTarget: 20, dailyDone: {}, streak: 0, lastActiveDate: '' },
     theme: 'light'
   };
+
+  function toLocalDateKey(dateInput) {
+    const d = dateInput instanceof Date ? dateInput : (dateInput ? new Date(dateInput) : new Date());
+    if (!Number.isFinite(d.getTime())) {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function shiftLocalDateKey(dateKey, deltaDays) {
+    if (!DATE_KEY_RE.test(String(dateKey || ''))) return '';
+    const [y, m, d] = dateKey.split('-').map(Number);
+    const shifted = new Date(y, m - 1, d + deltaDays);
+    return toLocalDateKey(shifted);
+  }
+
+  function sanitizeStudyGoal(value) {
+    const src = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    const rawTarget = Number(src.dailyTarget);
+    const dailyTarget = Number.isFinite(rawTarget) ? Math.min(500, Math.max(1, Math.round(rawTarget))) : 20;
+    const rawDone = src.dailyDone && typeof src.dailyDone === 'object' && !Array.isArray(src.dailyDone) ? src.dailyDone : {};
+    const validDates = Object.keys(rawDone)
+      .filter(k => DATE_KEY_RE.test(k))
+      .sort()
+      .slice(-120);
+    const dailyDone = {};
+    validDates.forEach(k => {
+      const n = Math.floor(Number(rawDone[k]));
+      if (Number.isFinite(n) && n > 0) dailyDone[k] = n;
+    });
+    const rawStreak = Math.floor(Number(src.streak));
+    const streak = Number.isFinite(rawStreak) && rawStreak > 0 ? rawStreak : 0;
+    const lastActiveDate = typeof src.lastActiveDate === 'string' && DATE_KEY_RE.test(src.lastActiveDate)
+      ? src.lastActiveDate
+      : '';
+    return { dailyTarget, dailyDone, streak, lastActiveDate };
+  }
   let lastError = null;
   let errorHandler = null;
 
@@ -80,6 +120,19 @@
     );
   }
 
+  function normalizeWrongItem(item) {
+    const rawBox = Math.floor(Number(item && item.box));
+    const box = Number.isFinite(rawBox) ? Math.min(2, Math.max(0, rawBox)) : 0;
+    const rawNext = Number(item && item.nextReviewAt);
+    const nextReviewAt = Number.isFinite(rawNext) && rawNext > 0 ? rawNext : 0;
+    return {
+      ...item,
+      wrongCount: Math.max(1, Math.floor(Number(item && item.wrongCount) || 1)),
+      box,
+      nextReviewAt
+    };
+  }
+
   function isValidWrongItem(item) {
     return Boolean(
       item &&
@@ -136,31 +189,50 @@
 
     getWrongBook: () => {
       const value = read('wrongBook', defaults.wrongBook);
-      return Array.isArray(value) ? value.filter(isValidWrongItem) : [];
+      return Array.isArray(value) ? value.filter(isValidWrongItem).map(normalizeWrongItem) : [];
     },
     saveWrongBook: list => write(
       'wrongBook',
-      Array.isArray(list) ? list.filter(isValidWrongItem).slice(-300) : []
+      Array.isArray(list) ? list.filter(isValidWrongItem).map(normalizeWrongItem).slice(-300) : []
     ),
     addWrongQuestions: items => {
       if (!Array.isArray(items) || !items.length) return true;
       const current = Store.getWrongBook();
       const byKey = new Map(current.map(item => [item.key, item]));
+      const now = Date.now();
       items.forEach(item => {
         if (!isValidWrongItem(item)) return;
         const prev = byKey.get(item.key);
         if (prev) {
-          byKey.set(item.key, {
+          byKey.set(item.key, normalizeWrongItem({
             ...prev,
             ...item,
-            wrongCount: (Number(prev.wrongCount) || 1) + 1
-          });
+            wrongCount: (Number(prev.wrongCount) || 1) + 1,
+            box: 0,
+            nextReviewAt: now
+          }));
         } else {
-          byKey.set(item.key, { ...item, wrongCount: Number(item.wrongCount) || 1 });
+          byKey.set(item.key, normalizeWrongItem({
+            ...item,
+            wrongCount: Number(item.wrongCount) || 1,
+            box: 0,
+            nextReviewAt: now
+          }));
         }
       });
       const sorted = Array.from(byKey.values()).slice(-300);
       return write('wrongBook', sorted);
+    },
+    updateWrongQuestion: (key, patch) => {
+      if (typeof key !== 'string' || !patch || typeof patch !== 'object') return false;
+      const list = Store.getWrongBook();
+      let updated = false;
+      const next = list.map(item => {
+        if (item.key !== key) return item;
+        updated = true;
+        return normalizeWrongItem({ ...item, ...patch });
+      });
+      return updated ? write('wrongBook', next) : false;
     },
     removeWrongQuestion: key => {
       if (typeof key !== 'string') return false;
@@ -204,6 +276,35 @@
       return Number.isFinite(value) ? Math.min(1.4, Math.max(0.8, value)) : 1;
     },
     setFontSize: value => write('fontSize', Math.min(1.4, Math.max(0.8, Number(value) || 1))),
+
+    getLocalDateKey: dateInput => toLocalDateKey(dateInput),
+    shiftLocalDateKey: (dateKey, deltaDays) => shiftLocalDateKey(dateKey, deltaDays),
+    getStudyGoal: () => sanitizeStudyGoal(read('studyGoal', defaults.studyGoal)),
+    setStudyGoal: value => write('studyGoal', sanitizeStudyGoal(value)),
+    setDailyTarget: target => {
+      const goal = sanitizeStudyGoal(read('studyGoal', defaults.studyGoal));
+      const n = Math.round(Number(target));
+      goal.dailyTarget = Number.isFinite(n) ? Math.min(500, Math.max(1, n)) : 20;
+      return write('studyGoal', goal);
+    },
+    recordStudyProgress: (count = 1, nowDate) => {
+      const delta = Math.max(0, Math.floor(Number(count) || 0));
+      const goal = sanitizeStudyGoal(read('studyGoal', defaults.studyGoal));
+      const today = toLocalDateKey(nowDate);
+      const yesterday = shiftLocalDateKey(today, -1);
+      if (delta > 0) {
+        goal.dailyDone[today] = (goal.dailyDone[today] || 0) + delta;
+      }
+      if (goal.lastActiveDate === today) {
+        if (goal.streak < 1) goal.streak = 1;
+      } else if (goal.lastActiveDate === yesterday) {
+        goal.streak = Math.max(1, goal.streak + 1);
+      } else {
+        goal.streak = 1;
+      }
+      goal.lastActiveDate = today;
+      return write('studyGoal', goal);
+    },
 
     clearAll: () => DATA_KEYS.every(key => remove(key))
   };

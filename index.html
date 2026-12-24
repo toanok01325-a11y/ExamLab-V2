@@ -75,6 +75,13 @@
           </div>
           <div class="hero-art" aria-hidden="true">
             <svg class="hero-ring" viewBox="0 0 96 96">
+              <defs>
+                <linearGradient id="heroRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#4A57E8"/>
+                  <stop offset="55%" stop-color="#7C5CFF"/>
+                  <stop offset="100%" stop-color="#14B8A6"/>
+                </linearGradient>
+              </defs>
               <circle class="hero-ring-track" cx="48" cy="48" r="38"/>
               <circle id="hero-ring-fill" class="hero-ring-fill" cx="48" cy="48" r="38"/>
             </svg>
@@ -116,6 +123,22 @@
               <div class="stat-value-row"><strong id="stat-accuracy">—</strong><span id="stat-accuracy-delta" class="stat-delta hidden"></span></div>
             </div>
           </article>
+        </section>
+
+        <section id="study-goal-strip" class="goal-strip panel" aria-label="Mục tiêu học tập mỗi ngày">
+          <div class="goal-strip-main">
+            <span class="goal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span>
+            <div class="goal-info">
+              <div class="goal-top-row">
+                <span id="goal-progress-text" class="goal-progress-text num">0 / 20 câu hôm nay</span>
+                <span id="goal-streak-pill" class="goal-streak-pill num" aria-label="Chuỗi ngày học liên tiếp">🔥 0 ngày</span>
+              </div>
+              <div class="goal-track" role="progressbar" aria-label="Tiến độ mục tiêu ngày" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="goal-progressbar">
+                <span id="goal-progress-bar"></span>
+              </div>
+            </div>
+          </div>
+          <button id="open-goal-modal" class="button subtle compact goal-edit-btn" type="button" aria-label="Chỉnh mục tiêu câu hỏi mỗi ngày">Mục tiêu</button>
         </section>
 
         <section class="section-block" aria-labelledby="progress-heading">
@@ -227,6 +250,10 @@
               <span><i class="legend-current" aria-hidden="true"></i>Đang xem</span>
               <span><i class="legend-flagged" aria-hidden="true"></i>Gắn cờ</span>
             </div>
+            <button id="open-shortcuts" class="button secondary compact shortcuts-trigger" type="button" aria-label="Xem bảng phím tắt phòng thi">
+              <span class="kbd-badge" aria-hidden="true">?</span>
+              <span>Phím tắt</span>
+            </button>
           </aside>
         </div>
 
@@ -328,14 +355,51 @@
             <h1 id="wrong-book-title">Sổ tay câu sai</h1>
           </div>
         </div>
-        <div class="section-heading compact-heading">
+        <div class="section-heading compact-heading wrong-book-toolbar">
           <span id="wrong-book-summary" class="muted">0 câu cần ôn</span>
           <div class="heading-actions">
             <button id="retry-wrong-book" class="button primary compact" type="button">Ôn lại tất cả</button>
             <button id="clear-wrong-book" class="button danger-soft compact" type="button">Xóa tất cả</button>
           </div>
         </div>
+        <div id="wrong-mode-switch" class="wrong-mode-switch" role="group" aria-label="Chế độ xem sổ tay câu sai">
+          <button id="wrong-mode-list" class="mode-switch-btn active" type="button" data-wrong-mode="list" aria-pressed="true">Danh sách</button>
+          <button id="wrong-mode-flashcard" class="mode-switch-btn" type="button" data-wrong-mode="flashcard" aria-pressed="false">Thẻ ghi nhớ</button>
+        </div>
         <div id="wrong-book-list" class="review-list"></div>
+        <div id="wrong-book-flashcard" class="flashcard-wrap hidden" aria-label="Ôn tập bằng thẻ ghi nhớ">
+          <div class="flashcard-status-row">
+            <span id="flashcard-counter" class="muted num">Thẻ 1 / 1</span>
+            <span id="flashcard-box-badge" class="leitner-badge box-0">Hộp 0 · Cần ôn</span>
+          </div>
+          <div id="flashcard-stage" class="flashcard-stage" tabindex="0" role="region" aria-label="Thẻ ghi nhớ câu hỏi. Nhấn Space hoặc Enter để lật thẻ.">
+            <div id="flashcard-inner" class="flashcard-inner">
+              <div id="flashcard-front" class="flashcard-face flashcard-front panel">
+                <div class="flashcard-meta">
+                  <span id="flashcard-topic" class="topic-label"></span>
+                  <span id="flashcard-wrong-count" class="muted num"></span>
+                </div>
+                <h3 id="flashcard-question" class="flashcard-question"></h3>
+                <button id="flashcard-flip-btn" class="button subtle full flashcard-flip-trigger" type="button">Chạm để lật xem đáp án</button>
+              </div>
+              <div id="flashcard-back" class="flashcard-face flashcard-back panel" aria-hidden="true">
+                <p class="eyebrow">ĐÁP ÁN ĐÚNG</p>
+                <p id="flashcard-answer" class="flashcard-answer"></p>
+                <p id="flashcard-explanation" class="flashcard-explanation"></p>
+                <div class="flashcard-actions">
+                  <button id="flashcard-forgot" class="button danger-soft" type="button">Chưa nhớ</button>
+                  <button id="flashcard-known" class="button primary" type="button">Đã thuộc</button>
+                </div>
+                <button id="flashcard-unflip-btn" class="text-button flashcard-back-toggle" type="button">← Xem lại câu hỏi</button>
+              </div>
+            </div>
+          </div>
+          <div class="flashcard-nav">
+            <button id="flashcard-prev" class="button secondary compact" type="button">← Thẻ trước</button>
+            <span class="flashcard-kbd-hint muted">Space / Enter để lật</span>
+            <button id="flashcard-next" class="button secondary compact" type="button">Thẻ sau →</button>
+          </div>
+        </div>
         <p id="wrong-book-empty" class="empty-state hidden">Chưa có câu sai nào được lưu.</p>
       </section>
     </main>
@@ -516,6 +580,55 @@
         <button id="expired-review" class="button subtle" type="button">Xem lại</button>
         <button id="expired-retry" class="button secondary" type="button">Làm lại</button>
         <button id="expired-submit" class="button primary" type="button">Nộp bài</button>
+      </div>
+    </section>
+
+    <section id="goal-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="goal-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">THÓI QUEN MỖI NGÀY</p>
+          <h2 id="goal-title">Mục tiêu học tập</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="goal-modal-summary" class="confirm-summary"></p>
+        <div class="form-group">
+          <span class="form-label">Chọn số câu mục tiêu mỗi ngày</span>
+          <div id="goal-presets" class="preset-row" role="group" aria-label="Mục tiêu câu mỗi ngày">
+            <button type="button" class="preset-chip" data-goal-target="10" aria-pressed="false">10</button>
+            <button type="button" class="preset-chip active" data-goal-target="20" aria-pressed="true">20</button>
+            <button type="button" class="preset-chip" data-goal-target="40" aria-pressed="false">40</button>
+            <button type="button" class="preset-chip" data-goal-target="60" aria-pressed="false">60</button>
+          </div>
+        </div>
+        <p class="muted">Mỗi câu trả lời mới trong ngày sẽ được cộng tự động và duy trì chuỗi ngày học liên tiếp (Streak).</p>
+      </div>
+      <div class="modal-footer button-row">
+        <button class="button secondary" type="button" data-close-modal>Hủy</button>
+        <button id="save-goal" class="button primary" type="button">Lưu mục tiêu</button>
+      </div>
+    </section>
+
+    <section id="shortcuts-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">THAO TÁC NHANH</p>
+          <h2 id="shortcuts-title">Phím tắt phòng thi</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <dl class="shortcut-list">
+          <div class="shortcut-row"><dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>Chuyển câu trước / câu sau</dd></div>
+          <div class="shortcut-row"><dt><kbd>1–4</kbd> / <kbd>A–D</kbd></dt><dd>Chọn đáp án tương ứng</dd></div>
+          <div class="shortcut-row"><dt><kbd>F</kbd></dt><dd>Gắn hoặc bỏ cờ câu hiện tại</dd></div>
+          <div class="shortcut-row"><dt><kbd>?</kbd></dt><dd>Mở / đóng bảng phím tắt này</dd></div>
+          <div class="shortcut-row"><dt><kbd>Esc</kbd></dt><dd>Đóng hộp thoại đang mở</dd></div>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button class="button primary full" type="button" data-close-modal>Đã hiểu</button>
       </div>
     </section>
 
