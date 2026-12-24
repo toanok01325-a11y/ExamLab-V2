@@ -14,8 +14,12 @@
     '[tabindex]:not([tabindex="-1"])'
   ].join(',');
 
+  const SWIPE_CONFIG = { minDx: 56, ratio: 1.4, maxDt: 800 };
+  window.ExamSwipeConfig = SWIPE_CONFIG;
+
   let exams = [];
   let activeExam = null;
+  let sourceExam = null;
   let session = null;
   let lastResult = null;
   let pendingExpiredDraft = null;
@@ -120,7 +124,7 @@
     if (now - lastQuotaToastAt < 1800) return;
     lastQuotaToastAt = now;
     if (kind === 'quota') {
-      notify('Bộ nhớ trình duyệt đã đầy (QuotaExceededError). Hãy xóa bớt lịch sử hoặc đề tự tạo rồi thử lại.', 4200);
+      notify('Bộ nhớ trình duyệt đã đầy. Hãy xóa bớt lịch sử hoặc đề tự tạo rồi thử lại.', 4200);
     } else {
       notify('Không thể lưu dữ liệu vào bộ nhớ trình duyệt.', 3200);
     }
@@ -200,10 +204,11 @@
     }, 30);
   }
 
-  function closeDialog(restoreFocus = true) {
+  function closeDialog(restoreFocus = true, options = {}) {
     const backdrop = $('modal-backdrop');
     if (!backdrop) return;
     const prevFocus = lastFocusedEl;
+    const pendingCancel = !options.skipCancel && activeDialogId === 'action-modal' ? actionCancelHandler : null;
 
     dialogIds.forEach(dialogId => {
       const node = $(dialogId);
@@ -222,6 +227,7 @@
     if (restoreFocus && prevFocus && prevFocus.isConnected && typeof prevFocus.focus === 'function') {
       try { prevFocus.focus(); } catch (_) { /* ignore unfocusable node */ }
     }
+    if (pendingCancel) pendingCancel();
   }
 
   // Backward-compatible internal aliases
@@ -359,7 +365,7 @@
         exams = ExamStorage.getCustomExams();
         $('exam-grid').setAttribute('aria-busy', 'false');
         renderDashboard();
-        notify('Không thể tải đề mẫu. Hãy chạy qua HTTP server.');
+        notify('Không thể tải danh sách đề mẫu. Vui lòng thử lại khi có mạng.');
       });
   }
 
@@ -675,10 +681,13 @@
     openDialog('setup-modal', triggerEl);
   }
 
-  function startExam(exam, opts) {
+  function startExam(exam, opts = {}) {
     activeExam = exam;
+    const orig = opts.sourceExam || exams.find(e => e.id === exam.id) || exam;
+    sourceExam = orig;
     pendingExpiredDraft = null;
     session = ExamEngine.createSession(exam, opts);
+    session.sourceExamId = orig && orig.id ? orig.id : exam.id;
     session.currentIndex = 0;
     lastRenderedQuestionIndex = 0;
     lastAnsweredCount = 0;
@@ -949,6 +958,7 @@
     const result = ExamEngine.score(sourceSession);
     return {
       examId: sourceSession.examId,
+      sourceExamId: sourceSession.sourceExamId || sourceSession.examId,
       examTitle: sourceSession.examTitle,
       mode: sourceSession.mode || 'exam',
       score10: result.score10,
@@ -1165,6 +1175,9 @@
         const actions = document.createElement('div');
         actions.className = 'review-card-actions';
         actions.append(safeButton('Làm lại câu này', 'button secondary compact', () => {
+          const orig = (r.sourceExamId && exams.find(e => e.id === r.sourceExamId))
+            || (r.examId && exams.find(e => e.id === r.examId))
+            || sourceExam;
           const base = {
             id: r.examId || 'retry-one',
             title: r.examTitle || 'Ôn lại câu hỏi',
@@ -1175,6 +1188,7 @@
           };
           startExam(base, {
             mode: 'practice',
+            sourceExam: orig || base,
             questions: [{ ...q, options: q.options.slice(), answerIndex: q.displayAnswerIndex, displayAnswerIndex: q.displayAnswerIndex }],
             durationMinutes: 2,
             shuffleQuestions: false,
@@ -1248,6 +1262,7 @@
     };
     startExam(base, {
       mode: 'practice',
+      sourceExam: base,
       questions,
       durationMinutes: Math.max(1, questions.length),
       shuffleQuestions: false,
@@ -1263,6 +1278,9 @@
 
   function startTopicDrill(topicName) {
     if (!lastResult || !Array.isArray(lastResult.questions)) return;
+    const orig = (lastResult.sourceExamId && exams.find(e => e.id === lastResult.sourceExamId))
+      || (lastResult.examId && exams.find(e => e.id === lastResult.examId))
+      || sourceExam;
     const topicQuestions = lastResult.questions
       .filter(q => (q.topic || 'Khác') === topicName)
       .map((q, idx) => ({
@@ -1285,6 +1303,7 @@
     };
     startExam(base, {
       mode: 'practice',
+      sourceExam: orig || base,
       questions: topicQuestions,
       durationMinutes: Math.max(1, topicQuestions.length),
       shuffleQuestions: false,
@@ -1331,11 +1350,20 @@
     });
   }
 
-  function setFlashcardFlipped(flipped) {
+  function setFlashcardFlipped(flipped, ensureFocus = false) {
     flashcardFlipped = Boolean(flipped);
+    const stage = $('flashcard-stage');
     const inner = $('flashcard-inner');
     const front = $('flashcard-front');
     const back = $('flashcard-back');
+    const active = document.activeElement;
+    const frontHadFocus = Boolean(front && active && front.contains(active));
+    const backHadFocus = Boolean(back && active && back.contains(active));
+
+    if (stage && ((flashcardFlipped && frontHadFocus) || (!flashcardFlipped && backHadFocus) || ensureFocus)) {
+      stage.focus({ preventScroll: true });
+    }
+
     if (inner) inner.classList.toggle('is-flipped', flashcardFlipped);
     if (front) {
       front.setAttribute('aria-hidden', flashcardFlipped ? 'true' : 'false');
@@ -1407,25 +1435,20 @@
     const nextKey = items.length > 1 ? items[(flashcardIndex + 1) % items.length].key : current.key;
     const nextBox = Math.min(2, (Number(current.box) || 0) + 1);
     const delayDays = nextBox === 1 ? 1 : 3;
-    ExamStorage.updateWrongQuestion(current.key, {
-      box: nextBox,
-      nextReviewAt: Date.now() + delayDays * 86400000
-    });
-    flashcardFlipped = false;
 
     if (nextBox >= 2) {
-      const reordered = getFilteredWrongBook(getOrderedFlashcards());
-      const stayIdx = reordered.findIndex(x => x.key === current.key);
-      if (stayIdx >= 0) flashcardIndex = stayIdx;
-      renderWrongBookPage();
       openConfirmDialog({
         eyebrow: 'ĐÃ THUỘC (HỘP 2/2)',
         title: 'Gỡ khỏi sổ tay câu sai?',
-        message: 'Bạn đã nắm vững câu này ở bậc Hộp 2/2. Bạn có muốn gỡ khỏi sổ tay câu sai để danh sách gọn hơn không?',
+        message: 'Bạn đã nắm vững câu này ở bậc Hộp 2/2. Bạn có muốn nâng lên Hộp 2 và gỡ khỏi sổ tay câu sai để danh sách gọn hơn không?',
         confirmLabel: 'Gỡ khỏi sổ tay',
-        cancelLabel: 'Giữ lại',
+        cancelLabel: 'Hủy',
         triggerEl,
         onConfirm: () => {
+          ExamStorage.updateWrongQuestion(current.key, {
+            box: 2,
+            nextReviewAt: Date.now() + 3 * 86400000
+          });
           ExamStorage.removeWrongQuestion(current.key);
           const after = getFilteredWrongBook(getOrderedFlashcards());
           const idx = after.findIndex(x => x.key === nextKey);
@@ -1442,15 +1465,17 @@
           });
         },
         onCancel: () => {
-          const after = getFilteredWrongBook(getOrderedFlashcards());
-          const idx = after.findIndex(x => x.key === nextKey);
-          flashcardIndex = idx >= 0 ? idx : 0;
           renderWrongBookPage();
         }
       });
       return;
     }
 
+    ExamStorage.updateWrongQuestion(current.key, {
+      box: nextBox,
+      nextReviewAt: Date.now() + delayDays * 86400000
+    });
+    flashcardFlipped = false;
     const reordered = getFilteredWrongBook(getOrderedFlashcards());
     const nextIdx = reordered.findIndex(x => x.key === nextKey);
     flashcardIndex = nextIdx >= 0 ? nextIdx : 0;
@@ -1571,7 +1596,6 @@
     const allItems = ExamStorage.getWrongBook().slice().reverse();
     const dueCount = allItems.filter(isWrongDue).length;
     text('wrong-book-summary', `${allItems.length} câu cần ôn${dueCount > 0 ? ` · ${dueCount} đến hạn` : ''}`);
-    $('retry-wrong-book').disabled = allItems.length === 0;
     $('clear-wrong-book').disabled = allItems.length === 0;
     const printWrongBtn = $('print-wrong-book');
     if (printWrongBtn) printWrongBtn.disabled = allItems.length === 0;
@@ -1580,6 +1604,11 @@
 
     renderWrongBookFilters(allItems);
     const filtered = getFilteredWrongBook(allItems);
+    const retryBtn = $('retry-wrong-book');
+    if (retryBtn) {
+      retryBtn.disabled = filtered.length === 0;
+      retryBtn.textContent = filtered.length > 0 ? `Ôn lại (${filtered.length} câu)` : 'Ôn lại (0 câu)';
+    }
     const list = $('wrong-book-list');
     list.classList.remove('is-print-fallback');
     $('wrong-book-empty').classList.toggle('hidden', allItems.length > 0);
@@ -1644,6 +1673,7 @@
         stopClock();
         session = null;
         lastResult = null;
+        sourceExam = null;
         pendingExpiredDraft = null;
         ExamStorage.clearAll();
         exams = exams.filter(e => !e.custom);
@@ -1678,12 +1708,44 @@
     notify('Đã tải file sao lưu.');
   }
 
+  function sanitizeSummaryEntry(item, fallbackExamId = '') {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+    const total = Number(item.total);
+    const correct = Number(item.correct);
+    const score10 = Number(item.score10);
+    if (!Number.isFinite(total) || total < 0 || !Number.isFinite(correct) || correct < 0 || !Number.isFinite(score10)) {
+      return null;
+    }
+    const clampedTotal = Math.floor(total);
+    const clampedCorrect = Math.min(clampedTotal, Math.floor(correct));
+    const rawWrong = Number(item.wrong);
+    const rawBlank = Number(item.blank);
+    const wrong = Number.isFinite(rawWrong) && rawWrong >= 0 ? Math.min(clampedTotal - clampedCorrect, Math.floor(rawWrong)) : Math.max(0, clampedTotal - clampedCorrect);
+    const blank = Number.isFinite(rawBlank) && rawBlank >= 0 ? Math.min(clampedTotal - clampedCorrect - wrong, Math.floor(rawBlank)) : Math.max(0, clampedTotal - clampedCorrect - wrong);
+    const finishedAt = Number(item.finishedAt);
+    const elapsedMs = Number(item.elapsedMs);
+    const flagged = Number(item.flagged);
+    return {
+      examId: typeof item.examId === 'string' && item.examId ? item.examId : fallbackExamId,
+      examTitle: typeof item.examTitle === 'string' && item.examTitle.trim() ? item.examTitle.trim() : 'Bài thi',
+      mode: item.mode === 'practice' ? 'practice' : 'exam',
+      score10: Math.min(10, Math.max(0, Math.round(score10 * 100) / 100)),
+      correct: clampedCorrect,
+      wrong,
+      blank,
+      total: clampedTotal,
+      flagged: Number.isFinite(flagged) && flagged >= 0 ? Math.floor(flagged) : 0,
+      elapsedMs: Number.isFinite(elapsedMs) && elapsedMs >= 0 ? Math.floor(elapsedMs) : 0,
+      finishedAt: Number.isFinite(finishedAt) && finishedAt > 0 ? Math.floor(finishedAt) : Date.now()
+    };
+  }
+
   async function restoreBackup(file) {
     if (!file) return;
     if (file.size > 20 * 1024 * 1024) throw Error('Tệp sao lưu vượt quá 20 MB.');
     const backup = JSON.parse(await file.text());
     if (!backup || backup.format !== 'examlab-backup' || backup.version !== 1 || !Array.isArray(backup.history) || !Array.isArray(backup.customExams)) {
-      throw Error('Tệp không đúng định dạng ExamLab backup.');
+      throw Error('Tệp không đúng định dạng bản sao lưu ExamLab.');
     }
 
     const currentExams = ExamStorage.getCustomExams();
@@ -1702,7 +1764,7 @@
     }
     const nextExams = currentExams.concat(accepted);
 
-    const validHistory = backup.history.filter(item => item && typeof item === 'object' && !Array.isArray(item));
+    const validHistory = backup.history.map(item => sanitizeSummaryEntry(item)).filter(Boolean);
     const historyMap = new Map(
       ExamStorage.getHistory().map(item => [
         `${item.examId || item.examTitle || ''}|${item.finishedAt || ''}|${item.score10 || 0}|${item.correct || 0}|${item.total || 0}`,
@@ -1724,7 +1786,13 @@
     }
 
     if (backup.lastResults && typeof backup.lastResults === 'object' && !Array.isArray(backup.lastResults)) {
-      ExamStorage.setLastResults({ ...ExamStorage.getLastResults(), ...backup.lastResults });
+      const nextLastResults = { ...ExamStorage.getLastResults() };
+      Object.entries(backup.lastResults).forEach(([examId, entry]) => {
+        if (typeof examId !== 'string' || !examId.trim()) return;
+        const clean = sanitizeSummaryEntry(entry, examId);
+        if (clean) nextLastResults[examId] = clean;
+      });
+      ExamStorage.setLastResults(nextLastResults);
     }
     if (Array.isArray(backup.wrongBook) && backup.wrongBook.length) {
       const existingWrong = ExamStorage.getWrongBook();
@@ -1865,7 +1933,8 @@
   $('clear-all-data').addEventListener('click', ev => clearAllUserData(ev.currentTarget));
   $('retry-wrong-book').addEventListener('click', () => {
     const filtered = getFilteredWrongBook(ExamStorage.getWrongBook().slice().reverse());
-    startWrongBookPractice(filtered.length ? filtered : ExamStorage.getWrongBook());
+    if (!filtered.length) return;
+    startWrongBookPractice(filtered);
   });
   const printWrongBtn = $('print-wrong-book');
   if (printWrongBtn) {
@@ -1941,19 +2010,28 @@
 
   // Flashcard horizontal touch swipe (left -> next, right -> prev)
   const fcStage = $('flashcard-stage');
+  let fcJustSwiped = false;
+  let fcJustSwipedTimer = null;
   if (fcStage) {
     let fcTouch = null;
     fcStage.addEventListener('touchstart', ev => {
-      if (ev.touches.length !== 1 || ev.target.closest('button')) { fcTouch = null; return; }
+      const el = ev.target && ev.target.nodeType === 1 ? ev.target : null;
+      if (ev.touches.length !== 1 || !el || el.closest('button')) { fcTouch = null; return; }
       fcTouch = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, t: Date.now() };
     }, { passive: true });
+    fcStage.addEventListener('touchmove', ev => {
+      if (ev.touches.length > 1) fcTouch = null;
+    }, { passive: true });
     fcStage.addEventListener('touchend', ev => {
-      if (!fcTouch || !ev.changedTouches.length) { fcTouch = null; return; }
+      if (!fcTouch || !ev.changedTouches || !ev.changedTouches.length || ev.touches.length > 0) { fcTouch = null; return; }
       const dx = ev.changedTouches[0].clientX - fcTouch.x;
       const dy = ev.changedTouches[0].clientY - fcTouch.y;
       const dt = Date.now() - fcTouch.t;
       fcTouch = null;
-      if (dt > 800 || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      if (dt > SWIPE_CONFIG.maxDt || Math.abs(dx) < SWIPE_CONFIG.minDx || Math.abs(dx) < Math.abs(dy) * SWIPE_CONFIG.ratio) return;
+      fcJustSwiped = true;
+      clearTimeout(fcJustSwipedTimer);
+      fcJustSwipedTimer = setTimeout(() => { fcJustSwiped = false; }, 320);
       const items = getFilteredWrongBook(getOrderedFlashcards());
       if (items.length <= 1) return;
       flashcardFlipped = false;
@@ -1972,7 +2050,8 @@
   const fcFront = $('flashcard-front');
   if (fcFront) {
     fcFront.addEventListener('click', ev => {
-      if (ev.target.closest('button')) return;
+      if (fcJustSwiped) return;
+      if (ev.target && ev.target.nodeType === 1 && ev.target.closest('button')) return;
       setFlashcardFlipped(true);
     });
   }
@@ -2023,13 +2102,11 @@
     if (el) el.addEventListener('click', e => e.stopPropagation());
   });
   $('action-cancel').addEventListener('click', () => {
-    const cb = actionCancelHandler;
     closeDialog(true);
-    if (cb) cb();
   });
   $('action-confirm').addEventListener('click', () => {
     const cb = actionConfirmHandler;
-    closeDialog(false);
+    closeDialog(false, { skipCancel: true });
     if (cb) cb();
   });
 
@@ -2064,25 +2141,30 @@
   // Setup & Start exam (lazy-loads question JSON on demand)
   $('start-exam').addEventListener('click', async () => {
     if (!activeExam) return;
+    const requestedExam = activeExam;
     const btn = $('start-exam');
     const prevLabel = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Đang tải đề...';
     try {
-      const loaded = await ensureExamLoaded(activeExam);
+      const loaded = await ensureExamLoaded(requestedExam);
+      if (activeExam !== requestedExam || activeDialogId !== 'setup-modal') return;
       const nameInput = $('setup-user-name');
       if (nameInput) ExamStorage.setUserName(nameInput.value);
       const max = loaded.questions.length;
       const mode = document.querySelector('input[name=mode]:checked').value;
       startExam(loaded, {
         mode,
+        sourceExam: loaded,
         shuffleQuestions: $('shuffle-questions').checked,
         shuffleAnswers: $('shuffle-answers').checked,
         limit: Math.min(max, Math.max(1, Number($('setup-count').value) || max)),
         durationMinutes: Math.max(1, Number($('setup-duration').value) || loaded.durationMinutes)
       });
     } catch (err) {
-      notify(err && err.message ? err.message : 'Không thể tải dữ liệu đề thi.');
+      if (activeExam === requestedExam && activeDialogId === 'setup-modal') {
+        notify(err && err.message ? err.message : 'Không thể tải dữ liệu đề thi.');
+      }
     } finally {
       btn.disabled = false;
       btn.textContent = prevLabel;
@@ -2111,7 +2193,15 @@
     }
 
     pendingExpiredDraft = null;
+    const rawIdx = Math.floor(Number(d.currentIndex));
+    d.currentIndex = Number.isFinite(rawIdx) ? Math.max(0, Math.min(d.questions.length - 1, rawIdx)) : 0;
+    if (!d.answers || typeof d.answers !== 'object' || Array.isArray(d.answers)) d.answers = {};
+    if (!Array.isArray(d.flags)) d.flags = [];
     session = d;
+    lastRenderedQuestionIndex = d.currentIndex;
+    lastAnsweredCount = Object.keys(d.answers).length;
+    const matched = exams.find(e => e.id === (d.sourceExamId || d.examId));
+    sourceExam = matched || null;
     activeExam = exams.find(e => e.id === d.examId) || {
       id: d.examId,
       title: d.examTitle,
@@ -2305,11 +2395,20 @@
           : { ok: false, reason: 'unavailable' };
         if (res.ok) {
           if (msgEl) msgEl.value = '';
+          syncFeedbackMoods('Nhắn nhủ');
           updateFeedbackCounter();
           closeDialog(true);
-          notify('Đã gửi lời nhắn đến tác giả! Cảm ơn bạn 💌');
+          notify(
+            res.verified === false
+              ? 'Đã chuyển yêu cầu gửi lời nhắn. Cảm ơn bạn đã góp ý!'
+              : 'Đã gửi lời nhắn đến tác giả! Cảm ơn bạn 💌'
+          );
         } else if (res.reason === 'offline') {
           if (errEl) errEl.textContent = 'Bạn đang ngoại tuyến. Hãy kết nối mạng rồi gửi lại nhé.';
+        } else if (res.reason === 'timeout') {
+          if (errEl) errEl.textContent = 'Kết nối quá thời gian (10 giây). Bạn vui lòng thử gửi lại nhé.';
+        } else if (res.reason === 'network') {
+          if (errEl) errEl.textContent = 'Không thể kết nối máy chủ. Bạn kiểm tra mạng và thử lại nhé.';
         } else {
           if (errEl) errEl.textContent = 'Chưa gửi được lúc này. Bạn thử lại sau ít phút nhé.';
         }
@@ -2353,36 +2452,37 @@
   $('confirm-submit').addEventListener('click', () => finishExam(false));
 
   // Results controls
+  function resolveOriginalExam(result) {
+    if (!result) return null;
+    return (result.sourceExamId && exams.find(e => e.id === result.sourceExamId))
+      || (result.examId && exams.find(e => e.id === result.examId))
+      || sourceExam
+      || activeExam
+      || {
+        id: result.examId,
+        title: result.examTitle,
+        category: 'Ôn tập',
+        difficulty: 'Cơ bản',
+        durationMinutes: 15,
+        questions: result.questions
+      };
+  }
   $('results-home').addEventListener('click', () => showPage('dashboard'));
   $('results-home-top').addEventListener('click', () => showPage('dashboard'));
   $('retry-all').addEventListener('click', ev => {
     if (!lastResult) return;
-    const base = activeExam || {
-      id: lastResult.examId,
-      title: lastResult.examTitle,
-      category: 'Ôn tập',
-      difficulty: 'Cơ bản',
-      durationMinutes: 15,
-      questions: lastResult.questions
-    };
-    setupExam(base, ev.currentTarget);
+    setupExam(resolveOriginalExam(lastResult), ev.currentTarget);
   });
   $('retry-wrong').addEventListener('click', () => {
     if (!lastResult) return;
-    const base = activeExam || {
-      id: lastResult.examId,
-      title: lastResult.examTitle,
-      category: 'Ôn tập',
-      difficulty: 'Cơ bản',
-      durationMinutes: 15,
-      questions: lastResult.questions
-    };
+    const orig = resolveOriginalExam(lastResult);
     const retry = ExamEngine.retryWrong({ ...lastResult, questions: lastResult.questions });
-    retry.examId = base.id;
-    retry.examTitle = base.title;
-    retry.category = base.category;
-    startExam(base, {
+    retry.examId = orig.id;
+    retry.examTitle = orig.title;
+    retry.category = orig.category;
+    startExam(orig, {
       mode: 'practice',
+      sourceExam: orig,
       questions: retry.questions,
       durationMinutes: Math.max(1, Math.ceil(retry.durationMs / 60000))
     });
@@ -2414,19 +2514,28 @@
       try {
         data = JSON.parse(await file.text());
       } catch (_) {
-        throw Error('Tệp không phải JSON hợp lệ. Vui lòng kiểm tra lại định dạng tệp.');
+        throw Error('Tệp không phải định dạng JSON hợp lệ. Vui lòng kiểm tra lại.');
       }
       importExam(data);
     } catch (err) {
-      showImportError(err && err.message ? err.message : 'Không thể đọc tệp JSON này. Vui lòng thử lại.');
+      showImportError(err && err.message ? err.message : 'Không thể đọc tệp đề thi này. Vui lòng thử lại.');
     }
   });
 
   $('backup-export').addEventListener('click', exportBackup);
-  $('backup-import-trigger').addEventListener('click', () => $('backup-file').click());
+  $('backup-import-trigger').addEventListener('click', () => {
+    clearImportFeedback();
+    $('backup-file').click();
+  });
   $('backup-file').addEventListener('change', async event => {
+    clearImportFeedback();
+    const file = event.target.files && event.target.files[0];
+    if (!file) {
+      event.target.value = '';
+      return;
+    }
     try {
-      await restoreBackup(event.target.files[0]);
+      await restoreBackup(file);
     } catch (error) {
       text('import-message', error.message || 'Không thể đọc tệp sao lưu.');
       $('import-message').classList.remove('hidden');
@@ -2484,24 +2593,34 @@
     }
   });
 
-  // Swipe switching in exam room
+  // Swipe switching in exam room (unified thresholds with motion.js)
   $('exit-exam').addEventListener('pointerdown', e => e.stopPropagation());
   let touchStart = null;
   $('question-card').addEventListener('touchstart', e => {
-    if (e.target.closest('button')) { touchStart = null; return; }
-    if (e.touches.length === 1) touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    const el = e.target && e.target.nodeType === 1 ? e.target : null;
+    if (e.touches.length !== 1 || !el || el.closest('button,.answer-option')) { touchStart = null; return; }
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+  }, { passive: true });
+  $('question-card').addEventListener('touchmove', e => {
+    if (e.touches.length > 1) touchStart = null;
   }, { passive: true });
   $('question-card').addEventListener('touchend', e => {
-    if (!touchStart || !session) return;
+    if (!touchStart || !session || !e.changedTouches || !e.changedTouches.length || e.touches.length > 0) {
+      touchStart = null;
+      return;
+    }
     const dx = e.changedTouches[0].clientX - touchStart.x;
     const dy = e.changedTouches[0].clientY - touchStart.y;
+    const dt = Date.now() - touchStart.t;
     touchStart = null;
-    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      session.currentIndex = Math.max(0, Math.min(session.questions.length - 1, (session.currentIndex || 0) + (dx < 0 ? 1 : -1)));
-      saveDraft();
-      renderQuestion();
-      $('question-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (dt > SWIPE_CONFIG.maxDt || Math.abs(dx) < SWIPE_CONFIG.minDx || Math.abs(dx) < Math.abs(dy) * SWIPE_CONFIG.ratio) return;
+    const cur = session.currentIndex || 0;
+    const next = Math.max(0, Math.min(session.questions.length - 1, cur + (dx < 0 ? 1 : -1)));
+    if (next === cur) return;
+    session.currentIndex = next;
+    saveDraft();
+    renderQuestion();
+    $('question-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, { passive: true });
   $('question-card').addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
 
@@ -2543,20 +2662,15 @@
       if (e.key === ' ' || e.key === 'Enter') {
         if (t && t.nodeType === 1 && t.closest('button,a')) return;
         e.preventDefault();
-        setFlashcardFlipped(!flashcardFlipped);
+        if (e.repeat) return;
+        setFlashcardFlipped(!flashcardFlipped, true);
         return;
       }
-      if (e.key === 'ArrowLeft') {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
+        if (e.repeat || items.length <= 1) return;
         flashcardFlipped = false;
-        flashcardIndex -= 1;
-        renderFlashcard();
-        return;
-      }
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        flashcardFlipped = false;
-        flashcardIndex += 1;
+        flashcardIndex += e.key === 'ArrowLeft' ? -1 : 1;
         renderFlashcard();
         return;
       }
@@ -2567,6 +2681,7 @@
     const target = e.target;
     if (target && target.nodeType === 1 && target.matches('input,textarea,select,[contenteditable=""],[contenteditable=true]')) return;
     if (e.key === 'Enter' && session.mode === 'practice' && session.answers[session.currentIndex || 0] !== undefined) {
+      if (target && target.nodeType === 1 && target.closest('button,a')) return;
       if ((session.currentIndex || 0) < session.questions.length - 1) {
         e.preventDefault();
         goNextQuestion();
@@ -2574,18 +2689,23 @@
       }
     }
     if (e.key === '?') { openDialog('shortcuts-modal'); e.preventDefault(); }
-    else if (e.key === 'ArrowLeft') { goPrevQuestion(); e.preventDefault(); }
-    else if (e.key === 'ArrowRight') { goNextQuestion(); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); if (e.repeat) return; goPrevQuestion(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); if (e.repeat) return; goNextQuestion(); }
     else if (e.key.toLowerCase() === 'f' && !e.repeat) { toggleFlagCurrent(); }
-    else if (/^[1-4]$/.test(e.key)) { chooseAnswer(Number(e.key) - 1); }
-    else if (/^[a-d]$/i.test(e.key)) { chooseAnswer(letters.indexOf(e.key.toUpperCase())); }
+    else if (/^[1-4]$/.test(e.key)) { if (e.repeat) return; chooseAnswer(Number(e.key) - 1); }
+    else if (/^[a-d]$/i.test(e.key)) { if (e.repeat) return; chooseAnswer(letters.indexOf(e.key.toUpperCase())); }
   });
 
-  // History API (Back button navigation)
+  // History API (Back button navigation + PWA shortcut hash support)
+  const initialHash = (window.location.hash || '').replace(/^#/, '');
+  const initialPage = initialHash === 'history-page' || initialHash === 'wrong-book-page' ? initialHash : 'dashboard';
   if (window.history && typeof window.history.replaceState === 'function') {
     try {
-      window.history.replaceState({ page: 'dashboard' }, '', '#home');
+      window.history.replaceState({ page: initialPage }, '', pageHash(initialPage));
     } catch (_) { /* ignore */ }
+  }
+  if (initialPage !== 'dashboard') {
+    showPage(initialPage, { push: false });
   }
   window.addEventListener('popstate', e => {
     if (activeDialogId) closeDialog(false);

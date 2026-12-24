@@ -1,10 +1,10 @@
 /* Non-blocking Google Sheets / Apps Script webhook integration for ExamLab V2.
-   Uses text/plain simple POST with mode: 'no-cors' to avoid CORS preflight blocks
-   on Apps Script /exec endpoints while sending full JSON in postData.contents. */
+   Uses text/plain simple POST (no CORS preflight) with a 10s AbortController timeout. */
 (function (global) {
   'use strict';
 
   const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwGVyYS6t-fpP9xRP_-NOde7gt1fIbXsNnCvNOHLY2lnVHTfvlrvAbZPJzdNdmrPhry9Q/exec';
+  const REQUEST_TIMEOUT_MS = 10000;
 
   function detectDevice() {
     const w = global.innerWidth || 0;
@@ -47,25 +47,66 @@
     }
   }
 
-  function postPayload(payload, opts = {}) {
+  async function postWithTimeout(mode, body, keepalive) {
+    const hasAbort = typeof AbortController === 'function';
+    const controller = hasAbort ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
+    try {
+      const init = {
+        method: 'POST',
+        mode,
+        redirect: 'follow',
+        keepalive: Boolean(keepalive),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body
+      };
+      if (controller) init.signal = controller.signal;
+      return await global.fetch(WEBHOOK_URL, init);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function postPayload(payload, opts = {}) {
     if (!WEBHOOK_URL || typeof global.fetch !== 'function') {
-      return Promise.resolve({ ok: false, reason: 'unavailable' });
+      return { ok: false, reason: 'unavailable' };
     }
     if (global.navigator && global.navigator.onLine === false) {
-      return Promise.resolve({ ok: false, reason: 'offline' });
+      return { ok: false, reason: 'offline' };
     }
+    const body = JSON.stringify(payload);
     try {
-      return global.fetch(WEBHOOK_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        keepalive: Boolean(opts.keepalive),
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      })
-        .then(() => ({ ok: true }))
-        .catch(() => ({ ok: false, reason: 'network' }));
-    } catch (_) {
-      return Promise.resolve({ ok: false, reason: 'network' });
+      const res = await postWithTimeout('cors', body, opts.keepalive);
+      if (!res || !res.ok) {
+        return { ok: false, reason: 'server', status: res ? res.status : 0 };
+      }
+      const ctype = (res.headers && res.headers.get('content-type')) || '';
+      if (ctype.includes('application/json')) {
+        try {
+          const data = await res.json();
+          if (data && data.ok === false) return { ok: false, reason: 'server' };
+        } catch (_) { /* treat readable 2xx response as ok */ }
+      }
+      return { ok: true, mode: 'cors', verified: true };
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        return { ok: false, reason: 'timeout' };
+      }
+      // Standard CORS fetch rejected (network down or missing CORS header on redirect).
+      if (global.navigator && global.navigator.onLine === false) {
+        return { ok: false, reason: 'offline' };
+      }
+      if (opts.allowNoCorsFallback) {
+        try {
+          await postWithTimeout('no-cors', body, opts.keepalive);
+          return { ok: true, mode: 'no-cors', verified: false };
+        } catch (fallbackErr) {
+          if (fallbackErr && fallbackErr.name === 'AbortError') {
+            return { ok: false, reason: 'timeout' };
+          }
+        }
+      }
+      return { ok: false, reason: 'network' };
     }
   }
 
@@ -86,7 +127,7 @@
       weakTopics: formatWeakTopics(record.topics),
       device: detectDevice()
     };
-    return postPayload(payload, { keepalive: true });
+    return postPayload(payload, { keepalive: true, allowNoCorsFallback: true });
   }
 
   function sendFeedback(data) {
@@ -101,7 +142,7 @@
       mood,
       message,
       context
-    });
+    }, { allowNoCorsFallback: false });
   }
 
   global.ExamTelemetry = {

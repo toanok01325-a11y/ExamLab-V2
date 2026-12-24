@@ -61,6 +61,7 @@
       "src": "./assets/screenshots/mobile-light.png",
       "sizes": "390x844",
       "type": "image/png",
+      "form_factor": "narrow",
       "label": "ExamLab trên điện thoại (giao diện sáng)"
     }
   ]
