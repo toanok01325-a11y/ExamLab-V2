@@ -65,9 +65,9 @@
       <section id="dashboard" class="page active" aria-labelledby="welcome-title">
         <div class="hero">
           <div class="hero-content">
-            <p class="eyebrow">HỌC TẬP CÓ CHIẾN LƯỢC</p>
-            <h1 id="welcome-title">Chinh phục kiến thức<br><span>từng câu hỏi một.</span></h1>
-            <p class="hero-copy">Luyện tập theo nhịp của bạn. Theo dõi tiến độ và nắm chắc từng chủ đề.</p>
+            <p class="eyebrow">GÓC ÔN THI NHỎ</p>
+            <h1 id="welcome-title">Mỗi ngày một chút,<br><span>nhẹ nhàng mà chắc.</span></h1>
+            <p id="hero-greeting" class="hero-copy">Ôn từ từ theo nhịp của bạn, từng câu một nha.</p>
             <div class="hero-stats" aria-label="Tổng quan nhanh">
               <div class="hero-stat"><strong id="hero-total">0</strong><span>Câu hỏi</span></div>
               <div class="hero-stat"><strong id="hero-attempts">0</strong><span>Lượt làm</span></div>
@@ -145,7 +145,7 @@
         <section class="section-block" aria-labelledby="progress-heading">
           <div class="section-heading">
             <div>
-              <p class="eyebrow">NHÌN LẠI HÀNH TRÌNH</p>
+              <p class="eyebrow">Nhật ký ôn bài</p>
               <h2 id="progress-heading">Tiến độ của bạn</h2>
             </div>
             <div class="heading-actions">
@@ -157,7 +157,7 @@
             <canvas id="progress-chart" role="img" aria-label="Biểu đồ điểm 10 bài gần nhất"></canvas>
             <div id="chart-tooltip" class="chart-tooltip hidden" role="tooltip"></div>
             <div id="chart-empty" class="empty-chart">
-              <p>Hoàn thành bài thi đầu tiên để xem biểu đồ tiến độ của bạn.</p>
+              <p>Làm thử một bài đầu tiên để xem biểu đồ tiến độ nha.</p>
               <button id="chart-empty-cta" class="button primary compact" type="button">Bắt đầu bài đầu tiên</button>
             </div>
           </article>
@@ -166,7 +166,7 @@
         <section class="section-block" aria-labelledby="library-heading">
           <div class="section-heading exam-heading">
             <div>
-              <p class="eyebrow">THƯ VIỆN HỌC TẬP</p>
+              <p class="eyebrow">Bộ đề ôn tập</p>
               <h2 id="library-heading">Chọn bộ đề</h2>
             </div>
             <button id="open-import" class="button subtle compact" type="button">＋ <span>Tạo / nhập đề</span></button>
@@ -218,6 +218,7 @@
               <span id="question-topic" class="topic-label"></span>
               <span id="question-number" class="question-count"></span>
               <div class="text-size-controls" aria-label="Cỡ chữ và thao tác câu hỏi">
+                <button id="ask-toan-exam" class="text-size-button ask-toan-btn" type="button" aria-label="Hỏi Toàn về câu này" title="Hỏi Toàn về câu này">? Hỏi Toàn</button>
                 <button id="copy-question" class="text-size-button copy-question-btn" type="button" aria-label="Sao chép câu hỏi hiện tại" title="Sao chép câu hỏi">Sao chép</button>
                 <button id="font-smaller" class="text-size-button" type="button" aria-label="Giảm cỡ chữ">A−</button>
                 <button id="font-larger" class="text-size-button" type="button" aria-label="Tăng cỡ chữ">A+</button>
@@ -289,8 +290,9 @@
                 <div id="score-center" class="score-center"></div>
               </div>
               <span id="score-grade" class="score-grade">—</span>
+              <p id="score-comfort" class="score-comfort hidden"></p>
               <h2 id="result-exam-title"></h2>
-              <p id="result-time" class="muted"></p>
+              <div id="result-time" class="result-time-meta muted"></div>
             </div>
           </article>
 
@@ -404,6 +406,7 @@
                 </div>
                 <div class="flashcard-back-links">
                   <button id="flashcard-unflip-btn" class="text-button flashcard-back-toggle" type="button">← Xem lại câu hỏi</button>
+                  <button id="flashcard-ask-toan" class="text-button flashcard-back-toggle ask-toan-link" type="button">? Hỏi Toàn</button>
                   <button id="flashcard-copy" class="text-button flashcard-back-toggle" type="button">Sao chép câu hỏi</button>
                 </div>
               </div>
@@ -425,7 +428,7 @@
 
     <footer id="site-footer" class="site-footer" aria-label="Thông tin tác giả">
       <div class="footer-inner">
-        <p class="footer-signature">Made with <button id="footer-heart" class="footer-heart" type="button" aria-label="Gửi lời cổ vũ">♥</button> by <span id="footer-author" class="footer-author" role="button" tabindex="0">Nguyễn Sỹ Toàn</span></p>
+        <p class="footer-signature">Made with <button id="footer-heart" class="footer-heart" type="button" aria-label="Bấm vào tim nhận lời cổ vũ nhỏ nhé" title="Bấm vào tim nhận lời cổ vũ nhỏ nhé">♥</button> by <span id="footer-author" class="footer-author" role="button" tabindex="0">Nguyễn Sỹ Toàn</span></p>
         <p class="footer-sub">Ôn bài thật tốt nha, có Toàn luôn ở đây cổ vũ ✨</p>
         <div class="footer-links">
           <a class="footer-pill" href="https://www.facebook.com/share/1FzNJ2oPPv/" target="_blank" rel="noopener noreferrer" aria-label="Facebook Nguyễn Sỹ Toàn">
@@ -436,9 +439,9 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1Z"/></svg>
             <span>0777 168 744</span>
           </a>
-          <button id="open-feedback" class="footer-pill feedback-pill-btn" type="button" aria-label="Nhắn gửi tác giả">
+          <button id="open-feedback" class="footer-pill feedback-pill-btn" type="button" aria-label="Nhắn cho Toàn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.2A.5.5 0 0 1 4 19.8Z"/></svg>
-            <span>Nhắn gửi tác giả</span>
+            <span>Nhắn cho Toàn</span>
           </button>
         </div>
       </div>
@@ -488,11 +491,6 @@
         </div>
 
         <label class="form-group">
-          <span class="form-label">Tên của bạn (tùy chọn)</span>
-          <input id="setup-user-name" class="field-input" type="text" maxlength="60" placeholder="Để trống nếu muốn ẩn danh" autocomplete="name">
-        </label>
-
-        <label class="form-group">
           <span class="form-label">Thời gian (phút)</span>
           <input id="setup-duration" class="field-input" type="number" min="1" value="15">
         </label>
@@ -505,6 +503,17 @@
           <span><b>Trộn đáp án</b><small>Giữ nguyên đáp án đúng</small></span>
           <input id="shuffle-answers" type="checkbox" checked>
         </label>
+
+        <div class="setup-personal-group">
+          <label class="form-group">
+            <span class="form-label">Tên của bạn (tùy chọn)</span>
+            <input id="setup-user-name" class="field-input" type="text" maxlength="60" placeholder="Để trống nếu muốn ẩn danh" autocomplete="name">
+          </label>
+          <label class="toggle-row share-toggle-row">
+            <span><b>Gửi điểm cho Toàn biết nha</b><small>Để Toàn biết tình hình ôn bài mà cổ vũ kịp thời (tắt đi nếu hôm nay chỉ muốn luyện kín).</small></span>
+            <input id="setup-share-results" type="checkbox" checked>
+          </label>
+        </div>
       </div>
       <div class="modal-footer">
         <button id="start-exam" class="button primary full" type="button">Bắt đầu làm bài <span aria-hidden="true">→</span></button>
@@ -521,19 +530,20 @@
       </div>
       <div class="modal-body">
         <div class="tab-list">
-          <button class="tab active" type="button" data-import-tab="file">Chọn file JSON</button>
+          <button class="tab active" type="button" data-import-tab="file">Chọn tệp đề có sẵn</button>
           <button class="tab" type="button" data-import-tab="text">Dán văn bản</button>
         </div>
         <p id="import-error" class="error-text" role="alert"></p>
         <div id="file-tab" class="import-tab">
-          <p class="muted">Chọn tệp đề thi JSON từ điện thoại hoặc máy tính.</p>
+          <p class="muted">Chọn tệp đề thi có sẵn từ điện thoại hoặc máy tính.</p>
           <label class="file-picker">
             <span aria-hidden="true">↥</span>
             <b>Chọn tệp đề thi</b>
-            <small>JSON · tối đa 2 MB</small>
+            <small>Định dạng .json · tối đa 2 MB</small>
             <input id="json-file" type="file" accept=".json,application/json,text/plain">
           </label>
-          <button id="download-template" class="button subtle full" type="button">Tải file mẫu JSON</button>
+          <button id="download-template" class="button subtle full" type="button">Tải tệp mẫu</button>
+          <small class="template-hint muted">Tệp mẫu có đuôi .json để bạn tự biên soạn đề</small>
           <div class="backup-actions">
             <button id="backup-export" class="button secondary" type="button">Sao lưu dữ liệu</button>
             <button id="backup-import-trigger" class="button secondary" type="button">Khôi phục bản sao lưu</button>
@@ -665,17 +675,17 @@
       <div class="modal-header">
         <div>
           <p class="eyebrow">HỘP THƯ GÓP Ý</p>
-          <h2 id="feedback-title">Nhắn gửi tác giả</h2>
+          <h2 id="feedback-title">Nhắn cho Toàn</h2>
         </div>
         <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
       </div>
       <div class="modal-body">
         <div class="form-group">
           <span class="form-label">Chủ đề lời nhắn</span>
-          <div id="feedback-moods" class="preset-row" role="group" aria-label="Chọn chủ đề lời nhắn">
+          <div id="feedback-moods" class="preset-row feedback-moods-row" role="group" aria-label="Chọn chủ đề lời nhắn">
             <button type="button" class="preset-chip active" data-feedback-mood="Nhắn nhủ" aria-pressed="true">Nhắn nhủ</button>
             <button type="button" class="preset-chip" data-feedback-mood="Góp ý" aria-pressed="false">Góp ý</button>
-            <button type="button" class="preset-chip" data-feedback-mood="Báo lỗi đề" aria-pressed="false">Báo lỗi đề</button>
+            <button type="button" class="preset-chip" data-feedback-mood="🐛 Báo lỗi đề / web" aria-pressed="false">🐛 Báo lỗi đề / web</button>
             <button type="button" class="preset-chip" data-feedback-mood="Động viên" aria-pressed="false">Động viên</button>
           </div>
         </div>
@@ -687,6 +697,22 @@
           <span class="form-label">Nội dung lời nhắn</span>
           <textarea id="feedback-message" class="field-input feedback-textarea" rows="4" maxlength="1000" placeholder="Bạn muốn góp ý tính năng, báo câu hỏi sai hay gửi lời nhắn cho Toàn?"></textarea>
         </label>
+        <p id="feedback-bug-hint" class="feedback-bug-hint hidden">Phát hiện lỗi của Toàn là có thưởng nha — đính kèm ảnh chụp màn hình giúp Toàn sửa cái rẹt nhé!</p>
+        <div class="feedback-attach-group">
+          <label class="button secondary compact feedback-attach-btn" for="feedback-image-input">
+            <span aria-hidden="true">📎</span>
+            <span id="feedback-image-label">Đính kèm ảnh chụp màn hình</span>
+            <input id="feedback-image-input" type="file" accept="image/*" class="sr-only">
+          </label>
+          <div id="feedback-image-preview" class="feedback-image-preview hidden">
+            <img id="feedback-image-thumb" alt="Ảnh chụp màn hình đính kèm">
+            <div class="feedback-image-meta">
+              <span id="feedback-image-name" class="muted"></span>
+              <small id="feedback-image-size" class="muted num"></small>
+            </div>
+            <button id="feedback-image-clear" class="icon-button" type="button" aria-label="Xóa ảnh đính kèm">×</button>
+          </div>
+        </div>
         <div class="preview-line">
           <span id="feedback-context" class="muted"></span>
           <span id="feedback-count" class="muted num">0 / 1000</span>
@@ -696,6 +722,27 @@
       <div class="modal-footer button-row">
         <button class="button secondary" type="button" data-close-modal>Hủy</button>
         <button id="send-feedback" class="button primary" type="button">Gửi lời nhắn</button>
+      </div>
+    </section>
+
+    <section id="voucher-modal" class="modal voucher-modal hidden" role="dialog" aria-modal="true" aria-labelledby="voucher-title">
+      <div class="voucher-sparkles" aria-hidden="true">✦ ✧ ✨</div>
+      <div class="modal-header voucher-header">
+        <div>
+          <p id="voucher-eyebrow" class="eyebrow">PHẦN THƯỞNG HÔM NAY</p>
+          <h2 id="voucher-title">Thẻ thưởng nhỏ cho bạn!</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body voucher-body">
+        <div class="voucher-card">
+          <p id="voucher-text" class="voucher-text"></p>
+        </div>
+        <p id="voucher-note" class="muted voucher-note"></p>
+      </div>
+      <div class="modal-footer button-row">
+        <button id="voucher-save-heart" class="button secondary" type="button">Lưu vui trong tim</button>
+        <button id="voucher-claim" class="button primary" type="button">Chốt đơn đòi Toàn ngay 💌</button>
       </div>
     </section>
 
