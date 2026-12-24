@@ -75,6 +75,7 @@
   let pendingGoalTarget = 20;
   let pendingFeedbackMood = 'Nhắn nhủ';
   let pendingFeedbackImage = null;
+  let feedbackImageGen = 0;
   let feedbackContextOverride = '';
   let pendingVoucherClaimText = '';
   let pendingDailyVoucher = false;
@@ -293,6 +294,7 @@
   }
 
   function resetFeedbackImage() {
+    feedbackImageGen += 1;
     pendingFeedbackImage = null;
     const input = $('feedback-image-input');
     if (input) input.value = '';
@@ -687,7 +689,7 @@
     const lastResults = ExamStorage.getLastResults();
     const attemptCounts = {};
     ExamStorage.getHistory().forEach(item => {
-      if (item && item.examId) attemptCounts[item.examId] = (attemptCounts[item.examId] || 0) + 1;
+      if (item && item.examId && !item.isSubsetPractice) attemptCounts[item.examId] = (attemptCounts[item.examId] || 0) + 1;
     });
 
     const grid = $('exam-grid');
@@ -851,6 +853,7 @@
     pendingExpiredDraft = null;
     session = ExamEngine.createSession(exam, opts);
     session.sourceExamId = orig && orig.id ? orig.id : exam.id;
+    session.isSubsetPractice = Boolean(opts.isSubsetPractice);
     session.currentIndex = 0;
     lastRenderedQuestionIndex = 0;
     lastAnsweredCount = 0;
@@ -871,8 +874,9 @@
 
   function formatPracticeElapsedLabel(curSession) {
     if (practiceTimerHidden) return 'Đang ôn tập';
-    const rawRemaining = curSession.paused ? curSession.pausedRemaining : (curSession.endTimestamp - Date.now());
-    const elapsedMs = Math.max(0, (curSession.durationMs || 0) - rawRemaining);
+    const elapsedMs = typeof ExamEngine.elapsedMs === 'function'
+      ? ExamEngine.elapsedMs(curSession)
+      : Math.max(0, Date.now() - (Number(curSession.startedAt) || Date.now()) - (Number(curSession.totalPausedMs) || 0));
     const s = Math.floor(elapsedMs / 1000);
     const m = Math.floor(s / 60);
     const sec = s % 60;
@@ -1179,6 +1183,7 @@
       sourceExamId: sourceSession.sourceExamId || sourceSession.examId,
       examTitle: sourceSession.examTitle,
       mode: sourceSession.mode || 'exam',
+      isSubsetPractice: Boolean(sourceSession.isSubsetPractice),
       score10: result.score10,
       correct: result.correct,
       total: result.total,
@@ -1234,8 +1239,9 @@
       elapsedMs: record.elapsedMs,
       finishedAt: record.finishedAt
     };
+    if (record.isSubsetPractice) summary.isSubsetPractice = true;
     ExamStorage.addHistory(summary);
-    if (record.examId) ExamStorage.saveLastResult(record.examId, summary);
+    if (record.examId && !record.isSubsetPractice) ExamStorage.saveLastResult(record.examId, summary);
     const answeredCount = Math.max(0, (Number(record.total) || 0) - (Number(record.blank) || 0));
     if (answeredCount > 0) {
       const goal = ExamStorage.getStudyGoal();
@@ -1433,6 +1439,7 @@
           startExam(base, {
             mode: 'practice',
             sourceExam: orig || base,
+            isSubsetPractice: true,
             questions: [{ ...q, options: q.options.slice(), answerIndex: q.displayAnswerIndex, displayAnswerIndex: q.displayAnswerIndex }],
             durationMinutes: 2,
             shuffleQuestions: false,
@@ -1512,6 +1519,7 @@
     startExam(base, {
       mode: 'practice',
       sourceExam: base,
+      isSubsetPractice: true,
       questions,
       durationMinutes: Math.max(1, questions.length),
       shuffleQuestions: false,
@@ -1553,6 +1561,7 @@
     startExam(base, {
       mode: 'practice',
       sourceExam: orig || base,
+      isSubsetPractice: true,
       questions: topicQuestions,
       durationMinutes: Math.max(1, topicQuestions.length),
       shuffleQuestions: false,
@@ -1706,9 +1715,7 @@
           flashcardFlipped = false;
           renderWrongBookPage();
           const dueAfter = ExamStorage.getWrongBook().filter(isWrongDue).length;
-          if (dueBefore > 0 && dueAfter === 0) {
-            maybeTriggerDailyVoucher('flashcards');
-          } else {
+          if (!(dueBefore > 0 && dueAfter === 0 && maybeTriggerDailyVoucher('flashcards'))) {
             notify('Đã gỡ câu đã thuộc khỏi sổ tay.', 5500, {
               label: 'Hoàn tác',
               onClick: () => {
@@ -1736,9 +1743,7 @@
     flashcardIndex = nextIdx >= 0 ? nextIdx : 0;
     renderWrongBookPage();
     const dueAfter = ExamStorage.getWrongBook().filter(isWrongDue).length;
-    if (dueBefore > 0 && dueAfter === 0) {
-      maybeTriggerDailyVoucher('flashcards');
-    } else {
+    if (!(dueBefore > 0 && dueAfter === 0 && maybeTriggerDailyVoucher('flashcards'))) {
       notify('Tốt lắm! Đã nâng thẻ lên Hộp 1 (ôn lại sau 1 ngày).');
     }
   }
@@ -2002,7 +2007,8 @@
       total: clampedTotal,
       flagged: Number.isFinite(flagged) && flagged >= 0 ? Math.floor(flagged) : 0,
       elapsedMs: Number.isFinite(elapsedMs) && elapsedMs >= 0 ? Math.floor(elapsedMs) : 0,
-      finishedAt: Number.isFinite(finishedAt) && finishedAt > 0 ? Math.floor(finishedAt) : Date.now()
+      finishedAt: Number.isFinite(finishedAt) && finishedAt > 0 ? Math.floor(finishedAt) : Date.now(),
+      ...(item.isSubsetPractice ? { isSubsetPractice: true } : {})
     };
   }
 
@@ -2284,6 +2290,7 @@
       if (!session || session.mode !== 'practice') return;
       if (ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();
+        ev.stopPropagation();
         togglePracticeTimer();
       }
     });
@@ -2545,8 +2552,10 @@
   $('expired-retry').addEventListener('click', async () => {
     const d = pendingExpiredDraft;
     if (!d) { closeDialog(true); return; }
-    stopClock();
-    ExamStorage.clearDraft();
+    const btn = $('expired-retry');
+    const prevLabel = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Đang tải đề...';
     let base = exams.find(e => e.id === d.examId) || {
       id: d.examId,
       title: d.examTitle,
@@ -2559,10 +2568,18 @@
       base = await ensureExamLoaded(base);
     } catch (_) {
       base = { ...base, questions: d.questions };
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prevLabel;
     }
+    if (pendingExpiredDraft !== d || activeDialogId !== 'expired-modal') return;
+    stopClock();
+    ExamStorage.clearDraft();
     pendingExpiredDraft = null;
     startExam(base, {
       mode: d.mode || 'exam',
+      sourceExam: base,
+      isSubsetPractice: Boolean(d.isSubsetPractice) || d.examId === 'wrong-book',
       durationMinutes: Math.max(1, Math.round((d.durationMs || base.durationMinutes * 60000) / 60000)),
       shuffleQuestions: false,
       shuffleAnswers: false
@@ -2799,6 +2816,7 @@
   const feedbackImageInput = $('feedback-image-input');
   if (feedbackImageInput) {
     feedbackImageInput.addEventListener('change', async ev => {
+      const myGen = ++feedbackImageGen;
       const input = ev.target;
       const file = input.files && input.files[0];
       const errEl = $('feedback-error');
@@ -2807,6 +2825,7 @@
       text('feedback-image-label', 'Đang nén ảnh...');
       try {
         const compressed = await compressFeedbackImage(file);
+        if (myGen !== feedbackImageGen) return;
         pendingFeedbackImage = compressed;
         const thumb = $('feedback-image-thumb');
         if (thumb) thumb.src = compressed.dataUrl;
@@ -2816,6 +2835,7 @@
         const preview = $('feedback-image-preview');
         if (preview) preview.classList.remove('hidden');
       } catch (err) {
+        if (myGen !== feedbackImageGen) return;
         resetFeedbackImage();
         if (errEl) errEl.textContent = (err && err.message) || 'Không thể đính kèm ảnh này.';
       }
@@ -2975,6 +2995,7 @@
     startExam(orig, {
       mode: 'practice',
       sourceExam: orig,
+      isSubsetPractice: true,
       questions: retry.questions,
       durationMinutes: Math.max(1, Math.ceil(retry.durationMs / 60000))
     });
@@ -3119,7 +3140,7 @@
   // Global keyboard handler: dialog focus trap + Escape + exam shortcuts
   document.addEventListener('keydown', e => {
     if (activeDialogId) {
-      if (e.key === 'Escape' || (e.key === '?' && activeDialogId === 'shortcuts-modal')) {
+      if (e.key === 'Escape' || (e.key === '?' && !e.repeat && activeDialogId === 'shortcuts-modal')) {
         closeDialog(true);
         e.preventDefault();
         return;
@@ -3173,14 +3194,15 @@
     const target = e.target;
     if (target && target.nodeType === 1 && target.matches('input,textarea,select,[contenteditable=""],[contenteditable=true]')) return;
     if (e.key === 'Enter' && session.mode === 'practice' && session.answers[session.currentIndex || 0] !== undefined) {
-      if (target && target.nodeType === 1 && target.closest('button,a')) return;
+      if (target && target.nodeType === 1 && target.closest('button, a, [role="button"]')) return;
       if ((session.currentIndex || 0) < session.questions.length - 1) {
         e.preventDefault();
+        if (e.repeat) return;
         goNextQuestion();
         return;
       }
     }
-    if (e.key === '?') { openDialog('shortcuts-modal'); e.preventDefault(); }
+    if (e.key === '?' && !e.repeat) { openDialog('shortcuts-modal'); e.preventDefault(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); if (e.repeat) return; goPrevQuestion(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); if (e.repeat) return; goNextQuestion(); }
     else if (e.key.toLowerCase() === 'f' && !e.repeat) { toggleFlagCurrent(); }
@@ -3211,9 +3233,10 @@
   }
   window.addEventListener('popstate', e => {
     if (activeDialogId) closeDialog(false);
+    const hashPage = (window.location.hash || '').replace(/^#/, '');
     const targetPage = e.state && typeof e.state.page === 'string' && pageIds.includes(e.state.page)
       ? e.state.page
-      : 'dashboard';
+      : (pageIds.includes(hashPage) ? hashPage : 'dashboard');
     if ($('exam-page').classList.contains('active') && targetPage !== 'exam-page' && session) {
       saveDraft(true);
       stopClock();
