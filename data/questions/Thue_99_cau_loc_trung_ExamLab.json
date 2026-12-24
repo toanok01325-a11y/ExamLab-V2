@@ -367,9 +367,8 @@
         "Ô tô 4 chỗ ngồi có dung tích dưới 1.500 cm3 do Công ty Kim Liên mua từ nhà sản xuất tại Việt Nam để thực hiện hoạt động xuất khẩu, nhưng không xuất khẩu mà bán vào thị trường Việt Nam.",
         "Ô tô 4 chỗ ngồi có dung tích dưới 1.500 cm3 do Công ty Vinfa (tại Hà Nội) sản xuất và xuất khẩu sang Mỹ."
       ],
-      "answerIndex": 1,
-      "explanation": "Theo Luật Thuế TTĐB, ô tô sản xuất và xuất khẩu ra nước ngoài (phương án D) thuộc đối tượng KHÔNG chịu thuế TTĐB; ô tô bán vào thị trường Việt Nam (phương án B) thuộc đối tượng chịu thuế TTĐB.",
-      "reviewNote": "Trên Azota câu này đang tô xanh đáp án B; giữ nguyên answerIndex = 1 để đối chiếu."
+      "answerIndex": 3,
+      "explanation": "Theo Luật Thuế TTĐB, ô tô do cơ sở sản xuất trực tiếp xuất khẩu ra nước ngoài thuộc đối tượng KHÔNG chịu thuế TTĐB; trong khi ô tô nhập khẩu, sản xuất hoặc mua để xuất khẩu nhưng bán vào thị trường Việt Nam đều thuộc đối tượng chịu thuế TTĐB."
     },
     {
       "id": "thue-029",
@@ -785,9 +784,8 @@
         "Thu nhập nhận được từ lợi nhuận sau thuế TNDN khi đầu tư vào công ty cổ phần DPG là thu nhập tính thuế TNDN.",
         "Thu nhập từ kinh doanh đồ nội thất chịu thuế thu nhập doanh nghiệp."
       ],
-      "answerIndex": 0,
-      "explanation": "Theo Luật Thuế TNDN, thu nhập được chia từ lợi nhuận sau thuế TNDN khi góp vốn vào doanh nghiệp trong nước là thu nhập MIỄN thuế TNDN, không phải thu nhập tính thuế TNDN (nhận định sai là phương án C).",
-      "reviewNote": "Trên Azota câu này đang tô xanh đáp án A; giữ nguyên answerIndex = 0 để đối chiếu."
+      "answerIndex": 2,
+      "explanation": "Theo Luật Thuế TNDN, thu nhập được chia từ lợi nhuận sau thuế TNDN khi góp vốn vào doanh nghiệp trong nước là thu nhập MIỄN thuế TNDN, không phải thu nhập tính thuế TNDN."
     },
     {
       "id": "thue-061",
@@ -838,9 +836,8 @@
         "Công ty TNHH Sơn Hải phải nộp thuế xuất khẩu khi tái xuất.",
         "Công ty TNHH Sơn Hải là đối tượng nộp thuế nhập khẩu."
       ],
-      "answerIndex": 0,
-      "explanation": "Hàng tạm nhập tái xuất nằm trong diện chịu thuế nhưng được miễn thuế trong thời hạn tạm nhập khi có bảo lãnh hoặc đặt cọc và tái xuất đúng hạn theo Luật Thuế XNK số 107/2016/QH13.",
-      "reviewNote": "Trên Azota câu này đang tô xanh đáp án A; nhiều tài liệu xét đáp án B (miễn thuế nhập khẩu)."
+      "answerIndex": 1,
+      "explanation": "Theo điểm đ khoản 9 Điều 16 Luật Thuế XNK số 107/2016/QH13, hàng hóa kinh doanh tạm nhập tái xuất có bảo lãnh hoặc đặt cọc và tái xuất trong thời hạn quy định (60 ngày) thuộc đối tượng được miễn thuế nhập khẩu và không phải nộp thuế xuất khẩu khi tái xuất."
     },
     {
       "id": "thue-065",
@@ -1126,9 +1123,8 @@
         "471.900.000 đồng",
         "0 đồng"
       ],
-      "answerIndex": 2,
-      "explanation": "Vì đề cho giá tính thuế GTGT (đã gồm thuế TTĐB) là 726.000.000 đồng nên giá tính thuế TTĐB = 726.000.000 / 1,65 = 440.000.000 đồng và thuế TTĐB = 440.000.000 × 65% = 286.000.000 đồng (phương án B). Kết quả 471.900.000 đồng là do nhân trực tiếp 726.000.000 × 65%.",
-      "reviewNote": "Trên Azota câu này đang tô xanh đáp án C (471.900.000 đồng); giữ nguyên answerIndex = 2 để đối chiếu."
+      "answerIndex": 1,
+      "explanation": "Vì đề cho giá tính thuế GTGT (đã gồm thuế TTĐB) là 726.000.000 đồng nên giá tính thuế TTĐB = 726.000.000 / 1,65 = 440.000.000 đồng và thuế TTĐB = 440.000.000 × 65% = 286.000.000 đồng. Kết quả 471.900.000 đồng là do nhầm nhân trực tiếp 726.000.000 × 65%."
     },
     {
       "id": "thue-087",

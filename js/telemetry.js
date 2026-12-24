@@ -169,7 +169,7 @@
     const hasImage = Boolean(imageBase64);
     if (hasImage) {
       payload.imageBase64 = imageBase64;
-      payload.imageMime = String((data && data.imageMime) || 'image/jpeg').trim().slice(0, 40);
+      payload.imageMime = (String((data && data.imageMime) || '').trim() || 'image/jpeg').slice(0, 40);
     }
     return postPayload(payload, {
       allowNoCorsFallback: false,
