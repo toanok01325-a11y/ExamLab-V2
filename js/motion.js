@@ -4,7 +4,10 @@
   const finePointerQuery = matchMedia('(hover: hover) and (pointer: fine)');
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
+  const getElementTarget = event => (event && event.target && event.target.nodeType === 1 ? event.target : null);
+
   // ---------- 1. Desktop Spotlight & Subtle 3D Tilt (rAF throttled, off on touch) ----------
+  let clearActiveCard = () => {};
   if (finePointerQuery.matches) {
     let pendingEvent = null;
     let tiltFrame = 0;
@@ -17,17 +20,36 @@
       card.style.removeProperty('transform');
     };
 
+    clearActiveCard = () => {
+      if (tiltFrame) {
+        cancelAnimationFrame(tiltFrame);
+        tiltFrame = 0;
+      }
+      pendingEvent = null;
+      if (activeCard) {
+        resetCard(activeCard);
+        activeCard = null;
+      }
+    };
+
     const applyPointerEffect = () => {
       tiltFrame = 0;
       const event = pendingEvent;
       pendingEvent = null;
-      if (!event || reducedQuery.matches) return;
-      const card = event.target.closest('.exam-card:not(.skeleton-card),.stat-card');
+      if (!event || reducedQuery.matches) {
+        clearActiveCard();
+        return;
+      }
+      const target = getElementTarget(event);
+      const card = target ? target.closest('.exam-card:not(.skeleton-card),.stat-card') : null;
       if (card !== activeCard) {
         if (activeCard) resetCard(activeCard);
         activeCard = card;
       }
-      if (!card) return;
+      if (!card || !card.isConnected) {
+        if (activeCard) clearActiveCard();
+        return;
+      }
       const rect = card.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) return;
       const px = event.clientX - rect.left;
@@ -48,17 +70,31 @@
     }, { passive: true });
 
     document.addEventListener('pointerout', event => {
-      const card = event.target.closest('.exam-card,.stat-card');
+      const target = getElementTarget(event);
+      const card = target ? target.closest('.exam-card,.stat-card') : null;
       if (card && !card.contains(event.relatedTarget)) {
         resetCard(card);
         if (activeCard === card) activeCard = null;
       }
     }, { passive: true });
+
+    document.addEventListener('pointerleave', clearActiveCard, { passive: true });
+    document.documentElement.addEventListener('pointerleave', clearActiveCard, { passive: true });
+    window.addEventListener('blur', clearActiveCard);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clearActiveCard(); });
+    if (typeof reducedQuery.addEventListener === 'function') {
+      reducedQuery.addEventListener('change', e => { if (e.matches) clearActiveCard(); });
+    } else if (typeof reducedQuery.addListener === 'function') {
+      reducedQuery.addListener(e => { if (e.matches) clearActiveCard(); });
+    }
+    window.addEventListener('examlab:dashboard', clearActiveCard);
+    window.addEventListener('examlab:results', clearActiveCard);
   }
 
   // ---------- 2. Minimal Ripple Feedback ----------
   document.addEventListener('pointerdown', event => {
-    const target = event.target.closest('.button,.icon-button,.nav-action');
+    const el = getElementTarget(event);
+    const target = el ? el.closest('.button,.icon-button,.nav-action') : null;
     if (!target || reducedQuery.matches || target.disabled) return;
     const bounds = target.getBoundingClientRect();
     const ripple = document.createElement('i');
@@ -104,7 +140,8 @@
   });
   window.addEventListener('resize', () => requestAnimationFrame(syncAllPills), { passive: true });
   document.addEventListener('click', event => {
-    if (event.target.closest('.tab-list, .sheet-filter.segmented, .wrong-mode-switch, #open-question-list, #open-import, #open-wrong-book')) {
+    const el = getElementTarget(event);
+    if (el && el.closest('.tab-list, .sheet-filter.segmented, .wrong-mode-switch, #open-question-list, #open-import, #open-wrong-book')) {
       setTimeout(syncAllPills, 40);
     }
   }, { passive: true });
@@ -117,13 +154,20 @@
       el.style.setProperty('--reveal-delay', `${Math.min(index * 40, 440)}ms`);
     });
   };
-  new MutationObserver(records => records.forEach(record => {
-    record.addedNodes.forEach(node => {
-      if (node.nodeType !== 1) return;
-      if (node.matches('.exam-card,.review-card')) reveal(node.parentElement);
-      else reveal(node);
+  new MutationObserver(records => {
+    let cardsMutated = false;
+    records.forEach(record => {
+      if (record.target && record.target.nodeType === 1 && record.target.matches && record.target.matches('.exam-grid,.stats-grid')) {
+        cardsMutated = true;
+      }
+      record.addedNodes.forEach(node => {
+        if (node.nodeType !== 1) return;
+        if (node.matches('.exam-card,.review-card')) reveal(node.parentElement);
+        else reveal(node);
+      });
     });
-  })).observe(document.body, { childList: true, subtree: true });
+    if (cardsMutated) clearActiveCard();
+  }).observe(document.body, { childList: true, subtree: true });
   reveal(document);
 
   // ---------- 5. Hero Count-Up Helper ----------
@@ -158,24 +202,32 @@
   // ---------- 6. Subtle Horizontal Swipe Drag Feedback ----------
   const question = document.getElementById('question-card');
   if (question) {
+    const getSwipeCfg = () => window.ExamSwipeConfig || { minDx: 56, ratio: 1.4, maxDt: 800 };
     let startX = 0;
     let startY = 0;
     let dragging = false;
+    const finish = () => { dragging = false; question.style.transform = ''; };
     question.addEventListener('touchstart', event => {
-      if (event.touches.length !== 1 || event.target.closest('.answer-option')) return;
+      const el = getElementTarget(event);
+      if (event.touches.length !== 1 || !el || el.closest('button,.answer-option')) {
+        finish();
+        return;
+      }
       startX = event.touches[0].clientX;
       startY = event.touches[0].clientY;
       dragging = true;
     }, { passive: true });
     question.addEventListener('touchmove', event => {
-      if (!dragging || !event.touches.length || reducedQuery.matches) return;
+      if (!dragging || reducedQuery.matches) return;
+      if (event.touches.length !== 1) { finish(); return; }
       const dx = event.touches[0].clientX - startX;
       const dy = event.touches[0].clientY - startY;
-      if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * getSwipeCfg().ratio) {
         question.style.transform = `translateX(${clamp(dx * 0.25, -26, 26)}px)`;
+      } else {
+        question.style.transform = '';
       }
     }, { passive: true });
-    const finish = () => { dragging = false; question.style.transform = ''; };
     question.addEventListener('touchend', finish, { passive: true });
     question.addEventListener('touchcancel', finish, { passive: true });
   }

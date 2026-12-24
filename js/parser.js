@@ -2,13 +2,22 @@
   'use strict';
   const letters = ['A', 'B', 'C', 'D'];
 
+  const fieldLabels = {
+    id: 'mã định danh',
+    title: 'tên đề',
+    category: 'danh mục',
+    difficulty: 'độ khó',
+    topic: 'chủ đề',
+    text: 'nội dung câu hỏi'
+  };
+
   function validateExam(exam) {
     const errors = [];
     if (!exam || typeof exam !== 'object' || Array.isArray(exam)) {
-      return { ok: false, errors: ['Đề thi phải là một object JSON.'] };
+      return { ok: false, errors: ['Dữ liệu đề thi phải có dạng JSON hợp lệ.'] };
     }
     for (const key of ['id', 'title', 'category', 'difficulty']) {
-      if (typeof exam[key] !== 'string' || !exam[key].trim()) errors.push(`Thiếu trường ${key}.`);
+      if (typeof exam[key] !== 'string' || !exam[key].trim()) errors.push(`Thiếu thông tin ${fieldLabels[key] || key}.`);
     }
     if (!['Cơ bản', 'Trung bình', 'Nâng cao'].includes(exam.difficulty)) errors.push('Độ khó không hợp lệ.');
     if (!Number.isInteger(exam.durationMinutes) || exam.durationMinutes < 1) errors.push('Thời gian phải là số phút nguyên dương.');
@@ -22,18 +31,18 @@
         return;
       }
       for (const key of ['id', 'topic', 'text']) {
-        if (typeof question[key] !== 'string' || !question[key].trim()) errors.push(`Câu ${number}: thiếu ${key}.`);
+        if (typeof question[key] !== 'string' || !question[key].trim()) errors.push(`Câu ${number}: thiếu ${fieldLabels[key] || key}.`);
       }
       if (question.explanation !== undefined && typeof question.explanation !== 'string') {
-        errors.push(`Câu ${number}: explanation phải là chuỗi.`);
+        errors.push(`Câu ${number}: phần giải thích phải là văn bản.`);
       }
-      if (ids.has(question.id)) errors.push(`ID câu hỏi bị trùng: ${question.id}.`);
+      if (ids.has(question.id)) errors.push(`Mã câu hỏi bị trùng: ${question.id}.`);
       ids.add(question.id);
       if (!Array.isArray(question.options) || question.options.length !== 4 || question.options.some(option => typeof option !== 'string' || !option.trim())) {
         errors.push(`Câu ${number} phải có đúng 4 phương án dạng chữ.`);
       }
       if (!Number.isInteger(question.answerIndex) || question.answerIndex < 0 || question.answerIndex > 3) {
-        errors.push(`Câu ${number}: answerIndex phải từ 0 đến 3.`);
+        errors.push(`Câu ${number}: đáp án đúng phải nằm trong khoảng từ A đến D (0–3).`);
       }
     });
     return { ok: errors.length === 0, errors };
