@@ -5,6 +5,7 @@
 
   const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwGVyYS6t-fpP9xRP_-NOde7gt1fIbXsNnCvNOHLY2lnVHTfvlrvAbZPJzdNdmrPhry9Q/exec';
   const REQUEST_TIMEOUT_MS = 10000;
+  const IMAGE_TIMEOUT_MS = 20000;
 
   function detectDevice() {
     const w = global.innerWidth || 0;
@@ -38,19 +39,37 @@
 
   function getSavedName() {
     try {
-      const name = global.ExamStorage && typeof global.ExamStorage.getUserName === 'function'
-        ? global.ExamStorage.getUserName()
-        : '';
-      return String(name || '').trim();
+      if (global.ExamStorage) {
+        if (typeof global.ExamStorage.getProfileName === 'function') {
+          const p = String(global.ExamStorage.getProfileName() || '').trim();
+          if (p) return p;
+        }
+        if (typeof global.ExamStorage.getUserName === 'function') {
+          return String(global.ExamStorage.getUserName() || '').trim();
+        }
+      }
+      return '';
     } catch (_) {
       return '';
     }
   }
 
-  async function postWithTimeout(mode, body, keepalive) {
+  function isShareResultsEnabled() {
+    try {
+      if (global.ExamStorage && typeof global.ExamStorage.getShareResults === 'function') {
+        return global.ExamStorage.getShareResults() !== false;
+      }
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  async function postWithTimeout(mode, body, keepalive, timeoutMs = REQUEST_TIMEOUT_MS) {
     const hasAbort = typeof AbortController === 'function';
     const controller = hasAbort ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
+    const ms = Number.isFinite(Number(timeoutMs)) && Number(timeoutMs) > 0 ? Number(timeoutMs) : REQUEST_TIMEOUT_MS;
+    const timer = controller ? setTimeout(() => controller.abort(), ms) : null;
     try {
       const init = {
         method: 'POST',
@@ -75,8 +94,9 @@
       return { ok: false, reason: 'offline' };
     }
     const body = JSON.stringify(payload);
+    const timeoutMs = opts.timeoutMs || REQUEST_TIMEOUT_MS;
     try {
-      const res = await postWithTimeout('cors', body, opts.keepalive);
+      const res = await postWithTimeout('cors', body, opts.keepalive, timeoutMs);
       if (!res || !res.ok) {
         return { ok: false, reason: 'server', status: res ? res.status : 0 };
       }
@@ -98,7 +118,7 @@
       }
       if (opts.allowNoCorsFallback) {
         try {
-          await postWithTimeout('no-cors', body, opts.keepalive);
+          await postWithTimeout('no-cors', body, opts.keepalive, timeoutMs);
           return { ok: true, mode: 'no-cors', verified: false };
         } catch (fallbackErr) {
           if (fallbackErr && fallbackErr.name === 'AbortError') {
@@ -111,7 +131,9 @@
   }
 
   function sendExamResult(record) {
-    if (!record || record.previewOnly) return Promise.resolve({ ok: false, reason: 'skipped' });
+    if (!record || record.previewOnly || !isShareResultsEnabled()) {
+      return Promise.resolve({ ok: false, reason: 'skipped' });
+    }
     const userName = getSavedName() || 'Ẩn danh';
     const payload = {
       type: 'exam_result',
@@ -136,13 +158,23 @@
     const sender = String((data && data.sender) || getSavedName() || '').trim().slice(0, 80) || 'Ẩn danh';
     const mood = String((data && data.mood) || 'Nhắn nhủ').trim().slice(0, 40);
     const context = String((data && data.context) || '').trim().slice(0, 160);
-    return postPayload({
+    const payload = {
       type: 'feedback',
       sender,
       mood,
       message,
       context
-    }, { allowNoCorsFallback: false });
+    };
+    const imageBase64 = typeof (data && data.imageBase64) === 'string' ? data.imageBase64.trim() : '';
+    const hasImage = Boolean(imageBase64);
+    if (hasImage) {
+      payload.imageBase64 = imageBase64;
+      payload.imageMime = String((data && data.imageMime) || 'image/jpeg').trim().slice(0, 40);
+    }
+    return postPayload(payload, {
+      allowNoCorsFallback: false,
+      timeoutMs: hasImage ? IMAGE_TIMEOUT_MS : REQUEST_TIMEOUT_MS
+    });
   }
 
   global.ExamTelemetry = {

@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   const PREFIX = 'examlab.v1.';
-  const DATA_KEYS = ['history', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'userName'];
+  const DATA_KEYS = ['history', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
   const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const defaults = {
     history: [],
@@ -12,6 +12,10 @@
     wrongBook: [],
     studyGoal: { dailyTarget: 20, dailyDone: {}, streak: 0, lastActiveDate: '' },
     userName: '',
+    profileName: '',
+    shareResults: true,
+    dailyRewardDate: '',
+    bugBountyDate: '',
     theme: 'light'
   };
 
@@ -289,6 +293,50 @@
       return typeof value === 'string' ? value.trim().slice(0, 60) : '';
     },
     setUserName: value => write('userName', String(value || '').trim().slice(0, 60)),
+
+    getProfileName: () => {
+      try {
+        const raw = global.localStorage.getItem(PREFIX + 'profileName');
+        if (raw !== null) {
+          let parsed = raw;
+          try {
+            const tmp = JSON.parse(raw);
+            if (typeof tmp === 'string') parsed = tmp;
+            else if (tmp === null) parsed = '';
+          } catch (_) {
+            // Allow plain unquoted string stored directly in localStorage
+          }
+          const clean = String(parsed || '').trim().slice(0, 60);
+          if (clean) return clean;
+        }
+      } catch (_) { /* ignore storage restrictions */ }
+      return Store.getUserName();
+    },
+    setProfileName: value => write('profileName', String(value || '').trim().slice(0, 60)),
+
+    getShareResults: () => {
+      const value = read('shareResults', defaults.shareResults);
+      return value !== false;
+    },
+    setShareResults: value => write('shareResults', Boolean(value)),
+
+    getDailyRewardDate: () => {
+      const value = read('dailyRewardDate', defaults.dailyRewardDate);
+      return typeof value === 'string' && DATE_KEY_RE.test(value) ? value : '';
+    },
+    setDailyRewardDate: dateKey => {
+      const clean = typeof dateKey === 'string' && DATE_KEY_RE.test(dateKey) ? dateKey : toLocalDateKey();
+      return write('dailyRewardDate', clean);
+    },
+
+    getBugBountyDate: () => {
+      const value = read('bugBountyDate', defaults.bugBountyDate);
+      return typeof value === 'string' && DATE_KEY_RE.test(value) ? value : '';
+    },
+    setBugBountyDate: dateKey => {
+      const clean = typeof dateKey === 'string' && DATE_KEY_RE.test(dateKey) ? dateKey : toLocalDateKey();
+      return write('bugBountyDate', clean);
+    },
 
     getLocalDateKey: dateInput => toLocalDateKey(dateInput),
     shiftLocalDateKey: (dateKey, deltaDays) => shiftLocalDateKey(dateKey, deltaDays),
