@@ -239,6 +239,12 @@
       const next = Store.getWrongBook().filter(item => item.key !== key);
       return write('wrongBook', next);
     },
+    restoreWrongQuestion: item => {
+      if (!isValidWrongItem(item)) return false;
+      const list = Store.getWrongBook().filter(x => x.key !== item.key);
+      list.push(normalizeWrongItem(item));
+      return write('wrongBook', list.slice(-300));
+    },
     clearWrongBook: () => write('wrongBook', []),
 
     getDraft: () => {

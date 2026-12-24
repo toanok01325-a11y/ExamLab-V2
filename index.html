@@ -53,7 +53,7 @@
         <span>Exam<span class="brand-accent">Lab</span></span>
       </a>
       <div class="header-actions">
-        <span class="status-pill"><i aria-hidden="true"></i>Sẵn sàng học</span>
+        <span id="connection-pill" class="status-pill" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="connection-text">Sẵn sàng học</span></span>
         <button id="theme-toggle" class="icon-button" type="button" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg>
         </button>
@@ -216,7 +216,8 @@
             <div class="question-meta">
               <span id="question-topic" class="topic-label"></span>
               <span id="question-number" class="question-count"></span>
-              <div class="text-size-controls" aria-label="Cỡ chữ câu hỏi">
+              <div class="text-size-controls" aria-label="Cỡ chữ và thao tác câu hỏi">
+                <button id="copy-question" class="text-size-button copy-question-btn" type="button" aria-label="Sao chép câu hỏi hiện tại" title="Sao chép câu hỏi">Sao chép</button>
                 <button id="font-smaller" class="text-size-button" type="button" aria-label="Giảm cỡ chữ">A−</button>
                 <button id="font-larger" class="text-size-button" type="button" aria-label="Tăng cỡ chữ">A+</button>
               </div>
@@ -266,12 +267,15 @@
       </section>
 
       <section id="results-page" class="page results-page" aria-labelledby="results-title">
-        <div class="results-header">
-          <button id="results-home-top" class="icon-button" type="button" aria-label="Về trang chủ">←</button>
-          <div>
-            <p class="eyebrow">KẾT QUẢ CỦA BẠN</p>
-            <h1 id="results-title">Hoàn thành bài thi!</h1>
+        <div class="results-header results-header-split">
+          <div class="results-header-left">
+            <button id="results-home-top" class="icon-button" type="button" aria-label="Về trang chủ">←</button>
+            <div>
+              <p class="eyebrow">KẾT QUẢ CỦA BẠN</p>
+              <h1 id="results-title">Hoàn thành bài thi!</h1>
+            </div>
           </div>
+          <button id="print-results" class="button subtle compact header-print-btn" type="button" aria-label="In kết quả bài thi">In kết quả</button>
         </div>
 
         <div class="results-grid">
@@ -358,9 +362,16 @@
         <div class="section-heading compact-heading wrong-book-toolbar">
           <span id="wrong-book-summary" class="muted">0 câu cần ôn</span>
           <div class="heading-actions">
+            <button id="print-wrong-book" class="button secondary compact" type="button" aria-label="In sổ tay câu sai">In sổ tay</button>
             <button id="retry-wrong-book" class="button primary compact" type="button">Ôn lại tất cả</button>
             <button id="clear-wrong-book" class="button danger-soft compact" type="button">Xóa tất cả</button>
           </div>
+        </div>
+        <div id="wrong-filter-bar" class="wrong-filter-bar hidden" aria-label="Lọc sổ tay câu sai">
+          <div id="wrong-filter-chips" class="chip-row" role="group" aria-label="Lọc theo hộp Leitner"></div>
+          <select id="wrong-topic-filter" aria-label="Lọc theo chủ đề">
+            <option value="all">Mọi chủ đề</option>
+          </select>
         </div>
         <div id="wrong-mode-switch" class="wrong-mode-switch" role="group" aria-label="Chế độ xem sổ tay câu sai">
           <button id="wrong-mode-list" class="mode-switch-btn active" type="button" data-wrong-mode="list" aria-pressed="true">Danh sách</button>
@@ -390,15 +401,22 @@
                   <button id="flashcard-forgot" class="button danger-soft" type="button">Chưa nhớ</button>
                   <button id="flashcard-known" class="button primary" type="button">Đã thuộc</button>
                 </div>
-                <button id="flashcard-unflip-btn" class="text-button flashcard-back-toggle" type="button">← Xem lại câu hỏi</button>
+                <div class="flashcard-back-links">
+                  <button id="flashcard-unflip-btn" class="text-button flashcard-back-toggle" type="button">← Xem lại câu hỏi</button>
+                  <button id="flashcard-copy" class="text-button flashcard-back-toggle" type="button">Sao chép câu hỏi</button>
+                </div>
               </div>
             </div>
           </div>
           <div class="flashcard-nav">
             <button id="flashcard-prev" class="button secondary compact" type="button">← Thẻ trước</button>
-            <span class="flashcard-kbd-hint muted">Space / Enter để lật</span>
+            <span class="flashcard-kbd-hint muted">Space / Enter lật · Vuốt chuyển thẻ</span>
             <button id="flashcard-next" class="button secondary compact" type="button">Thẻ sau →</button>
           </div>
+        </div>
+        <div id="wrong-filtered-empty" class="empty-state hidden">
+          <p>Không có câu nào khớp bộ lọc hiện tại.</p>
+          <button id="wrong-clear-filters" class="button subtle compact" type="button">Xóa bộ lọc</button>
         </div>
         <p id="wrong-book-empty" class="empty-state hidden">Chưa có câu sai nào được lưu.</p>
       </section>
@@ -623,6 +641,7 @@
           <div class="shortcut-row"><dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>Chuyển câu trước / câu sau</dd></div>
           <div class="shortcut-row"><dt><kbd>1–4</kbd> / <kbd>A–D</kbd></dt><dd>Chọn đáp án tương ứng</dd></div>
           <div class="shortcut-row"><dt><kbd>F</kbd></dt><dd>Gắn hoặc bỏ cờ câu hiện tại</dd></div>
+          <div class="shortcut-row"><dt><kbd>Enter</kbd></dt><dd>Sang câu tiếp (khi đã chọn đáp án ở Ôn tập)</dd></div>
           <div class="shortcut-row"><dt><kbd>?</kbd></dt><dd>Mở / đóng bảng phím tắt này</dd></div>
           <div class="shortcut-row"><dt><kbd>Esc</kbd></dt><dd>Đóng hộp thoại đang mở</dd></div>
         </dl>

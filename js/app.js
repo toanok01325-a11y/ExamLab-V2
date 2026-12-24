@@ -33,6 +33,8 @@
   let lastDashboardAnimated = false;
   let pendingGoalTarget = 20;
   let wrongBookMode = 'list';
+  let wrongBoxFilter = 'all';
+  let wrongTopicFilter = 'all';
   let flashcardIndex = 0;
   let flashcardFlipped = false;
 
@@ -50,13 +52,66 @@
       .trim();
   }
 
-  function notify(message, duration = 2600) {
+  function notify(message, duration = 2600, action = null) {
     const el = $('toast');
     if (!el) return;
-    el.textContent = message;
-    el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    if (action && typeof action.onClick === 'function' && action.label) {
+      el.classList.add('has-action');
+      const msg = document.createElement('span');
+      msg.textContent = message;
+      const btn = safeButton(action.label, 'toast-action', () => {
+        clearTimeout(toastTimer);
+        el.classList.remove('show', 'has-action');
+        action.onClick();
+      });
+      el.replaceChildren(msg, btn);
+    } else {
+      el.classList.remove('has-action');
+      el.textContent = message;
+    }
+    el.classList.add('show');
+    toastTimer = setTimeout(() => el.classList.remove('show', 'has-action'), duration);
+  }
+
+  function formatQuestionForCopy(q, includeAnswer) {
+    if (!q || typeof q.text !== 'string') return '';
+    const lines = [q.text.trim()];
+    if (Array.isArray(q.options)) {
+      q.options.forEach((opt, i) => lines.push(`${letters[i]}. ${opt}`));
+    }
+    if (includeAnswer) {
+      const idx = Number.isInteger(q.displayAnswerIndex) ? q.displayAnswerIndex : q.answerIndex;
+      if (Number.isInteger(idx) && q.options && q.options[idx] !== undefined) {
+        lines.push(`Đáp án đúng: ${letters[idx]}. ${q.options[idx]}`);
+      }
+      if (q.explanation) lines.push(`Giải thích: ${q.explanation}`);
+    }
+    return lines.join('\n');
+  }
+
+  function copyQuestionText(q, includeAnswer) {
+    const payload = formatQuestionForCopy(q, includeAnswer);
+    if (!payload) return;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(payload)
+        .then(() => notify('Đã sao chép câu hỏi.'))
+        .catch(() => notify('Trình duyệt chưa cho phép sao chép tự động.'));
+    } else {
+      notify('Thiết bị này không hỗ trợ sao chép nhanh.');
+    }
+  }
+
+  function syncConnectionStatus() {
+    const pill = $('connection-pill');
+    const label = $('connection-text');
+    const online = navigator.onLine !== false;
+    if (pill) pill.classList.toggle('is-offline', !online);
+    if (label) label.textContent = online ? 'Sẵn sàng học' : 'Đang học ngoại tuyến';
+  }
+
+  function isWrongDue(item) {
+    return (Number(item && item.nextReviewAt) || 0) <= Date.now();
   }
 
   function notifyStorageError(kind) {
@@ -467,8 +522,16 @@
     renderStats();
     text('hero-total', exams.reduce((sum, exam) => sum + getExamQuestionCount(exam), 0));
 
-    const wrongCount = ExamStorage.getWrongBook().length;
-    text('open-wrong-book', wrongCount > 0 ? `Sổ tay câu sai (${wrongCount})` : 'Sổ tay câu sai');
+    const allWrong = ExamStorage.getWrongBook();
+    const dueWrong = allWrong.filter(isWrongDue).length;
+    text(
+      'open-wrong-book',
+      dueWrong > 0
+        ? `Sổ tay (${dueWrong} đến hạn)`
+        : allWrong.length > 0
+          ? `Sổ tay câu sai (${allWrong.length})`
+          : 'Sổ tay câu sai'
+    );
 
     const rawDraft = ExamStorage.getDraft();
     const draft = isValidDraft(rawDraft) && (!exams.length || rawDraft.examId === 'wrong-book' || exams.some(e => e && e.id === rawDraft.examId)) ? rawDraft : null;
@@ -1009,8 +1072,9 @@
     topics.replaceChildren();
     Object.entries(r.topics).forEach(([name, v]) => {
       const pctNum = v.total ? Math.round((v.correct / v.total) * 100) : 0;
+      const canDrill = v.correct < v.total;
       const row = document.createElement('div');
-      row.className = 'topic-row' + (pctNum < 50 ? ' is-weak' : '');
+      row.className = 'topic-row' + (pctNum < 50 ? ' is-weak' : '') + (canDrill ? ' has-drill' : '');
       const label = document.createElement('span');
       label.className = 'topic-name';
       label.textContent = name;
@@ -1022,6 +1086,16 @@
       const percent = document.createElement('b');
       percent.textContent = `${v.correct}/${v.total} (${pctNum}%)`;
       row.append(label, bar, percent);
+      if (canDrill) {
+        const drillBtn = safeButton('Luyện ngay', 'button subtle compact topic-drill-btn', () => startTopicDrill(name));
+        drillBtn.setAttribute('aria-label', `Luyện ngay chủ đề ${name}`);
+        row.append(drillBtn);
+      } else {
+        const mastered = document.createElement('span');
+        mastered.className = 'topic-mastered';
+        mastered.textContent = '✓ Vững';
+        row.append(mastered);
+      }
       topics.append(row);
     });
 
@@ -1181,13 +1255,73 @@
     return 'Hộp 0 · Cần ôn';
   }
 
-  function getOrderedFlashcards() {
-    return ExamStorage.getWrongBook().slice().sort((a, b) => {
+  function startTopicDrill(topicName) {
+    if (!lastResult || !Array.isArray(lastResult.questions)) return;
+    const topicQuestions = lastResult.questions
+      .filter(q => (q.topic || 'Khác') === topicName)
+      .map((q, idx) => ({
+        id: q.id || `topic-${idx + 1}`,
+        topic: q.topic || topicName,
+        text: q.text,
+        options: q.options.slice(),
+        answerIndex: Number.isInteger(q.displayAnswerIndex) ? q.displayAnswerIndex : q.answerIndex,
+        displayAnswerIndex: Number.isInteger(q.displayAnswerIndex) ? q.displayAnswerIndex : q.answerIndex,
+        explanation: q.explanation || ''
+      }));
+    if (!topicQuestions.length) return;
+    const base = {
+      id: lastResult.examId || 'topic-drill',
+      title: `Luyện chủ đề: ${topicName}`,
+      category: topicName,
+      difficulty: 'Trung bình',
+      durationMinutes: Math.max(1, topicQuestions.length),
+      questions: topicQuestions
+    };
+    startExam(base, {
+      mode: 'practice',
+      questions: topicQuestions,
+      durationMinutes: Math.max(1, topicQuestions.length),
+      shuffleQuestions: false,
+      shuffleAnswers: false
+    });
+  }
+
+  function getOrderedFlashcards(sourceItems) {
+    const base = Array.isArray(sourceItems) ? sourceItems.slice() : ExamStorage.getWrongBook().slice();
+    return base.sort((a, b) => {
       const boxDiff = (a.box || 0) - (b.box || 0);
       if (boxDiff !== 0) return boxDiff;
       const reviewDiff = (a.nextReviewAt || 0) - (b.nextReviewAt || 0);
       if (reviewDiff !== 0) return reviewDiff;
       return (b.wrongCount || 1) - (a.wrongCount || 1);
+    });
+  }
+
+  function getFilteredWrongBook(list) {
+    return list.filter(item => {
+      if (wrongTopicFilter !== 'all' && (item.topic || 'Tổng hợp') !== wrongTopicFilter) return false;
+      const box = Math.min(2, Math.max(0, Number(item.box) || 0));
+      if (wrongBoxFilter === 'due') return isWrongDue(item);
+      if (wrongBoxFilter === '0' || wrongBoxFilter === '1' || wrongBoxFilter === '2') {
+        return String(box) === wrongBoxFilter;
+      }
+      return true;
+    });
+  }
+
+  function deleteWrongWithUndo(item) {
+    const snapshot = { ...item, options: Array.isArray(item.options) ? item.options.slice() : [] };
+    ExamStorage.removeWrongQuestion(item.key);
+    renderWrongBookPage();
+    renderDashboard();
+    notify('Đã xóa câu khỏi sổ tay.', 5500, {
+      label: 'Hoàn tác',
+      onClick: () => {
+        ExamStorage.restoreWrongQuestion(snapshot);
+        renderWrongBookPage();
+        renderDashboard();
+        notify('Đã khôi phục câu hỏi về sổ tay.');
+      }
     });
   }
 
@@ -1208,7 +1342,7 @@
   }
 
   function renderFlashcard() {
-    const items = getOrderedFlashcards();
+    const items = getFilteredWrongBook(getOrderedFlashcards());
     const wrap = $('wrong-book-flashcard');
     if (!wrap) return;
     if (!items.length || wrongBookMode !== 'flashcard') {
@@ -1242,7 +1376,7 @@
   }
 
   function handleFlashcardForgot() {
-    const items = getOrderedFlashcards();
+    const items = getFilteredWrongBook(getOrderedFlashcards());
     if (!items.length) return;
     const current = items[flashcardIndex];
     const nextKey = items.length > 1 ? items[(flashcardIndex + 1) % items.length].key : current.key;
@@ -1251,7 +1385,7 @@
       nextReviewAt: Date.now(),
       wrongCount: (current.wrongCount || 1) + 1
     });
-    const reordered = getOrderedFlashcards();
+    const reordered = getFilteredWrongBook(getOrderedFlashcards());
     const nextIdx = reordered.findIndex(x => x.key === nextKey);
     flashcardFlipped = false;
     flashcardIndex = nextIdx >= 0 ? nextIdx : 0;
@@ -1260,9 +1394,10 @@
   }
 
   function handleFlashcardKnown(triggerEl) {
-    const items = getOrderedFlashcards();
+    const items = getFilteredWrongBook(getOrderedFlashcards());
     if (!items.length) return;
     const current = items[flashcardIndex];
+    const snapshot = { ...current, options: Array.isArray(current.options) ? current.options.slice() : [] };
     const nextKey = items.length > 1 ? items[(flashcardIndex + 1) % items.length].key : current.key;
     const nextBox = Math.min(2, (Number(current.box) || 0) + 1);
     const delayDays = nextBox === 1 ? 1 : 3;
@@ -1273,7 +1408,7 @@
     flashcardFlipped = false;
 
     if (nextBox >= 2) {
-      const reordered = getOrderedFlashcards();
+      const reordered = getFilteredWrongBook(getOrderedFlashcards());
       const stayIdx = reordered.findIndex(x => x.key === current.key);
       if (stayIdx >= 0) flashcardIndex = stayIdx;
       renderWrongBookPage();
@@ -1286,15 +1421,22 @@
         triggerEl,
         onConfirm: () => {
           ExamStorage.removeWrongQuestion(current.key);
-          const after = getOrderedFlashcards();
+          const after = getFilteredWrongBook(getOrderedFlashcards());
           const idx = after.findIndex(x => x.key === nextKey);
           flashcardIndex = idx >= 0 ? idx : 0;
           flashcardFlipped = false;
           renderWrongBookPage();
-          notify('Đã gỡ câu đã thuộc khỏi sổ tay.');
+          notify('Đã gỡ câu đã thuộc khỏi sổ tay.', 5500, {
+            label: 'Hoàn tác',
+            onClick: () => {
+              ExamStorage.restoreWrongQuestion({ ...snapshot, box: 2 });
+              renderWrongBookPage();
+              notify('Đã khôi phục câu hỏi về sổ tay.');
+            }
+          });
         },
         onCancel: () => {
-          const after = getOrderedFlashcards();
+          const after = getFilteredWrongBook(getOrderedFlashcards());
           const idx = after.findIndex(x => x.key === nextKey);
           flashcardIndex = idx >= 0 ? idx : 0;
           renderWrongBookPage();
@@ -1303,43 +1445,15 @@
       return;
     }
 
-    const reordered = getOrderedFlashcards();
+    const reordered = getFilteredWrongBook(getOrderedFlashcards());
     const nextIdx = reordered.findIndex(x => x.key === nextKey);
     flashcardIndex = nextIdx >= 0 ? nextIdx : 0;
     renderWrongBookPage();
     notify('Tốt lắm! Đã nâng thẻ lên Hộp 1 (ôn lại sau 1 ngày).');
   }
 
-  function setWrongBookMode(mode) {
-    wrongBookMode = mode === 'flashcard' ? 'flashcard' : 'list';
-    flashcardFlipped = false;
-    document.querySelectorAll('[data-wrong-mode]').forEach(btn => {
-      const active = btn.dataset.wrongMode === wrongBookMode;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-    renderWrongBookPage();
-  }
-
-  function renderWrongBookPage() {
-    const items = ExamStorage.getWrongBook().slice().reverse();
-    text('wrong-book-summary', `${items.length} câu cần ôn`);
-    $('retry-wrong-book').disabled = items.length === 0;
-    $('clear-wrong-book').disabled = items.length === 0;
-    const modeSwitch = $('wrong-mode-switch');
-    if (modeSwitch) modeSwitch.classList.toggle('hidden', items.length === 0);
-    const list = $('wrong-book-list');
+  function appendWrongBookCards(list, items) {
     list.replaceChildren();
-    $('wrong-book-empty').classList.toggle('hidden', items.length > 0);
-    list.classList.toggle('hidden', wrongBookMode === 'flashcard' || items.length === 0);
-
-    if (wrongBookMode === 'flashcard' && items.length > 0) {
-      renderFlashcard();
-      return;
-    }
-    const wrap = $('wrong-book-flashcard');
-    if (wrap) wrap.classList.add('hidden');
-
     items.forEach(item => {
       const card = document.createElement('article');
       card.className = 'review-card is-wrong';
@@ -1351,6 +1465,12 @@
       badge.className = `leitner-badge box-${box}`;
       badge.textContent = leitnerBoxLabel(box);
       topRow.append(badge);
+      if (isWrongDue(item)) {
+        const due = document.createElement('span');
+        due.className = 'due-tag';
+        due.textContent = 'Đến hạn';
+        topRow.append(due);
+      }
 
       const h = document.createElement('h3');
       h.textContent = item.text;
@@ -1380,15 +1500,97 @@
       actions.className = 'review-card-actions';
       actions.append(
         safeButton('Ôn lại câu này', 'button secondary compact', () => startWrongBookPractice([item])),
-        safeButton('Xóa', 'text-button', () => {
-          ExamStorage.removeWrongQuestion(item.key);
-          renderWrongBookPage();
-          notify('Đã xóa câu khỏi sổ tay câu sai.');
-        })
+        safeButton('Sao chép', 'text-button', () => copyQuestionText(item, true)),
+        safeButton('Xóa', 'text-button', () => deleteWrongWithUndo(item))
       );
       card.append(actions);
       list.append(card);
     });
+  }
+
+  function renderWrongBookFilters(allItems) {
+    const bar = $('wrong-filter-bar');
+    if (!bar) return;
+    bar.classList.toggle('hidden', allItems.length === 0);
+    if (!allItems.length) return;
+
+    const topics = ['all', ...new Set(allItems.map(i => i.topic || 'Tổng hợp'))];
+    if (!topics.includes(wrongTopicFilter)) wrongTopicFilter = 'all';
+    const sel = $('wrong-topic-filter');
+    if (sel) {
+      sel.replaceChildren(...topics.map(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t === 'all' ? 'Mọi chủ đề' : t;
+        return opt;
+      }));
+      sel.value = wrongTopicFilter;
+    }
+
+    const chipDefs = [
+      { id: 'all', label: `Tất cả (${allItems.length})` },
+      { id: 'due', label: `Đến hạn (${allItems.filter(isWrongDue).length})` },
+      { id: '0', label: `Hộp 0 (${allItems.filter(i => (i.box || 0) === 0).length})` },
+      { id: '1', label: `Hộp 1 (${allItems.filter(i => (i.box || 0) === 1).length})` },
+      { id: '2', label: `Hộp 2 (${allItems.filter(i => (i.box || 0) >= 2).length})` }
+    ];
+    const holder = $('wrong-filter-chips');
+    if (holder) {
+      holder.replaceChildren(...chipDefs.map(def => {
+        const active = wrongBoxFilter === def.id;
+        const b = safeButton(def.label, 'filter-chip' + (active ? ' active' : ''), () => {
+          wrongBoxFilter = def.id;
+          flashcardIndex = 0;
+          flashcardFlipped = false;
+          renderWrongBookPage();
+        });
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        return b;
+      }));
+    }
+  }
+
+  function setWrongBookMode(mode) {
+    wrongBookMode = mode === 'flashcard' ? 'flashcard' : 'list';
+    flashcardFlipped = false;
+    document.querySelectorAll('[data-wrong-mode]').forEach(btn => {
+      const active = btn.dataset.wrongMode === wrongBookMode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    renderWrongBookPage();
+  }
+
+  function renderWrongBookPage() {
+    const allItems = ExamStorage.getWrongBook().slice().reverse();
+    const dueCount = allItems.filter(isWrongDue).length;
+    text('wrong-book-summary', `${allItems.length} câu cần ôn${dueCount > 0 ? ` · ${dueCount} đến hạn` : ''}`);
+    $('retry-wrong-book').disabled = allItems.length === 0;
+    $('clear-wrong-book').disabled = allItems.length === 0;
+    const printWrongBtn = $('print-wrong-book');
+    if (printWrongBtn) printWrongBtn.disabled = allItems.length === 0;
+    const modeSwitch = $('wrong-mode-switch');
+    if (modeSwitch) modeSwitch.classList.toggle('hidden', allItems.length === 0);
+
+    renderWrongBookFilters(allItems);
+    const filtered = getFilteredWrongBook(allItems);
+    const list = $('wrong-book-list');
+    list.classList.remove('is-print-fallback');
+    $('wrong-book-empty').classList.toggle('hidden', allItems.length > 0);
+    const filteredEmpty = $('wrong-filtered-empty');
+    if (filteredEmpty) filteredEmpty.classList.toggle('hidden', !(allItems.length > 0 && filtered.length === 0));
+
+    list.classList.toggle('hidden', wrongBookMode === 'flashcard' || filtered.length === 0);
+
+    if (wrongBookMode === 'flashcard' && filtered.length > 0) {
+      list.replaceChildren();
+      renderFlashcard();
+      return;
+    }
+    const wrap = $('wrong-book-flashcard');
+    if (wrap) wrap.classList.add('hidden');
+
+    appendWrongBookCards(list, filtered);
   }
 
   function exportExam(e) {
@@ -1655,7 +1857,105 @@
   $('history-home').addEventListener('click', () => showPage('dashboard'));
   $('wrong-home').addEventListener('click', () => showPage('dashboard'));
   $('clear-all-data').addEventListener('click', ev => clearAllUserData(ev.currentTarget));
-  $('retry-wrong-book').addEventListener('click', () => startWrongBookPractice(ExamStorage.getWrongBook()));
+  $('retry-wrong-book').addEventListener('click', () => {
+    const filtered = getFilteredWrongBook(ExamStorage.getWrongBook().slice().reverse());
+    startWrongBookPractice(filtered.length ? filtered : ExamStorage.getWrongBook());
+  });
+  const printWrongBtn = $('print-wrong-book');
+  if (printWrongBtn) {
+    printWrongBtn.addEventListener('click', () => {
+      const list = $('wrong-book-list');
+      const items = getFilteredWrongBook(ExamStorage.getWrongBook().slice().reverse());
+      if (list && items.length) {
+        appendWrongBookCards(list, items);
+        list.classList.add('is-print-fallback');
+      }
+      window.print();
+    });
+  }
+  const wrongTopicSel = $('wrong-topic-filter');
+  if (wrongTopicSel) {
+    wrongTopicSel.addEventListener('change', () => {
+      wrongTopicFilter = wrongTopicSel.value || 'all';
+      flashcardIndex = 0;
+      flashcardFlipped = false;
+      renderWrongBookPage();
+    });
+  }
+  const wrongClearFiltersBtn = $('wrong-clear-filters');
+  if (wrongClearFiltersBtn) {
+    wrongClearFiltersBtn.addEventListener('click', () => {
+      wrongBoxFilter = 'all';
+      wrongTopicFilter = 'all';
+      flashcardIndex = 0;
+      flashcardFlipped = false;
+      renderWrongBookPage();
+    });
+  }
+  const flashcardCopyBtn = $('flashcard-copy');
+  if (flashcardCopyBtn) {
+    flashcardCopyBtn.addEventListener('click', () => {
+      const items = getFilteredWrongBook(getOrderedFlashcards());
+      if (items[flashcardIndex]) copyQuestionText(items[flashcardIndex], true);
+    });
+  }
+  const copyExamQBtn = $('copy-question');
+  if (copyExamQBtn) {
+    copyExamQBtn.addEventListener('click', () => {
+      if (!session) return;
+      const q = session.questions[session.currentIndex || 0];
+      const includeAns = session.mode === 'practice' && session.answers[session.currentIndex || 0] !== undefined;
+      copyQuestionText(q, includeAns);
+    });
+  }
+  const printResultsBtn = $('print-results');
+  if (printResultsBtn) printResultsBtn.addEventListener('click', () => window.print());
+
+  // Print fallback: ensure wrong-book prints neatly even when user hits Ctrl+P on Flashcard mode
+  window.addEventListener('beforeprint', () => {
+    if ($('wrong-book-page').classList.contains('active')) {
+      const list = $('wrong-book-list');
+      const items = getFilteredWrongBook(ExamStorage.getWrongBook().slice().reverse());
+      if (list && items.length && wrongBookMode === 'flashcard') {
+        appendWrongBookCards(list, items);
+        list.classList.add('is-print-fallback');
+      }
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    if ($('wrong-book-page').classList.contains('active')) {
+      renderWrongBookPage();
+    }
+  });
+
+  // Live online / offline status pill
+  window.addEventListener('online', syncConnectionStatus);
+  window.addEventListener('offline', syncConnectionStatus);
+  syncConnectionStatus();
+
+  // Flashcard horizontal touch swipe (left -> next, right -> prev)
+  const fcStage = $('flashcard-stage');
+  if (fcStage) {
+    let fcTouch = null;
+    fcStage.addEventListener('touchstart', ev => {
+      if (ev.touches.length !== 1 || ev.target.closest('button')) { fcTouch = null; return; }
+      fcTouch = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, t: Date.now() };
+    }, { passive: true });
+    fcStage.addEventListener('touchend', ev => {
+      if (!fcTouch || !ev.changedTouches.length) { fcTouch = null; return; }
+      const dx = ev.changedTouches[0].clientX - fcTouch.x;
+      const dy = ev.changedTouches[0].clientY - fcTouch.y;
+      const dt = Date.now() - fcTouch.t;
+      fcTouch = null;
+      if (dt > 800 || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      const items = getFilteredWrongBook(getOrderedFlashcards());
+      if (items.length <= 1) return;
+      flashcardFlipped = false;
+      flashcardIndex += dx < 0 ? 1 : -1;
+      renderFlashcard();
+    }, { passive: true });
+    fcStage.addEventListener('touchcancel', () => { fcTouch = null; }, { passive: true });
+  }
   document.querySelectorAll('[data-wrong-mode]').forEach(btn => {
     btn.addEventListener('click', () => setWrongBookMode(btn.dataset.wrongMode));
   });
@@ -2143,7 +2443,7 @@
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target;
       if (t && t.nodeType === 1 && t.matches('input,textarea,select,[contenteditable=""],[contenteditable=true]')) return;
-      const items = getOrderedFlashcards();
+      const items = getFilteredWrongBook(getOrderedFlashcards());
       if (!items.length) return;
       if (e.key === ' ' || e.key === 'Enter') {
         if (t && t.nodeType === 1 && t.closest('button,a')) return;
@@ -2171,6 +2471,13 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const target = e.target;
     if (target && target.nodeType === 1 && target.matches('input,textarea,select,[contenteditable=""],[contenteditable=true]')) return;
+    if (e.key === 'Enter' && session.mode === 'practice' && session.answers[session.currentIndex || 0] !== undefined) {
+      if ((session.currentIndex || 0) < session.questions.length - 1) {
+        e.preventDefault();
+        goNextQuestion();
+        return;
+      }
+    }
     if (e.key === '?') { openDialog('shortcuts-modal'); e.preventDefault(); }
     else if (e.key === 'ArrowLeft') { goPrevQuestion(); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { goNextQuestion(); e.preventDefault(); }

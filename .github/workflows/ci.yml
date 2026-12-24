@@ -1,0 +1,63 @@
+name: ExamLab V2 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Check JS syntax
+        run: |
+          for f in js/*.js sw.js; do
+            node --check "$f"
+          done
+
+      - name: Validate JSON banks, CSS braces, and safety constraints
+        run: |
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const catalog = JSON.parse(fs.readFileSync('data/exams.json', 'utf8'));
+            let total = 0;
+            for (const entry of catalog) {
+              const bank = JSON.parse(fs.readFileSync(entry.file, 'utf8'));
+              if (!Array.isArray(bank.questions) || bank.questions.length !== entry.questionCount) {
+                throw new Error('questionCount mismatch for ' + entry.id);
+              }
+              total += bank.questions.length;
+            }
+            console.log('Validated', catalog.length, 'banks,', total, 'questions.');
+
+            JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+
+            const css = fs.readFileSync('css/style.css', 'utf8');
+            let depth = 0, minDepth = 0;
+            for (const ch of css) {
+              if (ch === '{') depth++;
+              else if (ch === '}') { depth--; if (depth < minDepth) minDepth = depth; }
+            }
+            if (depth !== 0 || minDepth !== 0) throw new Error('CSS brace imbalance: ' + depth + '/' + minDepth);
+            console.log('CSS braces balanced.');
+
+            const targets = ['index.html', 'css/style.css', 'sw.js', ...fs.readdirSync('js').map(f => path.join('js', f))];
+            for (const t of targets) {
+              const txt = fs.readFileSync(t, 'utf8');
+              if (txt.includes('innerHTML')) throw new Error('Forbidden innerHTML in ' + t);
+              if (/\bconfirm\(/.test(txt)) throw new Error('Forbidden confirm() in ' + t);
+              if (/hero-ambient|hero-poster/.test(txt)) throw new Error('Stale hero media ref in ' + t);
+            }
+            console.log('Security & hygiene checks passed.');
+          "

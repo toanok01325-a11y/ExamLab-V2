@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'examlab-v2-';
-const CACHE_NAME = `${CACHE_PREFIX}cache-9`;
+const CACHE_NAME = `${CACHE_PREFIX}cache-10`;
 const CORE_FILES = [
   './',
   './index.html',
