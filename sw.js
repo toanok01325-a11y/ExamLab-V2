@@ -1,11 +1,12 @@
 const CACHE_PREFIX = 'examlab-v2-';
-const CACHE_NAME = `${CACHE_PREFIX}cache-10`;
+const CACHE_NAME = `${CACHE_PREFIX}cache-11`;
 const CORE_FILES = [
   './',
   './index.html',
   './manifest.json',
   './css/style.css',
   './js/storage.js',
+  './js/telemetry.js',
   './js/parser.js',
   './js/exam-engine.js',
   './js/charts.js',

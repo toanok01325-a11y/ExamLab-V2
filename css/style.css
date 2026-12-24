@@ -3276,6 +3276,26 @@ body:has(#results-page.active) .site-footer {
   color: var(--primary);
 }
 
+.feedback-pill-btn {
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--line));
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.feedback-pill-btn:hover {
+  border-color: var(--primary);
+}
+
+.feedback-textarea {
+  resize: vertical;
+  min-height: 104px;
+  line-height: 1.5;
+}
+
+#feedback-error:empty {
+  display: none;
+}
+
 .footer-pill:hover {
   border-color: var(--primary);
   color: var(--primary-dark);

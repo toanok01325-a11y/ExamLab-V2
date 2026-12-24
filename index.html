@@ -38,6 +38,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="stylesheet" href="./css/style.css">
   <script defer src="./js/storage.js"></script>
+  <script defer src="./js/telemetry.js"></script>
   <script defer src="./js/parser.js"></script>
   <script defer src="./js/exam-engine.js"></script>
   <script defer src="./js/charts.js"></script>
@@ -435,6 +436,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1Z"/></svg>
             <span>0777 168 744</span>
           </a>
+          <button id="open-feedback" class="footer-pill feedback-pill-btn" type="button" aria-label="Nhắn gửi tác giả">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-4.2 3.2A.5.5 0 0 1 4 19.8Z"/></svg>
+            <span>Nhắn gửi tác giả</span>
+          </button>
         </div>
       </div>
     </footer>
@@ -481,6 +486,11 @@
             <button type="button" class="preset-chip active" data-preset-count="all">Tất cả</button>
           </div>
         </div>
+
+        <label class="form-group">
+          <span class="form-label">Tên của bạn (tùy chọn)</span>
+          <input id="setup-user-name" class="field-input" type="text" maxlength="60" placeholder="Để trống nếu muốn ẩn danh" autocomplete="name">
+        </label>
 
         <label class="form-group">
           <span class="form-label">Thời gian (phút)</span>
@@ -648,6 +658,44 @@
       </div>
       <div class="modal-footer">
         <button class="button primary full" type="button" data-close-modal>Đã hiểu</button>
+      </div>
+    </section>
+
+    <section id="feedback-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">HỘP THƯ GÓP Ý</p>
+          <h2 id="feedback-title">Nhắn gửi tác giả</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <span class="form-label">Chủ đề lời nhắn</span>
+          <div id="feedback-moods" class="preset-row" role="group" aria-label="Chọn chủ đề lời nhắn">
+            <button type="button" class="preset-chip active" data-feedback-mood="Nhắn nhủ" aria-pressed="true">Nhắn nhủ</button>
+            <button type="button" class="preset-chip" data-feedback-mood="Góp ý" aria-pressed="false">Góp ý</button>
+            <button type="button" class="preset-chip" data-feedback-mood="Báo lỗi đề" aria-pressed="false">Báo lỗi đề</button>
+            <button type="button" class="preset-chip" data-feedback-mood="Động viên" aria-pressed="false">Động viên</button>
+          </div>
+        </div>
+        <label class="form-group">
+          <span class="form-label">Tên của bạn (tùy chọn)</span>
+          <input id="feedback-sender" class="field-input" type="text" maxlength="60" placeholder="Để trống sẽ gửi dưới tên Ẩn danh" autocomplete="name">
+        </label>
+        <label class="form-group">
+          <span class="form-label">Nội dung lời nhắn</span>
+          <textarea id="feedback-message" class="field-input feedback-textarea" rows="4" maxlength="1000" placeholder="Bạn muốn góp ý tính năng, báo câu hỏi sai hay gửi lời nhắn cho Toàn?"></textarea>
+        </label>
+        <div class="preview-line">
+          <span id="feedback-context" class="muted"></span>
+          <span id="feedback-count" class="muted num">0 / 1000</span>
+        </div>
+        <p id="feedback-error" class="error-text" role="alert"></p>
+      </div>
+      <div class="modal-footer button-row">
+        <button class="button secondary" type="button" data-close-modal>Hủy</button>
+        <button id="send-feedback" class="button primary" type="button">Gửi lời nhắn</button>
       </div>
     </section>
 

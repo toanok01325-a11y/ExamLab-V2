@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   const PREFIX = 'examlab.v1.';
-  const DATA_KEYS = ['history', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal'];
+  const DATA_KEYS = ['history', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'userName'];
   const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const defaults = {
     history: [],
@@ -11,6 +11,7 @@
     lastResults: {},
     wrongBook: [],
     studyGoal: { dailyTarget: 20, dailyDone: {}, streak: 0, lastActiveDate: '' },
+    userName: '',
     theme: 'light'
   };
 
@@ -282,6 +283,12 @@
       return Number.isFinite(value) ? Math.min(1.4, Math.max(0.8, value)) : 1;
     },
     setFontSize: value => write('fontSize', Math.min(1.4, Math.max(0.8, Number(value) || 1))),
+
+    getUserName: () => {
+      const value = read('userName', defaults.userName);
+      return typeof value === 'string' ? value.trim().slice(0, 60) : '';
+    },
+    setUserName: value => write('userName', String(value || '').trim().slice(0, 60)),
 
     getLocalDateKey: dateInput => toLocalDateKey(dateInput),
     shiftLocalDateKey: (dateKey, deltaDays) => shiftLocalDateKey(dateKey, deltaDays),

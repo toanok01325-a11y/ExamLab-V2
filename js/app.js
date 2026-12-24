@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const letters = ['A', 'B', 'C', 'D'];
   const pageIds = ['dashboard', 'exam-page', 'results-page', 'history-page', 'wrong-book-page'];
-  const dialogIds = ['setup-modal', 'import-modal', 'confirm-modal', 'action-modal', 'expired-modal', 'goal-modal', 'shortcuts-modal', 'question-sheet'];
+  const dialogIds = ['setup-modal', 'import-modal', 'confirm-modal', 'action-modal', 'expired-modal', 'goal-modal', 'shortcuts-modal', 'feedback-modal', 'question-sheet'];
   const FOCUSABLE_SELECTOR = [
     'button:not([disabled])',
     '[href]',
@@ -32,6 +32,7 @@
   let lastAnsweredCount = 0;
   let lastDashboardAnimated = false;
   let pendingGoalTarget = 20;
+  let pendingFeedbackMood = 'Nhắn nhủ';
   let wrongBookMode = 'list';
   let wrongBoxFilter = 'all';
   let wrongTopicFilter = 'all';
@@ -668,6 +669,8 @@
     $('setup-count').max = Math.max(1, total);
     $('setup-count').value = Math.max(1, total);
     $('setup-duration').value = exam.durationMinutes;
+    const nameInput = $('setup-user-name');
+    if (nameInput) nameInput.value = ExamStorage.getUserName();
     syncSetupPresets(Math.max(1, total));
     openDialog('setup-modal', triggerEl);
   }
@@ -1015,6 +1018,9 @@
     }
     const wrongEntries = extractWrongEntries(record);
     if (wrongEntries.length) ExamStorage.addWrongQuestions(wrongEntries);
+    if (window.ExamTelemetry && typeof window.ExamTelemetry.sendExamResult === 'function') {
+      window.ExamTelemetry.sendExamResult(record);
+    }
   }
 
   function finishExam(auto) {
@@ -2064,6 +2070,8 @@
     btn.textContent = 'Đang tải đề...';
     try {
       const loaded = await ensureExamLoaded(activeExam);
+      const nameInput = $('setup-user-name');
+      if (nameInput) ExamStorage.setUserName(nameInput.value);
       const max = loaded.questions.length;
       const mode = document.querySelector('input[name=mode]:checked').value;
       startExam(loaded, {
@@ -2223,6 +2231,93 @@
   const openShortcutsBtn = $('open-shortcuts');
   if (openShortcutsBtn) {
     openShortcutsBtn.addEventListener('click', ev => openDialog('shortcuts-modal', ev.currentTarget));
+  }
+
+  // Author feedback mailbox (Google Sheets webhook)
+  function getFeedbackContext() {
+    if ($('results-page').classList.contains('active') && lastResult) return `Kết quả: ${lastResult.examTitle}`;
+    if ($('history-page').classList.contains('active')) return 'Lịch sử làm bài';
+    if ($('wrong-book-page').classList.contains('active')) return 'Sổ tay câu sai';
+    if ($('exam-page').classList.contains('active') && session) return `Đang làm: ${session.examTitle}`;
+    return 'Trang chủ';
+  }
+  function syncFeedbackMoods(mood) {
+    pendingFeedbackMood = mood || 'Nhắn nhủ';
+    document.querySelectorAll('[data-feedback-mood]').forEach(btn => {
+      const active = btn.dataset.feedbackMood === pendingFeedbackMood;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+  function updateFeedbackCounter() {
+    const msgEl = $('feedback-message');
+    const countEl = $('feedback-count');
+    if (msgEl && countEl) countEl.textContent = `${msgEl.value.length} / 1000`;
+    if (msgEl && msgEl.value.trim()) {
+      const errEl = $('feedback-error');
+      if (errEl) errEl.textContent = '';
+    }
+  }
+  const openFeedbackBtn = $('open-feedback');
+  if (openFeedbackBtn) {
+    openFeedbackBtn.addEventListener('click', ev => {
+      const senderEl = $('feedback-sender');
+      if (senderEl) senderEl.value = ExamStorage.getUserName();
+      const errEl = $('feedback-error');
+      if (errEl) errEl.textContent = '';
+      text('feedback-context', `Màn hiện tại: ${getFeedbackContext()}`);
+      syncFeedbackMoods(pendingFeedbackMood);
+      updateFeedbackCounter();
+      openDialog('feedback-modal', ev.currentTarget);
+    });
+  }
+  document.querySelectorAll('[data-feedback-mood]').forEach(btn => {
+    btn.addEventListener('click', () => syncFeedbackMoods(btn.dataset.feedbackMood));
+  });
+  const feedbackMsgEl = $('feedback-message');
+  if (feedbackMsgEl) feedbackMsgEl.addEventListener('input', updateFeedbackCounter);
+  const sendFeedbackBtn = $('send-feedback');
+  if (sendFeedbackBtn) {
+    sendFeedbackBtn.addEventListener('click', async () => {
+      const msgEl = $('feedback-message');
+      const senderEl = $('feedback-sender');
+      const errEl = $('feedback-error');
+      const msg = msgEl ? msgEl.value.trim() : '';
+      if (!msg) {
+        if (errEl) errEl.textContent = 'Vui lòng nhập nội dung lời nhắn trước khi gửi.';
+        if (msgEl) msgEl.focus();
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      const sender = senderEl ? senderEl.value.trim() : '';
+      if (sender) ExamStorage.setUserName(sender);
+      const prevLabel = sendFeedbackBtn.textContent;
+      sendFeedbackBtn.disabled = true;
+      sendFeedbackBtn.textContent = 'Đang gửi...';
+      try {
+        const res = window.ExamTelemetry
+          ? await window.ExamTelemetry.sendFeedback({
+              sender: sender || 'Ẩn danh',
+              mood: pendingFeedbackMood,
+              message: msg,
+              context: getFeedbackContext()
+            })
+          : { ok: false, reason: 'unavailable' };
+        if (res.ok) {
+          if (msgEl) msgEl.value = '';
+          updateFeedbackCounter();
+          closeDialog(true);
+          notify('Đã gửi lời nhắn đến tác giả! Cảm ơn bạn 💌');
+        } else if (res.reason === 'offline') {
+          if (errEl) errEl.textContent = 'Bạn đang ngoại tuyến. Hãy kết nối mạng rồi gửi lại nhé.';
+        } else {
+          if (errEl) errEl.textContent = 'Chưa gửi được lúc này. Bạn thử lại sau ít phút nhé.';
+        }
+      } finally {
+        sendFeedbackBtn.disabled = false;
+        sendFeedbackBtn.textContent = prevLabel;
+      }
+    });
   }
   document.querySelectorAll('[data-question-filter]').forEach(b => {
     b.addEventListener('click', () => {
