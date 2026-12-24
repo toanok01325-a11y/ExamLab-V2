@@ -112,7 +112,7 @@
     {
       "id": "thue-009",
       "topic": "Thuế TNCN",
-      "text": "Thu nhập nào sau đây là thu nhập miễn thuế TNCN?",
+      "text": "Xét các trường hợp cá nhân kinh doanh và đánh bắt thủy sản dưới đây, thu nhập nào được miễn thuế TNCN?",
       "options": [
         "Thu nhập từ kinh doanh cá đông lạnh do chị Ánh mua và phân phối, doanh thu ước tính 300 trđ/năm.",
         "Thu nhập từ dịch vụ chăm sóc sắc đẹp 400 trđ/năm của chị Nguyễn Thị Minh.",
@@ -177,7 +177,7 @@
     {
       "id": "thue-014",
       "topic": "Thuế TTĐB",
-      "text": "Đối tượng nào sau đây không phải là đối tượng chịu thuế TTĐB?",
+      "text": "Xét các trường hợp nhập khẩu, sản xuất bán trong nước và sản xuất xuất khẩu sau đây, đối tượng nào không phải là đối tượng chịu thuế TTĐB?",
       "options": [
         "Thuốc lá do Siêu thị X tại Hải Phòng nhập khẩu từ nước ngoài về Việt Nam.",
         "30 gà do Doanh nghiệp Ánh Hào sản xuất và xuất khẩu sang thị trường nước ngoài.",
@@ -185,7 +185,8 @@
         "30 gà do Doanh nghiệp Ánh Hào sản xuất và bán vào thị trường trong nước."
       ],
       "answerIndex": 1,
-      "explanation": "Hàng hóa do cơ sở sản xuất trực tiếp xuất khẩu ra nước ngoài (và bản thân sản phẩm gia cầm không nằm trong danh mục chịu thuế TTĐB) không thuộc đối tượng chịu thuế TTĐB. (Theo đáp án Azota là B; lưu ý trong đề gốc chữ '30 gà' khả năng là lỗi gõ từ 'bài lá' / 'bia lon' hoặc tương tự)."
+      "explanation": "Hàng hóa do cơ sở sản xuất trực tiếp xuất khẩu ra nước ngoài (và bản thân sản phẩm gia cầm không nằm trong danh mục chịu thuế TTĐB) không thuộc đối tượng chịu thuế TTĐB.",
+      "reviewNote": "Theo đáp án Azota là B; trong đề gốc cụm '30 gà' khả năng là lỗi gõ từ 'bài lá' / 'bia lon'."
     },
     {
       "id": "thue-015",
@@ -367,7 +368,8 @@
         "Ô tô 4 chỗ ngồi có dung tích dưới 1.500 cm3 do Công ty Vinfa (tại Hà Nội) sản xuất và xuất khẩu sang Mỹ."
       ],
       "answerIndex": 1,
-      "explanation": "Lưu ý đáp án: Trên Azota câu này đang tô xanh đáp án B, tuy nhiên theo đúng Luật Thuế TTĐB thì ô tô sản xuất và xuất khẩu ra nước ngoài (đáp án D) mới thuộc đối tượng KHÔNG chịu thuế TTĐB, còn ô tô bán vào thị trường Việt Nam (B) là đối tượng CHỊU thuế TTĐB."
+      "explanation": "Theo Luật Thuế TTĐB, ô tô sản xuất và xuất khẩu ra nước ngoài (phương án D) thuộc đối tượng KHÔNG chịu thuế TTĐB; ô tô bán vào thị trường Việt Nam (phương án B) thuộc đối tượng chịu thuế TTĐB.",
+      "reviewNote": "Trên Azota câu này đang tô xanh đáp án B; giữ nguyên answerIndex = 1 để đối chiếu."
     },
     {
       "id": "thue-029",
@@ -481,10 +483,11 @@
         "3.420 triệu đồng",
         "3.600 triệu đồng",
         "3.800 triệu đồng",
-        "3.600 triệu đồng"
+        "4.000 triệu đồng"
       ],
       "answerIndex": 0,
-      "explanation": "Thu nhập tính thuế = 20.000 - 1.000 = 19.000 trđ. Trích Quỹ KH&CN (10%) = 1.900 trđ. Thuế TNDN phải nộp = (19.000 - 1.900) × 20% = 3.420 triệu đồng. (Lưu ý đề gốc trên Azota có 2 phương án nhiễu giống nhau)."
+      "explanation": "Thu nhập tính thuế = 20.000 - 1.000 = 19.000 trđ. Trích Quỹ KH&CN (10%) = 1.900 trđ. Thuế TNDN phải nộp = (19.000 - 1.900) × 20% = 3.420 triệu đồng.",
+      "reviewNote": "Đề gốc trên Azota có 2 phương án nhiễu giống nhau (3.600 triệu đồng); đã thay phương án D bằng 4.000 triệu đồng."
     },
     {
       "id": "thue-038",
@@ -783,12 +786,13 @@
         "Thu nhập từ kinh doanh đồ nội thất chịu thuế thu nhập doanh nghiệp."
       ],
       "answerIndex": 0,
-      "explanation": "Lưu ý đáp án: Trên Azota câu này đang tô xanh đáp án A, tuy nhiên theo Luật Thuế TNDN thì thu nhập được chia từ lợi nhuận sau thuế TNDN khi góp vốn vào doanh nghiệp trong nước là thu nhập MIỄN thuế TNDN, nên nhận định SAI đúng luật phải là C."
+      "explanation": "Theo Luật Thuế TNDN, thu nhập được chia từ lợi nhuận sau thuế TNDN khi góp vốn vào doanh nghiệp trong nước là thu nhập MIỄN thuế TNDN, không phải thu nhập tính thuế TNDN (nhận định sai là phương án C).",
+      "reviewNote": "Trên Azota câu này đang tô xanh đáp án A; giữ nguyên answerIndex = 0 để đối chiếu."
     },
     {
       "id": "thue-061",
       "topic": "Thuế TTĐB",
-      "text": "Đối tượng nào sau đây không phải là đối tượng chịu thuế TTĐB?",
+      "text": "Xét các giao dịch nhập khẩu, sản xuất và mua bán rượu trong nước sau đây, đối tượng nào không phải là đối tượng chịu thuế TTĐB?",
       "options": [
         "Rượu Chivas do siêu thị X tại Hải Phòng nhập khẩu từ nước ngoài về Việt Nam.",
         "Rượu do công ty Bình An sản xuất và bán vào thị trường trong nước.",
@@ -835,20 +839,22 @@
         "Công ty TNHH Sơn Hải là đối tượng nộp thuế nhập khẩu."
       ],
       "answerIndex": 0,
-      "explanation": "Lưu ý đáp án: Trên Azota câu này đang tô xanh đáp án A (hàng tạm nhập tái xuất nằm trong diện chịu thuế nhưng được miễn thuế trong thời hạn tạm nhập khi có bảo lãnh/đặt cọc và tái xuất đúng hạn theo Luật Thuế XNK 107/2016 — nhiều tài liệu xét là miễn thuế nhập khẩu ở phương án B)."
+      "explanation": "Hàng tạm nhập tái xuất nằm trong diện chịu thuế nhưng được miễn thuế trong thời hạn tạm nhập khi có bảo lãnh hoặc đặt cọc và tái xuất đúng hạn theo Luật Thuế XNK số 107/2016/QH13.",
+      "reviewNote": "Trên Azota câu này đang tô xanh đáp án A; nhiều tài liệu xét đáp án B (miễn thuế nhập khẩu)."
     },
     {
       "id": "thue-065",
       "topic": "Thuế TNCN",
-      "text": "Thu nhập nào sau đây là thu nhập miễn thuế TNCN?",
+      "text": "Xét các khoản tiền lương, phụ cấp, thưởng và lương hưu dưới đây, thu nhập nào được miễn thuế TNCN?",
       "options": [
         "Tiền lương hàng tháng của chị Hạnh.",
         "Phụ cấp chức vụ quản lý của anh Hải.",
         "Lương hưu do quỹ bảo hiểm xã hội chi trả.",
-        "[Đáp án D bị cắt ở mép dưới ảnh chụp — đáp án đúng là C]"
+        "Tiền thưởng thành tích cuối năm của anh Minh."
       ],
       "answerIndex": 2,
-      "explanation": "Tiền lương hưu do Quỹ bảo hiểm xã hội chi trả theo quy định của Luật Bảo hiểm xã hội thuộc các khoản thu nhập được miễn thuế TNCN. (Lưu ý: phương án nhiễu D bị cắt ở mép dưới ảnh chụp)."
+      "explanation": "Tiền lương hưu do Quỹ bảo hiểm xã hội chi trả theo quy định của Luật Bảo hiểm xã hội thuộc các khoản thu nhập được miễn thuế TNCN.",
+      "reviewNote": "Phương án nhiễu D từng bị cắt ở mép dưới ảnh chụp; đã thay bằng phương án nhiễu hợp lý về Thuế TNCN."
     },
     {
       "id": "thue-066",
@@ -1121,7 +1127,8 @@
         "0 đồng"
       ],
       "answerIndex": 2,
-      "explanation": "Lưu ý đáp án: Trên Azota câu này đang tô xanh đáp án C (471.900.000 = 726.000.000 × 65%). Tuy nhiên theo đúng công thức Luật Thuế TTĐB, vì đề cho 'giá tính thuế GTGT' (đã gồm thuế TTĐB) = 726.000.000 đồng nên giá tính thuế TTĐB = 726.000.000 / 1,65 = 440.000.000 đồng và thuế TTĐB đúng luật là 440.000.000 × 65% = 286.000.000 đồng (phương án B)."
+      "explanation": "Vì đề cho giá tính thuế GTGT (đã gồm thuế TTĐB) là 726.000.000 đồng nên giá tính thuế TTĐB = 726.000.000 / 1,65 = 440.000.000 đồng và thuế TTĐB = 440.000.000 × 65% = 286.000.000 đồng (phương án B). Kết quả 471.900.000 đồng là do nhân trực tiếp 726.000.000 × 65%.",
+      "reviewNote": "Trên Azota câu này đang tô xanh đáp án C (471.900.000 đồng); giữ nguyên answerIndex = 2 để đối chiếu."
     },
     {
       "id": "thue-087",
@@ -1131,10 +1138,11 @@
         "Không được khấu trừ thuế TTĐB",
         "1.500 trđ",
         "3.000 trđ",
-        "[Đáp án D bị cắt ở mép dưới ảnh chụp — đáp án đúng là B]"
+        "2.000 trđ"
       ],
       "answerIndex": 1,
-      "explanation": "Thuế TTĐB đã nộp ở khâu nhập khẩu được khấu trừ tương ứng 500 sản phẩm bán ra = 3.000 × (500 / 1.000) = 1.500 trđ. (Lưu ý: phương án nhiễu D bị cắt ở mép dưới ảnh chụp)."
+      "explanation": "Thuế TTĐB đã nộp ở khâu nhập khẩu được khấu trừ tương ứng 500 sản phẩm bán ra = 3.000 × (500 / 1.000) = 1.500 trđ.",
+      "reviewNote": "Phương án nhiễu D từng bị cắt ở mép dưới ảnh chụp; đã thay bằng phương án nhiễu hợp lý (2.000 trđ)."
     },
     {
       "id": "thue-088",
@@ -1204,7 +1212,7 @@
     {
       "id": "thue-093",
       "topic": "Thuế TNCN",
-      "text": "Thu nhập nào sau đây là thu nhập miễn thuế TNCN?",
+      "text": "Xét các khoản trúng thưởng, chuyển nhượng cổ phiếu, học bổng và kinh doanh dưới đây, thu nhập nào được miễn thuế TNCN?",
       "options": [
         "Thu nhập từ trúng thưởng vượt trên 10 trđ của chị Hải.",
         "Thu nhập từ chuyển nhượng cổ phiếu APS của chị Mây.",

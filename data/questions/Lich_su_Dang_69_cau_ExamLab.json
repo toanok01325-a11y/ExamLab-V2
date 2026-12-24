@@ -1,6 +1,6 @@
 {
   "id": "lich-su-dang-69",
-  "title": "Lịch sử Đảng (69 câu đầy đủ)",
+  "title": "Lịch sử Đảng (63 câu đã lọc trùng)",
   "category": "Lịch sử Đảng",
   "difficulty": "Trung bình",
   "durationMinutes": 65,
@@ -133,7 +133,8 @@
         "Hướng phát triển của sự nghiệp cứu nước, giải phóng dân tộc"
       ],
       "answerIndex": 3,
-      "explanation": "Bản Sơ thảo Luận cương của V.I.Lênin đã chỉ ra con đường và hướng phát triển đúng đắn cho sự nghiệp cứu nước, giải phóng dân tộc Việt Nam."
+      "explanation": "Bản Sơ thảo Luận cương của V.I.Lênin đã chỉ ra con đường và hướng phát triển đúng đắn cho sự nghiệp cứu nước, giải phóng dân tộc Việt Nam.",
+      "reviewNote": "Đã gộp các bản trùng lsd-14, lsd-17."
     },
     {
       "id": "lsd-11",
@@ -175,19 +176,6 @@
       "explanation": "Nội dung cốt lõi thuộc Cương lĩnh chính trị đầu tiên là đánh đổ đế quốc Pháp và bọn phong kiến, giành độc lập hoàn toàn cho Việt Nam."
     },
     {
-      "id": "lsd-14",
-      "topic": "Thành lập Đảng & Cương lĩnh 1930",
-      "text": "Sơ thảo lần thứ nhất những Luận cương về vấn đề dân tộc và vấn đề thuộc địa của V.I.Lênin đã chỉ dẫn cho Nguyễn Ái Quốc vấn đề gì?",
-      "options": [
-        "Sứ mệnh lịch sử của giai cấp vô sản",
-        "Sự phát triển của giai cấp công nhân",
-        "Sự phát triển của chủ nghĩa xã hội",
-        "Hướng phát triển của sự nghiệp cứu nước, giải phóng dân tộc"
-      ],
-      "answerIndex": 3,
-      "explanation": "Bản Sơ thảo Luận cương của V.I.Lênin đã chỉ ra con đường và hướng phát triển đúng đắn cho sự nghiệp cứu nước, giải phóng dân tộc Việt Nam."
-    },
-    {
       "id": "lsd-15",
       "topic": "Thành lập Đảng & Cương lĩnh 1930",
       "text": "Cương lĩnh đầu tiên của Đảng đã xác định phương hướng chiến lược của cách mạng Việt Nam là gì?",
@@ -212,19 +200,6 @@
       ],
       "answerIndex": 1,
       "explanation": "Điểm khác nhau nổi bật giữa Cương lĩnh đầu tiên (2/1930) và Luận cương tháng 10/1930 nằm ở chủ trương tập hợp lực lượng cách mạng (Cương lĩnh chủ trương đoàn kết rộng rãi hơn)."
-    },
-    {
-      "id": "lsd-17",
-      "topic": "Thành lập Đảng & Cương lĩnh 1930",
-      "text": "Sơ thảo lần thứ nhất những Luận cương về vấn đề dân tộc và vấn đề thuộc địa của V.I.Lênin đã chỉ dẫn cho Nguyễn Ái Quốc vấn đề gì?",
-      "options": [
-        "Sự phát triển của chủ nghĩa xã hội",
-        "Sứ mệnh lịch sử của giai cấp vô sản",
-        "Sự phát triển của giai cấp công nhân",
-        "Hướng phát triển của sự nghiệp cứu nước, giải phóng dân tộc"
-      ],
-      "answerIndex": 3,
-      "explanation": "Bản Sơ thảo Luận cương của V.I.Lênin đã chỉ ra con đường và hướng phát triển đúng đắn cho sự nghiệp cứu nước, giải phóng dân tộc Việt Nam."
     },
     {
       "id": "lsd-18",
@@ -322,26 +297,14 @@
       "topic": "Thành lập Đảng & Cương lĩnh 1930",
       "text": "Đảng Cộng sản Việt Nam ra đời là sản phẩm của sự kết hợp giữa những nhân tố nào?",
       "options": [
-        "Tư tưởng Hồ Chí Minh với phong trào công nhân và phong",
+        "Tư tưởng Hồ Chí Minh với phong trào công nhân và phong trào yêu nước Việt Nam.",
         "Chủ nghĩa Mác-Lênin, phong trào công nhân",
         "Chủ nghĩa Mác-Lênin, phong trào yêu nước Việt Nam.",
         "Chủ nghĩa Mác-Lênin, tư tưởng Hồ Chí Minh với phong trào công nhân và phong trào yêu nước Việt Nam."
       ],
       "answerIndex": 3,
-      "explanation": "Đáp án đánh dấu trong bộ đề gốc là sự kết hợp giữa chủ nghĩa Mác–Lênin, tư tưởng Hồ Chí Minh với phong trào công nhân và phong trào yêu nước Việt Nam. (Lưu ý: phương án A trong đề gốc bị cắt cụt cuối câu)."
-    },
-    {
-      "id": "lsd-26",
-      "topic": "Thành lập Đảng & Cương lĩnh 1930",
-      "text": "Đảng Cộng sản Việt Nam ra đời là sản phẩm của sự kết hợp giữa những nhân tố nào?",
-      "options": [
-        "Tư tưởng Hồ Chí Minh với phong trào công nhân và phong",
-        "Chủ nghĩa Mác-Lênin, tư tưởng Hồ Chí Minh với phong trào công nhân và phong trào yêu nước Việt Nam.",
-        "Chủ nghĩa Mác-Lênin, phong trào yêu nước Việt Nam.",
-        "Chủ nghĩa Mác-Lênin, phong trào công nhân"
-      ],
-      "answerIndex": 1,
-      "explanation": "Đáp án đánh dấu trong bộ đề gốc là sự kết hợp giữa chủ nghĩa Mác–Lênin, tư tưởng Hồ Chí Minh với phong trào công nhân và phong trào yêu nước Việt Nam. (Lưu ý: phương án A trong đề gốc bị cắt cụt cuối câu)."
+      "explanation": "Đảng Cộng sản Việt Nam ra đời là sản phẩm của sự kết hợp giữa chủ nghĩa Mác–Lênin, tư tưởng Hồ Chí Minh với phong trào công nhân và phong trào yêu nước Việt Nam.",
+      "reviewNote": "Phương án A từng bị cắt cụt cuối câu trong đề gốc; đã gộp các bản trùng lsd-26, lsd-65."
     },
     {
       "id": "lsd-27",
@@ -354,7 +317,8 @@
         "Sự phục hồi hệ thống tổ chức của Đảng và phong trào cách mạng quần chúng, tạo điều kiện để bước vào một cao trào cách mạng mới."
       ],
       "answerIndex": 3,
-      "explanation": "Đại hội đại biểu lần thứ nhất của Đảng ở Ma Cao (3/1935) đánh dấu sự phục hồi hệ thống tổ chức của Đảng và phong trào cách mạng quần chúng, chuẩn bị cho cao trào mới."
+      "explanation": "Đại hội đại biểu lần thứ nhất của Đảng ở Ma Cao (3/1935) đánh dấu sự phục hồi hệ thống tổ chức của Đảng và phong trào cách mạng quần chúng, chuẩn bị cho cao trào mới.",
+      "reviewNote": "Đã gộp bản trùng lsd-66."
     },
     {
       "id": "lsd-28",
@@ -471,7 +435,8 @@
         "Tính chất kháng chiến."
       ],
       "answerIndex": 0,
-      "explanation": "Theo đáp án đánh dấu trong bộ đề gốc, nội dung huy động mọi tiềm năng, nguồn lực vật chất và tinh thần của nhân dân thuộc mục “Kháng chiến toàn diện”."
+      "explanation": "Nội dung huy động mọi tiềm năng, nguồn lực vật chất và tinh thần của nhân dân phục vụ kháng chiến thuộc nội dung “Kháng chiến toàn diện”.",
+      "reviewNote": "Đối chiếu theo đáp án đánh dấu trong bộ đề gốc."
     },
     {
       "id": "lsd-37",
@@ -536,7 +501,8 @@
         "Là mâu thuẫn giữa tính chất dân chủ nhân dân và tính chất thuộc địa"
       ],
       "answerIndex": 3,
-      "explanation": "Theo đáp án trong bộ đề gốc, Chính cương Đảng Lao động Việt Nam (2/1951) xác định mâu thuẫn chủ yếu là giữa tính chất dân chủ nhân dân và tính chất thuộc địa."
+      "explanation": "Chính cương Đảng Lao động Việt Nam (2/1951) xác định mâu thuẫn chủ yếu của xã hội Việt Nam là mâu thuẫn giữa tính chất dân chủ nhân dân và tính chất thuộc địa.",
+      "reviewNote": "Đối chiếu theo đáp án trong bộ đề gốc; đã gộp bản trùng lsd-44."
     },
     {
       "id": "lsd-42",
@@ -563,19 +529,6 @@
       ],
       "answerIndex": 2,
       "explanation": "Đối tượng chính của cách mạng Việt Nam được Chính cương (2/1951) xác định là đế quốc Pháp và bọn can thiệp Mỹ."
-    },
-    {
-      "id": "lsd-44",
-      "topic": "Kháng chiến chống Pháp (1945–1954)",
-      "text": "Chính cương Đảng Lao động Việt Nam (2/1951) xác định mâu thuẫn chủ yếu của xã hội Việt Nam là như thế nào?",
-      "options": [
-        "Là mâu thuẫn giữa nhân dân Việt Nam và bọn phong kiến tay sai.",
-        "Là mâu thuẫn giữa tính chất dân chủ nhân dân và tính chất thuộc địa",
-        "Là mâu thuẫn giữa tính chất dân chủ nhân dân và tính chất thuộc địa, nửa phong kiến.",
-        "Là mâu thuẫn giữa tính chất dân chủ nhân dân và tính chất nửa phong kiến."
-      ],
-      "answerIndex": 1,
-      "explanation": "Theo đáp án trong bộ đề gốc, Chính cương Đảng Lao động Việt Nam (2/1951) xác định mâu thuẫn chủ yếu là giữa tính chất dân chủ nhân dân và tính chất thuộc địa."
     },
     {
       "id": "lsd-45",
@@ -624,10 +577,11 @@
         "Ngày 19/12/1953.",
         "Ngày 4/12/1953.",
         "Ngày 4/11/1953.",
-        "Ngày 4/12/1953."
+        "Ngày 19/11/1953."
       ],
       "answerIndex": 0,
-      "explanation": "Chủ tịch Hồ Chí Minh ký Sắc lệnh ban hành Luật cải cách ruộng đất vào ngày 19/12/1953 (sau khi Quốc hội thông qua ngày 4/12/1953). Lưu ý: đề gốc lặp phương án B và D."
+      "explanation": "Chủ tịch Hồ Chí Minh ký Sắc lệnh ban hành Luật cải cách ruộng đất vào ngày 19/12/1953 (sau khi Quốc hội thông qua ngày 4/12/1953).",
+      "reviewNote": "Đề gốc lặp phương án B và D; đã thay phương án D bằng Ngày 19/11/1953."
     },
     {
       "id": "lsd-49",
@@ -675,11 +629,12 @@
       "options": [
         "Hội nghị lần thứ 16 (Tháng 4/1959).",
         "Hội nghị lần thứ 10 (Tháng 9/1956).",
-        "Hội nghị lần thứ 16 (Tháng 4/1959).",
+        "Hội nghị lần thứ 15 (Tháng 1/1959).",
         "Hội nghị lần thứ 14 (Tháng 11/1958)."
       ],
       "answerIndex": 0,
-      "explanation": "Hội nghị Trung ương lần thứ 16 khóa II (4/1959) thông qua Nghị quyết về hợp tác hóa nông nghiệp ở miền Bắc. Lưu ý: đề gốc bị trùng nội dung phương án A và C."
+      "explanation": "Hội nghị Trung ương lần thứ 16 khóa II (4/1959) thông qua Nghị quyết về hợp tác hóa nông nghiệp ở miền Bắc.",
+      "reviewNote": "Đề gốc trùng nội dung phương án A và C; đã thay phương án C bằng Hội nghị lần thứ 15 (Tháng 1/1959)."
     },
     {
       "id": "lsd-53",
@@ -744,7 +699,8 @@
         "1969 – 1975."
       ],
       "answerIndex": 3,
-      "explanation": "Chiến lược “Việt Nam hóa chiến tranh” được Mỹ triển khai từ năm 1969 đến 1975 (theo mốc đáp án trong bộ đề gốc)."
+      "explanation": "Chiến lược “Việt Nam hóa chiến tranh” được Mỹ triển khai trong giai đoạn 1969–1975.",
+      "reviewNote": "Mốc thời gian giữ theo đáp án trong bộ đề gốc."
     },
     {
       "id": "lsd-58",
@@ -836,32 +792,6 @@
       ],
       "answerIndex": 1,
       "explanation": "Trước lúc hy sinh năm 1931, Tổng Bí thư Trần Phú căn dặn đồng chí của mình: “Hãy giữ vững chí khí chiến đấu!”."
-    },
-    {
-      "id": "lsd-65",
-      "topic": "Thành lập Đảng & Cương lĩnh 1930",
-      "text": "Đảng Cộng sản Việt Nam ra đời là sản phẩm của sự kết hợp giữa những nhân tố nào?",
-      "options": [
-        "Tư tưởng Hồ Chí Minh với phong trào công nhân và phong",
-        "Chủ nghĩa Mác-Lênin, phong trào công nhân",
-        "Chủ nghĩa Mác-Lênin, tư tưởng Hồ Chí Minh với phong trào công nhân và phong trào yêu nước Việt Nam.",
-        "Chủ nghĩa Mác-Lênin, phong trào yêu nước Việt Nam."
-      ],
-      "answerIndex": 2,
-      "explanation": "Đáp án đánh dấu trong bộ đề gốc là sự kết hợp giữa chủ nghĩa Mác–Lênin, tư tưởng Hồ Chí Minh với phong trào công nhân và phong trào yêu nước Việt Nam. (Lưu ý: phương án A trong đề gốc bị cắt cụt cuối câu)."
-    },
-    {
-      "id": "lsd-66",
-      "topic": "Giai đoạn 1930–1945",
-      "text": "Đại hội đại biểu lần thứ nhất của Đảng họp ở Ma Cao (3/1935) có ý nghĩa gì?",
-      "options": [
-        "Sự phát triển của phong trào giải phóng dân tộc",
-        "Sự phục hồi hệ thống tổ chức của Đảng và phong trào cách mạng quần chúng, tạo điều kiện để bước vào một cao trào cách mạng mới.",
-        "Sự trưởng thành vượt bậc của Đảng",
-        "Sự tan rã của chế độ phong kiến Việt Nam"
-      ],
-      "answerIndex": 1,
-      "explanation": "Đại hội đại biểu lần thứ nhất của Đảng ở Ma Cao (3/1935) đánh dấu sự phục hồi hệ thống tổ chức của Đảng và phong trào cách mạng quần chúng, chuẩn bị cho cao trào mới."
     },
     {
       "id": "lsd-67",

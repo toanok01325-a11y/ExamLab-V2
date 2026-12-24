@@ -41,8 +41,31 @@ The 2026 visual pass refines the light/dark token palette, adds Vietnamese-capab
 ## ExamLab V2 ambient video
 V2 adds optimized Google Flow ambient MP4 backgrounds (`assets/media/hero-ambient.mp4` ~0.63 MB and `assets/media/celebration-bg.mp4` ~1.08 MB, H.264 `yuv420p`, `-an`, `+faststart`, 720p) with instant JPEG posters (`hero-poster.jpg`, `celebration-poster.jpg`). The Hero video fades in on `canplay` with Light/Dark calibrated directional scrims; the celebration bokeh video only activates inside `.score-panel` when score >= 8.0/10 alongside confetti and count-up, pausing on exit. No video runs inside `#exam-page`. Playback pauses via `IntersectionObserver` and `visibilitychange`, and disables cleanly under `prefers-reduced-motion: reduce` or `navigator.connection?.saveData`. `sw.js` uses isolated cache prefix `examlab-v2-` (`examlab-v2-cache-2`) and bypasses video/range requests (`206`). `manifest.json` uses `short_name: "ExamLab V2"` and relative `./` paths for side-by-side deployment at `/ExamLab-V2/`.
 
-## Active question banks (249 questions)
+## Active question banks (243 questions)
 - `data/questions/Thue_99_cau_loc_trung_ExamLab.json` (`thue-99-cau-loc-trung`, `Thuế`, 99 câu, 60 phút).
-- `data/questions/Lich_su_Dang_69_cau_ExamLab.json` (`lich-su-dang-69`, `Lịch sử Đảng`, 69 câu, 65 phút).
+- `data/questions/Lich_su_Dang_69_cau_ExamLab.json` (`lich-su-dang-69`, `Lịch sử Đảng`, 63 câu sau khi lọc trùng, 65 phút).
 - `data/questions/Lich_su_Dang_cuoi_ki_81_cau_thu_tu_goc_ExamLab.json` (`lich-su-dang-cuoi-ki-81-thu-tu-goc`, `Lịch sử Đảng`, 81 câu, 40 phút).
 Orphaned drafts referencing removed exam IDs and malformed draft/history records are pruned or skipped safely by `js/storage.js` and `js/app.js`.
+
+## Session 1/4 progress (data & parser)
+- Cleaned all 3 question banks and synced `questionCount` in `data/exams.json` (total 243 questions; 6 identical shuffled duplicates removed from `lich-su-dang-69`, 5 shared generic stems differentiated in `thue-99-cau-loc-trung`).
+- Replaced truncated/garbage `options[3]` in `thue-065` and `thue-087`, fixed duplicate options in `thue-037`, `lsd-48`, `lsd-52`, completed truncated option A in `lsd-25`, and moved internal audit notes (`Azota`/`đề gốc`/`ảnh chụp`/`Excel`) out of `explanation` into non-rendered `reviewNote`.
+- Added `tools/validate-data.mjs` to validate JSON integrity, required fields, `questionCount`, unique options, garbage/internal notes, and duplicate stems.
+- Updated `js/parser.js` (and import preview/toast in `js/app.js`) to generate positional IDs (`q1`, `q2`, …), report skipped questions with reasons, preserve numeric ratios like `500 / 1.000`, support single-line questions, and allow optional `explanation` in `validateExam`.
+
+## Session 2/4 progress (state, dialogs & features)
+- Added centralized `openDialog` / `closeDialog` in `js/app.js` across all modals (`setup-modal`, `import-modal`, `confirm-modal`, `action-modal`, `expired-modal`) and `#question-sheet`, with `#app` `inert`, Tab/Shift+Tab focus trap, and focus restoration. Replaced all native `confirm()` calls with `#action-modal`.
+- Hardened draft & session lifecycle: `stopClock()` + `session = null` on discard/exit, `saveDraft` gated to active `#exam-page` (preventing `pagehide` resurrection), practice mode never auto-submits, expired exam drafts open 3-choice `#expired-modal` (Nộp bài / Làm lại / Xem lại) without clearing draft, and `js/storage.js` surfaces `QuotaExceededError` via `onError`.
+- Added `examlab.v1.lastResults` and `examlab.v1.wrongBook` (plus `clearAll` keeping theme/fontSize), full history records (`examId`, `mode`, `blank`), `#history-page` (with clear-all confirmation), `#wrong-book-page` (auto-collected wrong items, direct retry, per-item delete), debounced diacritic-insensitive Vietnamese search (`normalizeVi`), and `pushState`/`popstate` navigation.
+
+## Session 3/4 progress (Study Desk UI, A11y & CSS consolidation)
+- Rewrote `css/style.css` into one unified Study Desk token system (Light `#F6F7FB`/`#FFFFFF`/`#EFF2F9`/`#4A57E8`, Dark `#0E1120`/`#161A2B`/`#1E2337`/`#8E9BFF`, focus `#1F2ACB`/`#C9D0FF`, spacing `4–64`, radius `10/14/18/24/999`, 3 elevations, motion `140/200/320ms`, type `11–44px` with `tabular-nums`), removed duplicate `.hero`/`.legend-*` overrides and global `overflow-wrap: anywhere`, and dropped external Google Fonts CDN links.
+- Added inline pre-paint theme script in `index.html` respecting `examlab.v1.theme` and `prefers-color-scheme`, skip link, exam `<h1>`, `role="radiogroup"`/`role="radio"`/`aria-checked` with focus retention, removed `aria-live` from `#timer`, added `aria-pressed` on filter chips, and dynamic canvas `aria-label` text alternatives.
+- Upgraded Dashboard (gradient Hero + `88px` ring + 3 real stats, no Hero video; 1-row stat cards with deltas; area chart with dots/dates/tooltip + `160px` empty CTA; sticky search, counts & clear-filters, colored category chips, `"Gần nhất X/10 · N lượt"`, `48px` CTA, skeletons), Exam Room (hidden topbar, `56px` header with mode badge & progress, `≥56px` 5-state options, solid bottom bar, segmented sheet + `44px` grid + flag dot + `12px` legend), Results (`160px` ring + grade pill, `56px` metric pills, `"Tên — thanh — 2/3 (67%)"` with `<50%` warning, collapsible `<details>` explanations + `"Làm lại câu này"`, sticky mobile actions), Dialogs (stepper + `10/20/40/Tất cả` presets), pill Toast, and personal footer (`≥44px` pills + heart Easter egg). Bumped `sw.js` cache to `examlab-v2-cache-4`.
+
+## Session 4/4 progress (perf, PWA, SEO & V2 deploy)
+- Removed remaining `hero-poster.jpg` reference from `sw.js` and `JetBrains Mono` from `css/style.css`; zero external CDN fonts.
+- Implemented true lazy-loading of question banks: dashboard only fetches `data/exams.json` (~1.4 KB), saving ~219.4 KB until an exam is actually started (`ensureExamLoaded`).
+- Updated `sw.js` to `examlab-v2-cache-5` with `Promise.allSettled` precaching and `SKIP_WAITING` messaging, paired with the `"Có bản mới"` reload toast (`#sw-update-toast`) in `index.html` / `js/app.js`.
+- Added `canonical`, `og:`, `twitter:` meta tags, favicon links, `robots.txt`, `sitemap.xml`, `404.html`, and updated `manifest.json` (`id: "/ExamLab-V2/"`, no `"V2"` in `name`/`short_name`, `orientation: "any"`, `shortcuts`, real `screenshots` in `assets/screenshots/`).
+- Verified 9/9 scenarios, 0 console errors, 0 JS exceptions, 0 overflow (`320/390/1280`), 0 tap-target violations (`≥44px`), `CLS=0`, and 25/25 WCAG contrast pairs in headless Chrome (`_audit/shots/after/`).

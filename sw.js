@@ -1,25 +1,46 @@
 const CACHE_PREFIX = 'examlab-v2-';
-const CACHE_NAME = `${CACHE_PREFIX}cache-3`;
+const CACHE_NAME = `${CACHE_PREFIX}cache-5`;
 const CORE_FILES = [
-  './', './index.html', './manifest.json', './css/style.css',
-  './js/storage.js', './js/parser.js', './js/exam-engine.js', './js/charts.js', './js/app.js', './js/motion.js',
-  './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png',
-  './assets/media/hero-poster.jpg', './assets/media/celebration-poster.jpg',
-  './data/exams.json',
-  './data/questions/Thue_99_cau_loc_trung_ExamLab.json',
-  './data/questions/Lich_su_Dang_69_cau_ExamLab.json',
-  './data/questions/Lich_su_Dang_cuoi_ki_81_cau_thu_tu_goc_ExamLab.json'
+  './',
+  './index.html',
+  './manifest.json',
+  './css/style.css',
+  './js/storage.js',
+  './js/parser.js',
+  './js/exam-engine.js',
+  './js/charts.js',
+  './js/app.js',
+  './js/motion.js',
+  './assets/icon.svg',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/media/celebration-poster.jpg',
+  './data/exams.json'
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_FILES)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.allSettled(CORE_FILES.map(url => cache.add(url)));
+  })());
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
-    .map(key => caches.delete(key))
-  )).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+        .map(key => caches.delete(key))
+    );
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', event => {
@@ -28,7 +49,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept or cache video / range requests so mobile playback and HTTP 206 work natively.
+  // Bypass video / range requests so mobile playback and HTTP 206 work natively.
   const isVideo = request.destination === 'video'
     || request.headers.has('range')
     || /\.(mp4|webm|mov)(\?|$)/i.test(url.pathname);

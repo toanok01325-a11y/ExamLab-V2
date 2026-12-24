@@ -3,16 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f7fb">
+  <meta name="theme-color" content="#F6F7FB">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="ExamLab — luyện thi trắc nghiệm thông minh, tiện lợi trên mọi thiết bị.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <title>ExamLab V2 — Luyện thi thông minh</title>
+  <link rel="canonical" href="https://toanok01325-a11y.github.io/ExamLab-V2/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="ExamLab">
+  <meta property="og:title" content="ExamLab — Luyện thi trắc nghiệm thông minh">
+  <meta property="og:description" content="Ứng dụng PWA luyện thi trắc nghiệm nhanh, gọn, hỗ trợ ngoại tuyến, theo dõi tiến độ và sổ tay câu sai.">
+  <meta property="og:url" content="https://toanok01325-a11y.github.io/ExamLab-V2/">
+  <meta property="og:image" content="https://toanok01325-a11y.github.io/ExamLab-V2/assets/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="ExamLab — Luyện thi trắc nghiệm thông minh">
+  <meta name="twitter:description" content="Luyện thi trắc nghiệm PWA nhanh, gọn, theo dõi tiến độ và sổ tay câu sai.">
+  <meta name="twitter:image" content="https://toanok01325-a11y.github.io/ExamLab-V2/assets/icon-512.png">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('examlab.v1.theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = theme === 'dark' ? '#0E1120' : '#F6F7FB';
+      } catch (_) {}
+    })();
+  </script>
+  <title>ExamLab — Luyện thi thông minh</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="stylesheet" href="./css/style.css">
   <script defer src="./js/storage.js"></script>
@@ -23,26 +45,301 @@
   <script defer src="./js/motion.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
   <div id="app" class="app-shell">
-    <header class="topbar"><a class="brand" href="#home" aria-label="ExamLab trang chủ"><span class="brand-mark">E</span><span>Exam<span class="brand-accent">Lab</span></span></a><div class="header-actions"><span class="status-pill"><i></i> Sẵn sàng học</span><button id="theme-toggle" class="icon-button" aria-label="Đổi giao diện" title="Đổi giao diện"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg></button></div></header>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="ExamLab trang chủ">
+        <span class="brand-mark" aria-hidden="true">E</span>
+        <span>Exam<span class="brand-accent">Lab</span></span>
+      </a>
+      <div class="header-actions">
+        <span class="status-pill"><i aria-hidden="true"></i>Sẵn sàng học</span>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg>
+        </button>
+      </div>
+    </header>
+
     <main id="main-content" tabindex="-1">
       <section id="dashboard" class="page active" aria-labelledby="welcome-title">
-        <div class="hero"><video id="hero-video" class="hero-video" autoplay muted loop playsinline preload="metadata" poster="./assets/media/hero-poster.jpg" aria-hidden="true"><source src="./assets/media/hero-ambient.mp4" type="video/mp4"></video><div class="hero-scrim" aria-hidden="true"></div><div class="hero-content"><p class="eyebrow">HỌC TẬP CÓ CHIẾN LƯỢC</p><h1 id="welcome-title">Chinh phục kiến thức<br><span>từng câu hỏi một.</span></h1><p class="hero-copy">Luyện tập theo nhịp của bạn. Theo dõi tiến độ, hiểu sâu từng chủ đề.</p></div><div class="hero-art" aria-hidden="true"><span>✦</span><b id="hero-total">0</b><small>CÂU HỎI</small></div></div>
-        <div id="resume-banner" class="resume-banner hidden"><div><b>Tiếp tục bài làm dở</b><p id="resume-detail"></p></div><button id="resume-btn" class="button primary">Tiếp tục</button><button id="discard-draft" class="icon-button" aria-label="Xóa bài làm dở">×</button></div>
-         <section class="stats-grid" aria-label="Thống kê học tập"><article class="stat-card"><span class="stat-icon violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8h8l4 4v12.4H7zM15 4v4h4M10 12h6M10 15.5h6"/></svg></span><div><strong id="stat-count">0</strong><span>Bài đã làm</span></div></article><article class="stat-card"><span class="stat-icon mint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span><div><strong id="stat-average">—</strong><span>Điểm trung bình / 10</span></div></article><article class="stat-card"><span class="stat-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><strong id="stat-accuracy">—</strong><span>Tỷ lệ trả lời đúng</span></div></article></section>
-        <section class="section-block"><div class="section-heading"><div><p class="eyebrow">NHÌN LẠI HÀNH TRÌNH</p><h2>Tiến độ của bạn</h2></div><span class="muted">10 bài gần nhất</span></div><article class="panel chart-panel"><canvas id="progress-chart" aria-label="Biểu đồ điểm 10 bài gần nhất"></canvas><p id="chart-empty" class="empty-chart">Hoàn thành bài thi đầu tiên để xem tiến độ của bạn.</p></article></section>
-        <section class="section-block"><div class="section-heading exam-heading"><div><p class="eyebrow">THƯ VIỆN HỌC TẬP</p><h2>Chọn bộ đề</h2></div><button id="open-import" class="button subtle">＋ <span>Tạo / nhập đề</span></button></div>
-          <div class="search-row"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Tìm bộ đề..." aria-label="Tìm bộ đề"></label><select id="difficulty-filter" aria-label="Lọc độ khó"><option value="all">Mọi độ khó</option><option>Cơ bản</option><option>Trung bình</option><option>Nâng cao</option></select></div>
-          <div id="category-chips" class="chip-row" aria-label="Lọc danh mục"></div><div id="exam-grid" class="exam-grid"></div><p id="no-exams" class="empty-state hidden">Không tìm thấy bộ đề phù hợp.</p>
+        <div class="hero">
+          <div class="hero-content">
+            <p class="eyebrow">HỌC TẬP CÓ CHIẾN LƯỢC</p>
+            <h1 id="welcome-title">Chinh phục kiến thức<br><span>từng câu hỏi một.</span></h1>
+            <p class="hero-copy">Luyện tập theo nhịp của bạn. Theo dõi tiến độ và nắm chắc từng chủ đề.</p>
+            <div class="hero-stats" aria-label="Tổng quan nhanh">
+              <div class="hero-stat"><strong id="hero-total">0</strong><span>Câu hỏi</span></div>
+              <div class="hero-stat"><strong id="hero-attempts">0</strong><span>Lượt làm</span></div>
+              <div class="hero-stat"><strong id="hero-accuracy">—</strong><span>Chính xác</span></div>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg class="hero-ring" viewBox="0 0 96 96">
+              <circle class="hero-ring-track" cx="48" cy="48" r="38"/>
+              <circle id="hero-ring-fill" class="hero-ring-fill" cx="48" cy="48" r="38"/>
+            </svg>
+            <div class="hero-ring-center">
+              <b id="hero-ring-value">0%</b>
+              <small>ĐÚNG</small>
+            </div>
+          </div>
+        </div>
+
+        <div id="resume-banner" class="resume-banner hidden" role="region" aria-label="Bài làm dang dở">
+          <div>
+            <b>Tiếp tục bài làm dở</b>
+            <p id="resume-detail"></p>
+          </div>
+          <button id="resume-btn" class="button primary compact" type="button">Tiếp tục</button>
+          <button id="discard-draft" class="icon-button" type="button" aria-label="Xóa bài làm dở">×</button>
+        </div>
+
+        <section class="stats-grid" aria-label="Thống kê học tập">
+          <article class="stat-card">
+            <span class="stat-icon violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.8h8l4 4v12.4H7zM15 4v4h4M10 12h6M10 15.5h6"/></svg></span>
+            <div class="stat-body">
+              <span class="stat-label">Bài đã làm</span>
+              <div class="stat-value-row"><strong id="stat-count">0</strong><span id="stat-count-delta" class="stat-delta hidden"></span></div>
+            </div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon mint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span>
+            <div class="stat-body">
+              <span class="stat-label">Điểm TB / 10</span>
+              <div class="stat-value-row"><strong id="stat-average">—</strong><span id="stat-average-delta" class="stat-delta hidden"></span></div>
+            </div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+            <div class="stat-body">
+              <span class="stat-label">Tỷ lệ đúng</span>
+              <div class="stat-value-row"><strong id="stat-accuracy">—</strong><span id="stat-accuracy-delta" class="stat-delta hidden"></span></div>
+            </div>
+          </article>
+        </section>
+
+        <section class="section-block" aria-labelledby="progress-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">NHÌN LẠI HÀNH TRÌNH</p>
+              <h2 id="progress-heading">Tiến độ của bạn</h2>
+            </div>
+            <div class="heading-actions">
+              <button id="open-history" class="button subtle compact" type="button">Lịch sử</button>
+              <button id="open-wrong-book" class="button subtle compact" type="button">Sổ tay câu sai</button>
+            </div>
+          </div>
+          <article class="panel chart-panel">
+            <canvas id="progress-chart" role="img" aria-label="Biểu đồ điểm 10 bài gần nhất"></canvas>
+            <div id="chart-tooltip" class="chart-tooltip hidden" role="tooltip"></div>
+            <div id="chart-empty" class="empty-chart">
+              <p>Hoàn thành bài thi đầu tiên để xem biểu đồ tiến độ của bạn.</p>
+              <button id="chart-empty-cta" class="button primary compact" type="button">Bắt đầu bài đầu tiên</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="section-block" aria-labelledby="library-heading">
+          <div class="section-heading exam-heading">
+            <div>
+              <p class="eyebrow">THƯ VIỆN HỌC TẬP</p>
+              <h2 id="library-heading">Chọn bộ đề</h2>
+            </div>
+            <button id="open-import" class="button subtle compact" type="button">＋ <span>Tạo / nhập đề</span></button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="search-row">
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="search-input" type="search" placeholder="Tìm bộ đề..." aria-label="Tìm bộ đề">
+              </label>
+              <select id="difficulty-filter" aria-label="Lọc độ khó">
+                <option value="all">Mọi độ khó</option>
+                <option>Cơ bản</option>
+                <option>Trung bình</option>
+                <option>Nâng cao</option>
+              </select>
+            </div>
+            <div class="chip-bar">
+              <div id="category-chips" class="chip-row" aria-label="Lọc danh mục"></div>
+              <button id="clear-filters" class="text-button clear-filters hidden" type="button">Xóa bộ lọc</button>
+            </div>
+          </div>
+
+          <div id="exam-grid" class="exam-grid" aria-busy="true"></div>
+          <p id="no-exams" class="empty-state hidden">Không tìm thấy bộ đề phù hợp.</p>
         </section>
       </section>
-      <section id="exam-page" class="page exam-page" aria-label="Phòng thi">
-        <div class="exam-top"><button id="exit-exam" class="icon-button" aria-label="Thoát bài thi">←</button><div class="exam-top-center"><span id="exam-title-short">Bài thi</span><div class="progress-track"><span id="exam-progress"></span></div></div><span id="timer" class="timer" role="timer" aria-live="polite" aria-atomic="true">15:00</span><button id="pause-practice" class="button subtle compact hidden" aria-label="Tạm dừng giờ ôn tập">Tạm dừng</button><button id="submit-exam" class="button primary compact">Nộp bài</button></div>
-        <div class="exam-layout"><div class="question-column"><div class="question-meta"><span id="question-topic" class="topic-label"></span><span id="question-number" class="question-count"></span><div class="text-size-controls" aria-label="Cỡ chữ câu hỏi"><button id="font-smaller" class="text-size-button" aria-label="Giảm cỡ chữ">A−</button><button id="font-larger" class="text-size-button" aria-label="Tăng cỡ chữ">A+</button></div></div><article id="question-card" class="question-card"><h2 id="question-text"></h2><div id="answer-options" class="answer-options"></div><div id="review-feedback" class="review-feedback hidden"></div></article></div><aside id="desktop-question-nav" class="desktop-question-nav panel"><div class="desktop-nav-row"><button id="desktop-prev" class="nav-action desktop-nav-action" type="button" aria-label="Câu trước"><span>← Câu trước</span></button><button id="desktop-next" class="nav-action desktop-nav-action" type="button" aria-label="Câu sau"><span>Câu sau →</span></button><button id="desktop-flag" class="nav-action desktop-nav-action" type="button" aria-pressed="false" aria-label="Gắn cờ câu này"><span id="desktop-flag-symbol">⚐</span><small id="desktop-flag-text">Gắn cờ</small></button></div><div class="section-heading"><h3>Danh sách câu</h3><span id="desktop-count" class="muted"></span></div><div class="desktop-sheet-filter sheet-filter"><button class="filter-chip active" data-question-filter="all">Tất cả</button><button class="filter-chip" data-question-filter="unanswered">Chưa làm</button><button class="filter-chip" data-question-filter="flagged">Gắn cờ</button></div><div id="desktop-question-grid" class="question-grid"></div><div class="legend"><span><i class="legend-unanswered"></i>Chưa làm</span><span><i class="legend-answered"></i>Đã làm</span><span><i class="legend-current"></i>Đang xem</span><span><i class="legend-flagged"></i>Gắn cờ</span></div></aside></div>
-        <nav class="exam-bottom" aria-label="Điều hướng câu hỏi"><button id="prev-question" class="nav-action" type="button" aria-label="Câu trước"><span>←</span><small>Trước</small></button><button id="open-question-list" class="nav-action list-action" type="button" aria-label="Mở danh sách câu hỏi"><span id="bottom-count">0 / 0</span><small>Danh sách câu</small></button><button id="flag-question" class="nav-action" type="button" aria-pressed="false" aria-label="Gắn cờ câu này"><span id="flag-symbol">⚑</span><small id="flag-label">Gắn cờ</small></button><button id="next-question" class="nav-action" type="button" aria-label="Câu sau"><span>→</span><small>Sau</small></button></nav>
+
+      <section id="exam-page" class="page exam-page" aria-labelledby="exam-title-short">
+        <header class="exam-top">
+          <button id="exit-exam" class="icon-button" type="button" aria-label="Thoát bài thi">←</button>
+          <div class="exam-top-center">
+            <div class="exam-title-row">
+              <h1 id="exam-title-short" class="exam-title-short">Bài thi</h1>
+              <span id="exam-mode-badge" class="mode-badge">Thi thật</span>
+            </div>
+            <div class="progress-track" aria-hidden="true"><span id="exam-progress"></span></div>
+          </div>
+          <span id="exam-progress-text" class="exam-progress-text">0/0</span>
+          <span id="timer" class="timer" role="timer">15:00</span>
+          <button id="pause-practice" class="button subtle compact hidden" type="button" aria-label="Tạm dừng giờ ôn tập">Tạm dừng</button>
+          <button id="submit-exam" class="button primary compact" type="button">Nộp bài</button>
+        </header>
+
+        <div class="exam-layout">
+          <div class="question-column">
+            <div class="question-meta">
+              <span id="question-topic" class="topic-label"></span>
+              <span id="question-number" class="question-count"></span>
+              <div class="text-size-controls" aria-label="Cỡ chữ câu hỏi">
+                <button id="font-smaller" class="text-size-button" type="button" aria-label="Giảm cỡ chữ">A−</button>
+                <button id="font-larger" class="text-size-button" type="button" aria-label="Tăng cỡ chữ">A+</button>
+              </div>
+            </div>
+            <article id="question-card" class="question-card">
+              <h2 id="question-text"></h2>
+              <div id="answer-options" class="answer-options" role="radiogroup" aria-labelledby="question-text"></div>
+              <div id="review-feedback" class="review-feedback hidden" role="status" aria-live="polite"></div>
+            </article>
+          </div>
+
+          <aside id="desktop-question-nav" class="desktop-question-nav panel" aria-label="Điều hướng câu hỏi">
+            <div class="desktop-nav-row">
+              <button id="desktop-prev" class="nav-action desktop-nav-action" type="button" aria-label="Câu trước"><span>← Câu trước</span></button>
+              <button id="desktop-next" class="nav-action desktop-nav-action" type="button" aria-label="Câu sau"><span>Câu sau →</span></button>
+              <button id="desktop-flag" class="nav-action desktop-nav-action" type="button" aria-pressed="false" aria-label="Gắn cờ câu này"><span id="desktop-flag-symbol" aria-hidden="true">⚐</span><small id="desktop-flag-text">Gắn cờ</small></button>
+            </div>
+            <div class="section-heading compact-heading">
+              <h3>Danh sách câu</h3>
+              <span id="desktop-count" class="muted"></span>
+            </div>
+            <div class="sheet-filter segmented" role="group" aria-label="Lọc danh sách câu">
+              <button class="filter-chip active" type="button" data-question-filter="all" aria-pressed="true">Tất cả</button>
+              <button class="filter-chip" type="button" data-question-filter="unanswered" aria-pressed="false">Chưa làm</button>
+              <button class="filter-chip" type="button" data-question-filter="flagged" aria-pressed="false">Gắn cờ</button>
+            </div>
+            <div id="desktop-question-grid" class="question-grid"></div>
+            <div class="legend">
+              <span><i class="legend-unanswered" aria-hidden="true"></i>Chưa làm</span>
+              <span><i class="legend-answered" aria-hidden="true"></i>Đã làm</span>
+              <span><i class="legend-current" aria-hidden="true"></i>Đang xem</span>
+              <span><i class="legend-flagged" aria-hidden="true"></i>Gắn cờ</span>
+            </div>
+          </aside>
+        </div>
+
+        <nav class="exam-bottom" aria-label="Điều hướng câu hỏi">
+          <button id="prev-question" class="nav-action" type="button" aria-label="Câu trước"><span aria-hidden="true">←</span><small>Trước</small></button>
+          <button id="open-question-list" class="nav-action list-action" type="button" aria-label="Mở danh sách câu hỏi"><span id="bottom-count">0 / 0</span><small>Danh sách</small></button>
+          <button id="flag-question" class="nav-action" type="button" aria-pressed="false" aria-label="Gắn cờ câu này"><span id="flag-symbol" aria-hidden="true">⚐</span><small id="flag-label">Gắn cờ</small></button>
+          <button id="next-question" class="nav-action" type="button" aria-label="Câu sau"><span aria-hidden="true">→</span><small>Sau</small></button>
+        </nav>
       </section>
-      <section id="results-page" class="page" aria-labelledby="results-title"><div class="results-header"><button id="results-home-top" class="icon-button" aria-label="Về trang chủ">←</button><div><p class="eyebrow">KẾT QUẢ CỦA BẠN</p><h1 id="results-title">Hoàn thành bài thi!</h1></div></div><div class="results-grid"><article class="panel score-panel"><video id="celebration-video" class="celebration-video" muted loop playsinline preload="none" poster="./assets/media/celebration-poster.jpg" data-src="./assets/media/celebration-bg.mp4" aria-hidden="true"></video><div class="celebration-scrim" aria-hidden="true"></div><div class="score-panel-content"><div class="score-chart-wrap"><canvas id="score-chart" aria-label="Biểu đồ điểm số"></canvas><div id="score-center" class="score-center"></div></div><h2 id="result-exam-title"></h2><p id="result-time" class="muted"></p></div></article><div class="result-summary"><article class="result-metric correct"><strong id="result-correct">0</strong><span>Đúng</span></article><article class="result-metric wrong"><strong id="result-wrong">0</strong><span>Sai</span></article><article class="result-metric blank"><strong id="result-blank">0</strong><span>Bỏ trống</span></article><article class="result-metric flagged"><strong id="result-flagged">0</strong><span>Gắn cờ</span></article></div></div><section class="section-block"><div class="section-heading"><div><p class="eyebrow">PHÂN TÍCH</p><h2>Theo chủ đề</h2></div></div><div id="topic-analysis" class="topic-analysis panel"></div></section><div class="result-actions"><button id="retry-wrong" class="button primary">Làm lại câu sai</button><button id="retry-all" class="button secondary">Làm lại cả đề</button><button id="results-home" class="button subtle">Trang chủ</button></div><section class="section-block"><div class="section-heading review-heading"><div><p class="eyebrow">CỦNG CỐ KIẾN THỨC</p><h2>Xem lại câu hỏi</h2></div><select id="review-filter" aria-label="Lọc câu hỏi xem lại"><option value="all">Tất cả câu</option><option value="wrong">Câu sai</option><option value="correct">Câu đúng</option><option value="blank">Chưa làm</option><option value="flagged">Đã gắn cờ</option></select></div><div id="review-list" class="review-list"></div></section></section>
+
+      <section id="results-page" class="page results-page" aria-labelledby="results-title">
+        <div class="results-header">
+          <button id="results-home-top" class="icon-button" type="button" aria-label="Về trang chủ">←</button>
+          <div>
+            <p class="eyebrow">KẾT QUẢ CỦA BẠN</p>
+            <h1 id="results-title">Hoàn thành bài thi!</h1>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <article class="panel score-panel">
+            <video id="celebration-video" class="celebration-video" muted loop playsinline preload="none" poster="./assets/media/celebration-poster.jpg" data-src="./assets/media/celebration-bg.mp4" aria-hidden="true"></video>
+            <div class="celebration-scrim" aria-hidden="true"></div>
+            <div class="score-panel-content">
+              <div class="score-chart-wrap">
+                <canvas id="score-chart" role="img" aria-label="Biểu đồ điểm số"></canvas>
+                <div id="score-center" class="score-center"></div>
+              </div>
+              <span id="score-grade" class="score-grade">—</span>
+              <h2 id="result-exam-title"></h2>
+              <p id="result-time" class="muted"></p>
+            </div>
+          </article>
+
+          <div class="result-summary">
+            <article class="result-metric correct"><span>✓ Đúng</span><strong id="result-correct">0</strong></article>
+            <article class="result-metric wrong"><span>✕ Sai</span><strong id="result-wrong">0</strong></article>
+            <article class="result-metric blank"><span>○ Bỏ trống</span><strong id="result-blank">0</strong></article>
+            <article class="result-metric flagged"><span>⚑ Gắn cờ</span><strong id="result-flagged">0</strong></article>
+          </div>
+        </div>
+
+        <section class="section-block" aria-labelledby="topic-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">PHÂN TÍCH</p>
+              <h2 id="topic-heading">Theo chủ đề</h2>
+            </div>
+          </div>
+          <div id="topic-analysis" class="topic-analysis panel"></div>
+        </section>
+
+        <div class="result-actions">
+          <button id="retry-wrong" class="button primary" type="button">Làm lại câu sai</button>
+          <button id="retry-all" class="button secondary" type="button">Làm lại cả đề</button>
+          <button id="results-home" class="button subtle" type="button">Trang chủ</button>
+        </div>
+
+        <section class="section-block" aria-labelledby="review-heading">
+          <div class="section-heading review-heading">
+            <div>
+              <p class="eyebrow">CỦNG CỐ KIẾN THỨC</p>
+              <h2 id="review-heading">Xem lại câu hỏi</h2>
+            </div>
+            <select id="review-filter" aria-label="Lọc câu hỏi xem lại">
+              <option value="all">Tất cả câu</option>
+              <option value="wrong">Câu sai</option>
+              <option value="correct">Câu đúng</option>
+              <option value="blank">Chưa làm</option>
+              <option value="flagged">Đã gắn cờ</option>
+            </select>
+          </div>
+          <div id="review-list" class="review-list"></div>
+        </section>
+      </section>
+
+      <section id="history-page" class="page" aria-labelledby="history-title">
+        <div class="results-header">
+          <button id="history-home" class="icon-button" type="button" aria-label="Về trang chủ">←</button>
+          <div>
+            <p class="eyebrow">NHẬT KÝ LUYỆN TẬP</p>
+            <h1 id="history-title">Lịch sử làm bài</h1>
+          </div>
+        </div>
+        <div class="section-heading compact-heading">
+          <span id="history-summary" class="muted">0 lượt thi</span>
+          <button id="clear-all-data" class="button danger-soft compact" type="button">Xóa toàn bộ dữ liệu</button>
+        </div>
+        <div id="history-list" class="review-list"></div>
+        <p id="history-empty" class="empty-state hidden">Bạn chưa hoàn thành bài thi nào.</p>
+      </section>
+
+      <section id="wrong-book-page" class="page" aria-labelledby="wrong-book-title">
+        <div class="results-header">
+          <button id="wrong-home" class="icon-button" type="button" aria-label="Về trang chủ">←</button>
+          <div>
+            <p class="eyebrow">ÔN TẬP TRỌNG TÂM</p>
+            <h1 id="wrong-book-title">Sổ tay câu sai</h1>
+          </div>
+        </div>
+        <div class="section-heading compact-heading">
+          <span id="wrong-book-summary" class="muted">0 câu cần ôn</span>
+          <div class="heading-actions">
+            <button id="retry-wrong-book" class="button primary compact" type="button">Ôn lại tất cả</button>
+            <button id="clear-wrong-book" class="button danger-soft compact" type="button">Xóa tất cả</button>
+          </div>
+        </div>
+        <div id="wrong-book-list" class="review-list"></div>
+        <p id="wrong-book-empty" class="empty-state hidden">Chưa có câu sai nào được lưu.</p>
+      </section>
     </main>
+
     <footer id="site-footer" class="site-footer" aria-label="Thông tin tác giả">
       <div class="footer-inner">
         <p class="footer-signature">Made with <button id="footer-heart" class="footer-heart" type="button" aria-label="Gửi lời cổ vũ">♥</button> by <span id="footer-author" class="footer-author" role="button" tabindex="0">Nguyễn Sỹ Toàn</span></p>
@@ -60,10 +357,196 @@
       </div>
     </footer>
   </div>
-  <div id="modal-backdrop" class="modal-backdrop hidden" aria-hidden="true"><section id="setup-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="setup-title"><div class="modal-header"><div><p class="eyebrow">SẴN SÀNG CHƯA?</p><h2 id="setup-title">Thiết lập bài thi</h2></div><button class="icon-button modal-close" data-close-modal aria-label="Đóng">×</button></div><div class="modal-body"><p id="setup-exam-name" class="setup-exam-name"></p><div class="form-group"><span class="form-label">Chế độ</span><div class="mode-options"><label class="mode-card"><input type="radio" name="mode" value="exam" checked><b>◉ Thi thật</b><small>Xem kết quả sau khi nộp bài</small></label><label class="mode-card"><input type="radio" name="mode" value="practice"><b>◎ Ôn tập</b><small>Hiện giải thích ngay sau mỗi câu</small></label></div></div><div class="settings-grid"><label class="form-group"><span class="form-label">Số câu</span><input id="setup-count" type="number" min="1" value="12"></label><label class="form-group"><span class="form-label">Thời gian (phút)</span><input id="setup-duration" type="number" min="1" value="15"></label></div><label class="toggle-row"><span><b>Trộn câu hỏi</b><small>Thay đổi thứ tự câu mỗi lượt</small></span><input id="shuffle-questions" type="checkbox" checked><i></i></label><label class="toggle-row"><span><b>Trộn đáp án</b><small>Giữ nguyên đáp án đúng</small></span><input id="shuffle-answers" type="checkbox" checked><i></i></label></div><div class="modal-footer"><button id="start-exam" class="button primary full">Bắt đầu làm bài <span>→</span></button></div></section>
-    <section id="import-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="import-title"><div class="modal-header"><div><p class="eyebrow">MỞ RỘNG THƯ VIỆN</p><h2 id="import-title">Nhập / tạo đề</h2></div><button class="icon-button modal-close" data-close-modal aria-label="Đóng">×</button></div><div class="modal-body"><div class="tab-list"><button class="tab active" data-import-tab="file">Chọn file JSON</button><button class="tab" data-import-tab="text">Dán văn bản</button></div><p id="import-error" class="error-text" role="alert"></p><div id="file-tab" class="import-tab"><p class="muted">Chọn tệp đề thi JSON từ điện thoại hoặc máy tính.</p><label class="file-picker"><span>↥</span><b>Chọn tệp đề thi</b><small>JSON · tối đa 2 MB</small><input id="json-file" type="file" accept=".json,application/json,text/plain"></label><button id="download-template" class="button subtle full">Tải file mẫu JSON</button><div class="backup-actions"><button id="backup-export" class="button secondary">Sao lưu dữ liệu</button><button id="backup-import-trigger" class="button secondary">Khôi phục bản sao lưu</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div></div><div id="text-tab" class="import-tab hidden"><label class="form-label" for="raw-text">Dán câu hỏi theo mẫu</label><textarea id="raw-text" rows="8" placeholder="Câu 1: Nội dung câu hỏi?&#10;A. Phương án A&#10;B. Phương án B&#10;C. Phương án C&#10;D. Phương án D&#10;Đáp án: A&#10;Giải thích: Vì..."></textarea><div class="preview-line"><span id="parse-preview">0 câu nhận diện</span><span id="parse-error" class="error-text"></span></div><label class="form-label" for="raw-title">Tên bộ đề</label><input id="raw-title" type="text" placeholder="Ví dụ: Kiến thức tổng hợp"><button id="import-text" class="button primary full">Tạo bộ đề</button></div><p id="import-message" class="inline-message hidden" role="status"></p></div></section>
-    <section id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title"><div class="modal-header"><div><p class="eyebrow">KIỂM TRA LẠI</p><h2 id="confirm-title">Nộp bài thi?</h2></div><button class="icon-button modal-close" data-close-modal aria-label="Đóng">×</button></div><div class="modal-body"><p id="confirm-summary" class="confirm-summary"></p><p class="muted">Sau khi nộp, bạn sẽ không thể thay đổi câu trả lời.</p></div><div class="modal-footer button-row"><button id="cancel-submit" class="button secondary">Tiếp tục làm</button><button id="confirm-submit" class="button primary">Nộp bài</button></div></section>
-    <section id="question-sheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-handle"></div><div class="sheet-header"><div><p class="eyebrow">ĐIỀU HƯỚNG</p><h2 id="sheet-title">Danh sách câu hỏi</h2></div><button id="close-sheet" class="icon-button" aria-label="Đóng danh sách">×</button></div><div class="sheet-filter"><button class="filter-chip active" data-question-filter="all">Tất cả</button><button class="filter-chip" data-question-filter="unanswered">Chưa làm</button><button class="filter-chip" data-question-filter="flagged">Gắn cờ</button></div><div id="sheet-question-grid" class="question-grid sheet-grid"></div><div class="sheet-legend"><span><i class="legend-unanswered"></i>Chưa làm</span><span><i class="legend-answered"></i>Đã làm</span><span><i class="legend-current"></i>Đang xem</span><span><i class="legend-flagged"></i>Gắn cờ</span></div></section></div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" aria-hidden="true">
+    <section id="setup-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">SẴN SÀNG CHƯA?</p>
+          <h2 id="setup-title">Thiết lập bài thi</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="setup-exam-name" class="setup-exam-name"></p>
+        <div class="form-group">
+          <span class="form-label">Chế độ làm bài</span>
+          <div class="mode-options segmented-modes">
+            <label class="mode-card">
+              <input type="radio" name="mode" value="exam" checked>
+              <b>Thi thật</b>
+              <small>Chấm & xem giải thích sau khi nộp bài</small>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="mode" value="practice">
+              <b>Ôn tập</b>
+              <small>Hiện đáp án & giải thích ngay mỗi câu</small>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Số câu hỏi</span>
+          <div class="stepper-row">
+            <button id="setup-count-dec" class="stepper-btn" type="button" aria-label="Giảm số câu">−</button>
+            <input id="setup-count" type="number" min="1" value="12" aria-label="Số câu hỏi">
+            <button id="setup-count-inc" class="stepper-btn" type="button" aria-label="Tăng số câu">＋</button>
+          </div>
+          <div id="setup-count-presets" class="preset-row" aria-label="Chọn nhanh số câu">
+            <button type="button" class="preset-chip" data-preset-count="10">10</button>
+            <button type="button" class="preset-chip" data-preset-count="20">20</button>
+            <button type="button" class="preset-chip" data-preset-count="40">40</button>
+            <button type="button" class="preset-chip active" data-preset-count="all">Tất cả</button>
+          </div>
+        </div>
+
+        <label class="form-group">
+          <span class="form-label">Thời gian (phút)</span>
+          <input id="setup-duration" class="field-input" type="number" min="1" value="15">
+        </label>
+
+        <label class="toggle-row">
+          <span><b>Trộn câu hỏi</b><small>Thay đổi thứ tự câu mỗi lượt</small></span>
+          <input id="shuffle-questions" type="checkbox" checked>
+        </label>
+        <label class="toggle-row">
+          <span><b>Trộn đáp án</b><small>Giữ nguyên đáp án đúng</small></span>
+          <input id="shuffle-answers" type="checkbox" checked>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="start-exam" class="button primary full" type="button">Bắt đầu làm bài <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section id="import-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="import-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">MỞ RỘNG THƯ VIỆN</p>
+          <h2 id="import-title">Nhập / tạo đề</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-list">
+          <button class="tab active" type="button" data-import-tab="file">Chọn file JSON</button>
+          <button class="tab" type="button" data-import-tab="text">Dán văn bản</button>
+        </div>
+        <p id="import-error" class="error-text" role="alert"></p>
+        <div id="file-tab" class="import-tab">
+          <p class="muted">Chọn tệp đề thi JSON từ điện thoại hoặc máy tính.</p>
+          <label class="file-picker">
+            <span aria-hidden="true">↥</span>
+            <b>Chọn tệp đề thi</b>
+            <small>JSON · tối đa 2 MB</small>
+            <input id="json-file" type="file" accept=".json,application/json,text/plain">
+          </label>
+          <button id="download-template" class="button subtle full" type="button">Tải file mẫu JSON</button>
+          <div class="backup-actions">
+            <button id="backup-export" class="button secondary" type="button">Sao lưu dữ liệu</button>
+            <button id="backup-import-trigger" class="button secondary" type="button">Khôi phục bản sao lưu</button>
+            <input id="backup-file" type="file" accept=".json,application/json" hidden>
+          </div>
+        </div>
+        <div id="text-tab" class="import-tab hidden">
+          <label class="form-label" for="raw-text">Dán câu hỏi theo mẫu</label>
+          <textarea id="raw-text" rows="8" placeholder="Câu 1: Nội dung câu hỏi?&#10;A. Phương án A&#10;B. Phương án B&#10;C. Phương án C&#10;D. Phương án D&#10;Đáp án: A&#10;Giải thích: Vì..."></textarea>
+          <div class="preview-line">
+            <span id="parse-preview">0 câu nhận diện</span>
+            <span id="parse-error" class="error-text"></span>
+          </div>
+          <label class="form-label" for="raw-title">Tên bộ đề</label>
+          <input id="raw-title" type="text" placeholder="Ví dụ: Kiến thức tổng hợp">
+        </div>
+        <p id="import-message" class="inline-message hidden" role="status"></p>
+      </div>
+      <div id="import-text-footer" class="modal-footer hidden">
+        <button id="import-text" class="button primary full" type="button">Tạo bộ đề</button>
+      </div>
+    </section>
+
+    <section id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">KIỂM TRA LẠI</p>
+          <h2 id="confirm-title">Nộp bài thi?</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-summary" class="confirm-summary"></p>
+        <p class="muted">Sau khi nộp, bạn sẽ không thể thay đổi câu trả lời.</p>
+      </div>
+      <div class="modal-footer button-row">
+        <button id="cancel-submit" class="button secondary" type="button">Tiếp tục làm</button>
+        <button id="confirm-submit" class="button primary" type="button">Nộp bài</button>
+      </div>
+    </section>
+
+    <section id="action-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="action-title">
+      <div class="modal-header">
+        <div>
+          <p id="action-eyebrow" class="eyebrow">XÁC NHẬN</p>
+          <h2 id="action-title">Xác nhận thao tác</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="action-message" class="confirm-summary"></p>
+      </div>
+      <div class="modal-footer button-row">
+        <button id="action-cancel" class="button secondary" type="button">Hủy</button>
+        <button id="action-confirm" class="button primary" type="button">Đồng ý</button>
+      </div>
+    </section>
+
+    <section id="expired-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="expired-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">BÀI DỞ ĐÃ QUÁ GIỜ</p>
+          <h2 id="expired-title">Hết thời gian làm bài</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="expired-summary" class="confirm-summary"></p>
+        <p class="muted">Bạn có thể nộp bài ngay với các câu đã chọn, làm lại từ đầu, hoặc xem lại bài làm trước khi quyết định.</p>
+      </div>
+      <div class="modal-footer button-row">
+        <button id="expired-review" class="button subtle" type="button">Xem lại</button>
+        <button id="expired-retry" class="button secondary" type="button">Làm lại</button>
+        <button id="expired-submit" class="button primary" type="button">Nộp bài</button>
+      </div>
+    </section>
+
+    <section id="question-sheet" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <p class="eyebrow">ĐIỀU HƯỚNG</p>
+          <h2 id="sheet-title">Danh sách câu hỏi</h2>
+        </div>
+        <button id="close-sheet" class="icon-button" type="button" aria-label="Đóng danh sách">×</button>
+      </div>
+      <div class="sheet-filter segmented" role="group" aria-label="Lọc danh sách câu">
+        <button class="filter-chip active" type="button" data-question-filter="all" aria-pressed="true">Tất cả</button>
+        <button class="filter-chip" type="button" data-question-filter="unanswered" aria-pressed="false">Chưa làm</button>
+        <button class="filter-chip" type="button" data-question-filter="flagged" aria-pressed="false">Gắn cờ</button>
+      </div>
+      <div id="sheet-question-grid" class="question-grid sheet-grid"></div>
+      <div class="legend sheet-legend">
+        <span><i class="legend-unanswered" aria-hidden="true"></i>Chưa làm</span>
+        <span><i class="legend-answered" aria-hidden="true"></i>Đã làm</span>
+        <span><i class="legend-current" aria-hidden="true"></i>Đang xem</span>
+        <span><i class="legend-flagged" aria-hidden="true"></i>Gắn cờ</span>
+      </div>
+    </section>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="sw-update-toast" class="sw-update-toast hidden" role="status" aria-live="polite">
+    <span>Có bản mới</span>
+    <button id="sw-reload-btn" class="button primary compact" type="button">Tải lại</button>
+  </div>
 </body>
 </html>

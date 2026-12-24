@@ -1,29 +1,32 @@
 [
-    {
-        "id":  "thue-99-cau-loc-trung",
-        "title":  "Ngân hàng câu hỏi trắc nghiệm Thuế (99 câu đã lọc trùng)",
-        "category":  "Thuế",
-        "difficulty":  "Trung bình",
-        "durationMinutes":  60,
-        "description":  "Tổng hợp 99 câu trắc nghiệm Thuế (GTGT, TTĐB, TNDN, TNCN, XNK) đã lọc trùng, kèm giải thích chi tiết.",
-        "file":  "data/questions/Thue_99_cau_loc_trung_ExamLab.json"
-    },
-    {
-        "id":  "lich-su-dang-69",
-        "title":  "Lịch sử Đảng (69 câu đầy đủ)",
-        "category":  "Lịch sử Đảng",
-        "difficulty":  "Trung bình",
-        "durationMinutes":  65,
-        "description":  "Ngân hàng 69 câu trắc nghiệm Lịch sử Đảng từ đầu thế kỷ XX đến kháng chiến chống Mỹ (1954–1975).",
-        "file":  "data/questions/Lich_su_Dang_69_cau_ExamLab.json"
-    },
-    {
-        "id":  "lich-su-dang-cuoi-ki-81-thu-tu-goc",
-        "title":  "Lịch sử Đảng cuối kì - 81 câu (theo thứ tự gốc)",
-        "category":  "Lịch sử Đảng",
-        "difficulty":  "Trung bình",
-        "durationMinutes":  40,
-        "description":  "81 câu ôn tập cuối kì Lịch sử Đảng giai đoạn 1975–2018, giữ nguyên thứ tự gốc.",
-        "file":  "data/questions/Lich_su_Dang_cuoi_ki_81_cau_thu_tu_goc_ExamLab.json"
-    }
+  {
+    "id": "thue-99-cau-loc-trung",
+    "title": "Ngân hàng câu hỏi trắc nghiệm Thuế (99 câu đã lọc trùng)",
+    "category": "Thuế",
+    "difficulty": "Trung bình",
+    "durationMinutes": 60,
+    "questionCount": 99,
+    "description": "Tổng hợp 99 câu trắc nghiệm Thuế (GTGT, TTĐB, TNDN, TNCN, XNK) đã lọc trùng, kèm giải thích chi tiết.",
+    "file": "data/questions/Thue_99_cau_loc_trung_ExamLab.json"
+  },
+  {
+    "id": "lich-su-dang-69",
+    "title": "Lịch sử Đảng (63 câu đã lọc trùng)",
+    "category": "Lịch sử Đảng",
+    "difficulty": "Trung bình",
+    "durationMinutes": 65,
+    "questionCount": 63,
+    "description": "Ngân hàng 63 câu trắc nghiệm Lịch sử Đảng từ đầu thế kỷ XX đến kháng chiến chống Mỹ (1954–1975), đã lọc trùng.",
+    "file": "data/questions/Lich_su_Dang_69_cau_ExamLab.json"
+  },
+  {
+    "id": "lich-su-dang-cuoi-ki-81-thu-tu-goc",
+    "title": "Lịch sử Đảng cuối kì - 81 câu (theo thứ tự gốc)",
+    "category": "Lịch sử Đảng",
+    "difficulty": "Trung bình",
+    "durationMinutes": 40,
+    "questionCount": 81,
+    "description": "81 câu ôn tập cuối kì Lịch sử Đảng giai đoạn 1975–2018, giữ nguyên thứ tự gốc.",
+    "file": "data/questions/Lich_su_Dang_cuoi_ki_81_cau_thu_tu_goc_ExamLab.json"
+  }
 ]

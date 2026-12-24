@@ -1,16 +1,67 @@
 {
-  "name": "ExamLab V2",
-  "short_name": "ExamLab V2",
-  "description": "Luyện thi trắc nghiệm thông minh — Bản V2 có nền video ambient",
+  "id": "/ExamLab-V2/",
+  "name": "ExamLab",
+  "short_name": "ExamLab",
+  "description": "Luyện thi trắc nghiệm thông minh, hỗ trợ ngoại tuyến, theo dõi tiến độ và sổ tay câu sai.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f5f7fb",
-  "theme_color": "#f5f7fb",
+  "orientation": "any",
+  "background_color": "#F6F7FB",
+  "theme_color": "#4A57E8",
   "icons": [
-    {"src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
-    {"src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Thư viện đề thi",
+      "short_name": "Bộ đề",
+      "url": "./#home",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Lịch sử làm bài",
+      "short_name": "Lịch sử",
+      "url": "./#history-page",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Sổ tay câu sai",
+      "short_name": "Câu sai",
+      "url": "./#wrong-book-page",
+      "icons": [{ "src": "./assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./assets/screenshots/desktop-light.png",
+      "sizes": "1280x820",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "ExamLab trên máy tính (giao diện sáng)"
+    },
+    {
+      "src": "./assets/screenshots/mobile-light.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "label": "ExamLab trên điện thoại (giao diện sáng)"
+    }
   ]
 }

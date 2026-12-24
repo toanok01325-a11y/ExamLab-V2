@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://toanok01325-a11y.github.io/ExamLab-V2/sitemap.xml
