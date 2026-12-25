@@ -495,7 +495,7 @@
 
   function loadCatalog() {
     renderSkeletons();
-    fetch('./data/exams.json')
+    fetch('./data/exams.json?v=18', { cache: 'no-cache' })
       .then(r => {
         if (!r.ok) throw Error('catalog');
         return r.json();
@@ -616,7 +616,8 @@
     const clean = String(title || '').trim();
     if (!clean) return `${count} câu`;
     if (clean.includes(`(${count} câu)`)) return clean;
-    return `${clean} · ${count} câu`;
+    const stripped = clean.replace(/\s*\(\d+\s*câu\)\s*$/i, '').trim();
+    return `${stripped || clean} · ${count} câu`;
   }
 
   function renderStats() {
