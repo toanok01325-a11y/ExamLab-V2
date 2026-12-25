@@ -173,14 +173,17 @@
   // ---------- 5. Hero Count-Up Helper ----------
   function animateNumber(el, target, suffix = '') {
     if (!el || !Number.isFinite(target) || reducedQuery.matches) return;
-    const start = performance.now();
+    const safeTarget = Math.max(0, Math.round(target));
+    let start = null;
     const duration = 680;
     const step = now => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      el.textContent = `${Math.round(target * eased)}${suffix}`;
+      if (start === null) start = now;
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      const eased = Math.max(0, Math.min(1, 1 - Math.pow(1 - t, 3)));
+      const value = Math.max(0, Math.min(safeTarget, Math.round(safeTarget * eased)));
+      el.textContent = `${value}${suffix}`;
       if (t < 1) requestAnimationFrame(step);
-      else el.textContent = `${target}${suffix}`;
+      else el.textContent = `${safeTarget}${suffix}`;
     };
     requestAnimationFrame(step);
   }
@@ -206,7 +209,11 @@
     let startX = 0;
     let startY = 0;
     let dragging = false;
-    const finish = () => { dragging = false; question.style.transform = ''; };
+    const finish = () => {
+      dragging = false;
+      question.style.transform = '';
+      question.classList.remove('is-swiping');
+    };
     question.addEventListener('touchstart', event => {
       const el = getElementTarget(event);
       if (event.touches.length !== 1 || !el || el.closest('button,.answer-option')) {
@@ -223,8 +230,14 @@
       const dx = event.touches[0].clientX - startX;
       const dy = event.touches[0].clientY - startY;
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * getSwipeCfg().ratio) {
+        question.classList.add('is-swiping');
         question.style.transform = `translateX(${clamp(dx * 0.25, -26, 26)}px)`;
+        try {
+          const sel = window.getSelection && window.getSelection();
+          if (sel && sel.rangeCount > 0) sel.removeAllRanges();
+        } catch (_) { /* ignore */ }
       } else {
+        question.classList.remove('is-swiping');
         question.style.transform = '';
       }
     }, { passive: true });
@@ -299,13 +312,16 @@
     if (!valEl || reducedQuery.matches || !Number.isFinite(targetScore) || targetScore <= 0) return;
     const finalText = valEl.textContent;
     const decimals = (finalText.split('.')[1] || '').length;
-    const start = performance.now();
+    const start = null;
     const duration = 740;
+    let firstFrame = start;
     function step(now) {
       if (!resultPage?.classList.contains('active')) { valEl.textContent = finalText; return; }
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      valEl.textContent = (targetScore * eased).toFixed(decimals);
+      if (firstFrame === null) firstFrame = now;
+      const t = Math.max(0, Math.min(1, (now - firstFrame) / duration));
+      const eased = Math.max(0, Math.min(1, 1 - Math.pow(1 - t, 3)));
+      const val = Math.max(0, targetScore * eased);
+      valEl.textContent = val.toFixed(decimals);
       if (t < 1) countUpFrame = requestAnimationFrame(step);
       else valEl.textContent = finalText;
     }

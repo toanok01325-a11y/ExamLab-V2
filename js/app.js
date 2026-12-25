@@ -142,13 +142,35 @@
     return lines.join('\n');
   }
 
+  function fallbackCopyText(payload) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = payload;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = typeof document.execCommand === 'function' && document.execCommand('copy');
+      ta.remove();
+      return Boolean(ok);
+    } catch (_) {
+      return false;
+    }
+  }
+
   function copyQuestionText(q, includeAnswer) {
     const payload = formatQuestionForCopy(q, includeAnswer);
     if (!payload) return;
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(payload)
-        .then(() => notify('Đã sao chép câu hỏi.'))
-        .catch(() => notify('Trình duyệt chưa cho phép sao chép tự động.'));
+        .then(() => notify('Đã sao chép!'))
+        .catch(() => {
+          if (fallbackCopyText(payload)) notify('Đã sao chép!');
+          else notify('Trình duyệt chưa cho phép sao chép tự động.');
+        });
+    } else if (fallbackCopyText(payload)) {
+      notify('Đã sao chép!');
     } else {
       notify('Thiết bị này không hỗ trợ sao chép nhanh.');
     }
@@ -256,22 +278,22 @@
     const mins = nowDate.getHours() * 60 + nowDate.getMinutes();
     if (mins >= 300 && mins < 660) {
       return name
-        ? `Chào buổi sáng, ${name}! Làm 5 câu khởi động đầu ngày nha ☀️`
-        : 'Chào buổi sáng! Làm 5 câu khởi động đầu ngày nha ☀️';
+        ? `Chào buổi sáng, ${name}! Làm 5 câu khởi động đầu ngày nha\u00A0☀️`
+        : 'Chào buổi sáng! Làm 5 câu khởi động đầu ngày nha\u00A0☀️';
     }
     if (mins >= 660 && mins < 1140) {
       return name
-        ? `Buổi chiều êm dịu, ${name}, làm vài câu cho tỉnh táo nha 🌤️`
-        : 'Buổi chiều êm dịu, làm vài câu cho tỉnh táo nha 🌤️';
+        ? `Buổi chiều êm dịu, ${name}, làm vài câu cho tỉnh táo nha\u00A0🌤️`
+        : 'Buổi chiều êm dịu, làm vài câu cho tỉnh táo nha\u00A0🌤️';
     }
     if (mins >= 1140 && mins < 1350) {
       return name
-        ? `Buổi tối nhẹ nhàng thôi, ${name}, ôn từ từ đừng vội ✨`
-        : 'Buổi tối nhẹ nhàng thôi, ôn từ từ đừng vội ✨';
+        ? `Buổi tối nhẹ nhàng thôi, ${name}, ôn từ từ đừng vội\u00A0✨`
+        : 'Buổi tối nhẹ nhàng thôi, ôn từ từ đừng vội\u00A0✨';
     }
     return name
-      ? `Muộn rồi đó ${name}, học thêm chút nữa thôi rồi đi ngủ sớm nha 🌙`
-      : 'Muộn rồi đó, học thêm chút nữa thôi rồi đi ngủ sớm nha 🌙';
+      ? `Muộn rồi đó ${name}, học thêm chút nữa thôi rồi đi ngủ sớm nha\u00A0🌙`
+      : 'Muộn rồi đó, học thêm chút nữa thôi rồi đi ngủ sớm nha\u00A0🌙';
   }
 
   function pickNonRepeatingIndex(length, lastIdx) {
@@ -317,6 +339,20 @@
     text('feedback-image-label', 'Đính kèm ảnh chụp màn hình');
   }
 
+  function resetFeedbackModalState() {
+    resetFeedbackImage();
+    feedbackContextOverride = '';
+    pendingFeedbackMood = 'Nhắn nhủ';
+    const msgEl = $('feedback-message');
+    if (msgEl) msgEl.value = '';
+    const errEl = $('feedback-error');
+    if (errEl) errEl.textContent = '';
+    text('feedback-eyebrow', 'HỘP THƯ GÓP Ý');
+    text('feedback-title', 'Nhắn cho Toàn');
+    syncFeedbackMoods('Nhắn nhủ');
+    updateFeedbackCounter();
+  }
+
   function closeDialog(restoreFocus = true, options = {}) {
     const backdrop = $('modal-backdrop');
     if (!backdrop) return;
@@ -325,8 +361,7 @@
     const pendingCancel = !options.skipCancel && closingId === 'action-modal' ? actionCancelHandler : null;
 
     if (closingId === 'feedback-modal') {
-      resetFeedbackImage();
-      feedbackContextOverride = '';
+      resetFeedbackModalState();
     }
 
     dialogIds.forEach(dialogId => {
@@ -577,9 +612,16 @@
     openDialog('goal-modal', triggerEl);
   }
 
+  function formatExamTitleWithCount(title, count) {
+    const clean = String(title || '').trim();
+    if (!clean) return `${count} câu`;
+    if (clean.includes(`(${count} câu)`)) return clean;
+    return `${clean} · ${count} câu`;
+  }
+
   function renderStats() {
     renderStudyGoal();
-    const hist = ExamStorage.getHistory().filter(x => Number.isFinite(Number(x.total)) && Number(x.total) >= 0);
+    const hist = ExamStorage.getHistory().filter(x => !x.isSubsetPractice && Number.isFinite(Number(x.total)) && Number(x.total) >= 0);
     const avg = hist.length
       ? hist.reduce((a, x) => a + (Number.isFinite(Number(x.score10)) ? Number(x.score10) : 0), 0) / hist.length
       : null;
@@ -667,7 +709,7 @@
     $('resume-banner').classList.toggle('hidden', !draft);
     if (draft) {
       const expired = draft.mode !== 'practice' && !draft.paused && ExamEngine.remainingMs(draft) <= 0;
-      text('resume-detail', `${draft.examTitle} · ${draft.questions.length} câu${expired ? ' · Đã quá giờ' : ''}`);
+      text('resume-detail', `${formatExamTitleWithCount(draft.examTitle, draft.questions.length)}${expired ? ' · Đã quá giờ' : ''}`);
     }
 
     const cats = ['Tất cả', ...new Set(exams.map(e => e.category))];
@@ -770,7 +812,7 @@
     $('no-exams').classList.toggle('hidden', grid.children.length > 0);
     if (!lastDashboardAnimated && exams.length > 0) {
       lastDashboardAnimated = true;
-      const histAll = ExamStorage.getHistory().filter(x => Number.isFinite(Number(x.total)) && Number(x.total) >= 0);
+      const histAll = ExamStorage.getHistory().filter(x => !x.isSubsetPractice && Number.isFinite(Number(x.total)) && Number(x.total) >= 0);
       const tQ = histAll.reduce((a, x) => a + (Number(x.total) || 0), 0);
       const tC = histAll.reduce((a, x) => a + (Number(x.correct) || 0), 0);
       window.dispatchEvent(new CustomEvent('examlab:dashboard', {
@@ -788,6 +830,13 @@
         }
       }, 280);
     }
+  }
+
+  function syncModeCards() {
+    document.querySelectorAll('.mode-card').forEach(card => {
+      const radio = card.querySelector('input[type="radio"]');
+      card.classList.toggle('is-selected', Boolean(radio && radio.checked));
+    });
   }
 
   function syncSetupPresets(maxCount) {
@@ -844,7 +893,7 @@
   function setupExam(exam, triggerEl) {
     activeExam = exam;
     const total = getExamQuestionCount(exam);
-    text('setup-exam-name', `${exam.title} · ${total} câu`);
+    text('setup-exam-name', formatExamTitleWithCount(exam.title, total));
     $('setup-count').max = Math.max(1, total);
     $('setup-count').value = Math.max(1, total);
     $('setup-duration').value = exam.durationMinutes;
@@ -852,6 +901,7 @@
     if (nameInput) nameInput.value = ExamStorage.getProfileName();
     const shareToggle = $('setup-share-results');
     if (shareToggle) shareToggle.checked = ExamStorage.getShareResults();
+    syncModeCards();
     syncSetupPresets(Math.max(1, total));
     openDialog('setup-modal', triggerEl);
   }
@@ -1538,9 +1588,9 @@
   }
 
   function leitnerBoxLabel(box) {
-    if (box >= 2) return 'Hộp 2 · Đã thuộc';
-    if (box === 1) return 'Hộp 1 · Đang nhớ';
-    return 'Hộp 0 · Cần ôn';
+    if (box >= 2) return 'Sắp thuộc';
+    if (box === 1) return 'Đang nhớ';
+    return 'Mới sai';
   }
 
   function startTopicDrill(topicName) {
@@ -1692,7 +1742,7 @@
     flashcardFlipped = false;
     flashcardIndex = nextIdx >= 0 ? nextIdx : 0;
     renderWrongBookPage();
-    notify('Đã đưa thẻ về Hộp 0 để ưu tiên ôn lại.');
+    notify('Đã đưa thẻ về nhóm Mới sai để ưu tiên ôn lại.');
   }
 
   function handleFlashcardKnown(triggerEl) {
@@ -1707,9 +1757,9 @@
 
     if (nextBox >= 2) {
       openConfirmDialog({
-        eyebrow: 'ĐÃ THUỘC (HỘP 2/2)',
+        eyebrow: 'ĐÃ NẮM VỮNG',
         title: 'Gỡ khỏi sổ tay câu sai?',
-        message: 'Bạn đã nắm vững câu này ở bậc Hộp 2/2. Bạn có muốn nâng lên Hộp 2 và gỡ khỏi sổ tay câu sai để danh sách gọn hơn không?',
+        message: 'Bạn đã ôn vững câu này ở mức Sắp thuộc. Bạn có muốn gỡ khỏi sổ tay câu sai để danh sách gọn hơn không?',
         confirmLabel: 'Gỡ khỏi sổ tay',
         cancelLabel: 'Hủy',
         triggerEl,
@@ -1754,7 +1804,7 @@
     renderWrongBookPage();
     const dueAfter = ExamStorage.getWrongBook().filter(isWrongDue).length;
     if (!(dueBefore > 0 && dueAfter === 0 && maybeTriggerDailyVoucher('flashcards'))) {
-      notify('Tốt lắm! Đã nâng thẻ lên Hộp 1 (ôn lại sau 1 ngày).');
+      notify('Tốt lắm! Đã chuyển thẻ sang Đang nhớ (ôn lại sau 1 ngày).');
     }
   }
 
@@ -1842,9 +1892,9 @@
     const chipDefs = [
       { id: 'all', label: `Tất cả (${allItems.length})` },
       { id: 'due', label: `Đến hạn (${allItems.filter(isWrongDue).length})` },
-      { id: '0', label: `Hộp 0 (${allItems.filter(i => (i.box || 0) === 0).length})` },
-      { id: '1', label: `Hộp 1 (${allItems.filter(i => (i.box || 0) === 1).length})` },
-      { id: '2', label: `Hộp 2 (${allItems.filter(i => (i.box || 0) >= 2).length})` }
+      { id: '0', label: `Mới sai (${allItems.filter(i => (i.box || 0) === 0).length})` },
+      { id: '1', label: `Đang nhớ (${allItems.filter(i => (i.box || 0) === 1).length})` },
+      { id: '2', label: `Sắp thuộc (${allItems.filter(i => (i.box || 0) >= 2).length})` }
     ];
     const holder = $('wrong-filter-chips');
     if (holder) {
@@ -2171,21 +2221,78 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = theme === 'dark' ? '#0E1120' : '#F6F7FB';
   }
+  function syncThemeButton(theme) {
+    const btn = $('theme-toggle');
+    if (!btn) return;
+    const label = theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+  }
   $('theme-toggle').addEventListener('click', () => {
     const dark = document.documentElement.dataset.theme !== 'dark';
     const next = dark ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
     ExamStorage.setTheme(next);
     syncThemeMeta(next);
-    $('theme-toggle').setAttribute('aria-label', dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối');
+    syncThemeButton(next);
     renderStats();
     ExamCharts.redraw();
   });
   const initTheme = ExamStorage.getTheme();
   document.documentElement.dataset.theme = initTheme;
   syncThemeMeta(initTheme);
+  syncThemeButton(initTheme);
   document.documentElement.style.setProperty('--question-scale', ExamStorage.getFontSize());
-  $('theme-toggle').setAttribute('aria-label', initTheme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối');
+
+  // Mode card selection sync (avoids stale :has(:checked) border on mobile WebKit)
+  document.querySelectorAll('input[name="mode"]').forEach(radio => {
+    radio.addEventListener('change', syncModeCards);
+  });
+  syncModeCards();
+
+  // Hero quick-start: 5 random questions in Practice mode (isSubsetPractice: true)
+  const heroQuickStartBtn = $('hero-quick-start');
+  if (heroQuickStartBtn) {
+    heroQuickStartBtn.addEventListener('click', async () => {
+      if (!exams.length) {
+        notify('Chưa có bộ đề nào để khởi động.');
+        return;
+      }
+      const hist = ExamStorage.getHistory();
+      let target = null;
+      for (let i = hist.length - 1; i >= 0; i -= 1) {
+        const entry = hist[i];
+        if (entry && entry.examId) {
+          const found = exams.find(e => e.id === entry.examId);
+          if (found) { target = found; break; }
+        }
+      }
+      if (!target) {
+        target = exams.find(e => normalizeVi(e.category).includes('thue') || normalizeVi(e.id).includes('thue')) || exams[0];
+      }
+      const prevLabel = heroQuickStartBtn.textContent;
+      heroQuickStartBtn.disabled = true;
+      heroQuickStartBtn.textContent = 'Đang chuẩn bị đề...';
+      try {
+        const loaded = await ensureExamLoaded(target);
+        const limit = Math.min(5, loaded.questions.length);
+        startExam(loaded, {
+          mode: 'practice',
+          sourceExam: loaded,
+          isSubsetPractice: true,
+          shuffleQuestions: true,
+          shuffleAnswers: true,
+          limit,
+          durationMinutes: 5
+        });
+      } catch (err) {
+        notify(err && err.message ? err.message : 'Không thể tải bộ đề khởi động.');
+      } finally {
+        heroQuickStartBtn.disabled = false;
+        heroQuickStartBtn.textContent = prevLabel;
+      }
+    });
+  }
 
   // Dashboard filters (debounced, diacritic-insensitive search)
   $('search-input').addEventListener('input', () => {
@@ -2698,12 +2805,14 @@
     const errEl = $('feedback-error');
     if (errEl) errEl.textContent = '';
     feedbackContextOverride = opts.contextOverride || '';
+    text('feedback-eyebrow', opts.eyebrow || 'HỘP THƯ GÓP Ý');
+    text('feedback-title', opts.title || 'Nhắn cho Toàn');
     text('feedback-context', `Màn hiện tại: ${getFeedbackContext()}`);
     resetFeedbackImage();
-    syncFeedbackMoods(opts.mood || pendingFeedbackMood || 'Nhắn nhủ');
+    syncFeedbackMoods(opts.mood || 'Nhắn nhủ');
     const msgEl = $('feedback-message');
-    if (msgEl && typeof opts.prefill === 'string') {
-      msgEl.value = opts.prefill.slice(0, 1000);
+    if (msgEl) {
+      msgEl.value = typeof opts.prefill === 'string' ? opts.prefill.slice(0, 1000) : '';
     }
     updateFeedbackCounter();
     openDialog('feedback-modal', opts.triggerEl);
@@ -2716,21 +2825,40 @@
       }, 45);
     }
   }
+  function shortExamLabel(examTitle) {
+    let label = String(examTitle || 'Đề ôn tập')
+      .replace(/^ngân hàng câu hỏi trắc nghiệm\s+/i, '')
+      .replace(/\s*\([^)]*\)\s*/g, ' ')
+      .replace(/\s*[—-]\s*tổng hợp\s*$/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (label.length > 22) {
+      const cut = label.slice(0, 21);
+      const sp = cut.lastIndexOf(' ');
+      label = (sp >= 12 ? cut.slice(0, sp) : cut).trim() + '…';
+    }
+    return label || 'Đề ôn tập';
+  }
   function openAskToan(examTitle, questionNumber, questionText, triggerEl) {
     const compact = String(questionText || '').replace(/\s+/g, ' ').trim();
-    const maxLen = 72;
+    const shortTitle = shortExamLabel(examTitle);
+    const prefix = `${shortTitle} · Câu ${questionNumber}: "`;
+    const suffix = '" — ';
+    const maxTotal = 70;
+    const avail = Math.max(18, maxTotal - prefix.length - suffix.length);
     let snippet = compact;
-    if (compact.length > maxLen) {
-      const sliced = compact.slice(0, maxLen);
+    if (compact.length > avail) {
+      const sliced = compact.slice(0, Math.max(10, avail - 1));
       const cut = sliced.lastIndexOf(' ');
-      snippet = (cut >= 48 ? sliced.slice(0, cut) : sliced).trim() + '...';
+      snippet = (cut >= Math.floor(avail * 0.55) ? sliced.slice(0, cut) : sliced).trim() + '…';
     }
-    const cleanTitle = String(examTitle || 'Đề ôn tập').trim();
-    const prefill = `[Đề: ${cleanTitle} · Câu ${questionNumber}] "${snippet}" — `;
+    const prefill = `${prefix}${snippet}${suffix}`;
     openFeedbackModal({
+      eyebrow: 'HỎI NHANH VỀ CÂU HỎI',
+      title: 'Hỏi Toàn câu này',
       mood: 'Nhắn nhủ',
       prefill,
-      contextOverride: `Hỏi câu ${questionNumber} · ${cleanTitle}`,
+      contextOverride: `Hỏi câu ${questionNumber} · ${shortTitle}`,
       triggerEl
     });
   }

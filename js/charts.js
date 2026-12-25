@@ -405,12 +405,13 @@
     }
 
     cancelAnimationFrame(scoreAnimFrame);
-    const start = performance.now();
+    let start = null;
     const duration = 760;
     const step = now => {
       if (!canvas.isConnected) return;
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
+      if (start === null) start = now;
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      const eased = Math.max(0, Math.min(1, 1 - Math.pow(1 - t, 3)));
       drawScoreFrame(canvas, normalized, eased);
       if (t < 1) scoreAnimFrame = requestAnimationFrame(step);
     };

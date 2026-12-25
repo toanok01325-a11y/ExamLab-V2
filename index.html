@@ -36,14 +36,14 @@
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./css/style.css">
-  <script defer src="./js/storage.js"></script>
-  <script defer src="./js/telemetry.js"></script>
-  <script defer src="./js/parser.js"></script>
-  <script defer src="./js/exam-engine.js"></script>
-  <script defer src="./js/charts.js"></script>
-  <script defer src="./js/app.js"></script>
-  <script defer src="./js/motion.js"></script>
+  <link rel="stylesheet" href="./css/style.css?v=17">
+  <script defer src="./js/storage.js?v=17"></script>
+  <script defer src="./js/telemetry.js?v=17"></script>
+  <script defer src="./js/parser.js?v=17"></script>
+  <script defer src="./js/exam-engine.js?v=17"></script>
+  <script defer src="./js/charts.js?v=17"></script>
+  <script defer src="./js/app.js?v=17"></script>
+  <script defer src="./js/motion.js?v=17"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
@@ -55,8 +55,9 @@
       </a>
       <div class="header-actions">
         <span id="connection-pill" class="status-pill" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="connection-text">Sẵn sàng học</span></span>
-        <button id="theme-toggle" class="icon-button" type="button" aria-label="Đổi giao diện sáng tối" title="Đổi giao diện">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
         </button>
       </div>
     </header>
@@ -67,7 +68,10 @@
           <div class="hero-content">
             <p class="eyebrow">GÓC ÔN THI NHỎ</p>
             <h1 id="welcome-title">Mỗi ngày một chút,<br><span>nhẹ nhàng mà chắc.</span></h1>
-            <p id="hero-greeting" class="hero-copy">Ôn từ từ theo nhịp của bạn, từng câu một nha.</p>
+            <p id="hero-greeting" class="hero-copy">Ôn từ từ theo nhịp của bạn, từng câu một&nbsp;nha.</p>
+            <div class="hero-actions">
+              <button id="hero-quick-start" class="button primary hero-cta" type="button">Làm 5 câu khởi động <span aria-hidden="true">→</span></button>
+            </div>
             <div class="hero-stats" aria-label="Tổng quan nhanh">
               <div class="hero-stat"><strong id="hero-total">0</strong><span>Câu hỏi</span></div>
               <div class="hero-stat"><strong id="hero-attempts">0</strong><span>Lượt làm</span></div>
@@ -371,7 +375,8 @@
           </div>
         </div>
         <div id="wrong-filter-bar" class="wrong-filter-bar hidden" aria-label="Lọc sổ tay câu sai">
-          <div id="wrong-filter-chips" class="chip-row" role="group" aria-label="Lọc theo hộp Leitner"></div>
+          <div id="wrong-filter-chips" class="chip-row" role="group" aria-label="Lọc theo mức độ nhớ"></div>
+          <p class="wrong-filter-hint muted">Tự nhắc ôn lại theo mức độ nhớ</p>
           <select id="wrong-topic-filter" aria-label="Lọc theo chủ đề">
             <option value="all">Mọi chủ đề</option>
           </select>
@@ -384,7 +389,7 @@
         <div id="wrong-book-flashcard" class="flashcard-wrap hidden" aria-label="Ôn tập bằng thẻ ghi nhớ">
           <div class="flashcard-status-row">
             <span id="flashcard-counter" class="muted num">Thẻ 1 / 1</span>
-            <span id="flashcard-box-badge" class="leitner-badge box-0">Hộp 0 · Cần ôn</span>
+            <span id="flashcard-box-badge" class="leitner-badge box-0">Mới sai</span>
           </div>
           <div id="flashcard-stage" class="flashcard-stage" tabindex="0" role="region" aria-label="Thẻ ghi nhớ câu hỏi. Nhấn Space hoặc Enter để lật thẻ.">
             <div id="flashcard-inner" class="flashcard-inner">
@@ -429,7 +434,7 @@
     <footer id="site-footer" class="site-footer" aria-label="Thông tin tác giả">
       <div class="footer-inner">
         <p class="footer-signature">Made with <button id="footer-heart" class="footer-heart" type="button" aria-label="Bấm vào tim nhận lời cổ vũ nhỏ nhé" title="Bấm vào tim nhận lời cổ vũ nhỏ nhé">♥</button> by <span id="footer-author" class="footer-author" role="button" tabindex="0">Nguyễn Sỹ Toàn</span></p>
-        <p class="footer-sub">Ôn bài thật tốt nha, có Toàn luôn ở đây cổ vũ ✨</p>
+        <p class="footer-sub">Ôn bài thật tốt nha, có Toàn luôn ở đây cổ vũ&nbsp;✨</p>
         <div class="footer-links">
           <a class="footer-pill" href="https://www.facebook.com/share/1FzNJ2oPPv/" target="_blank" rel="noopener noreferrer" aria-label="Facebook Nguyễn Sỹ Toàn">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9h3V6h-3a4 4 0 0 0-4 4v2H7v3h3v6h3v-6h3l1-3h-4v-2a1 1 0 0 1 1-1Z"/></svg>
@@ -462,7 +467,7 @@
         <div class="form-group">
           <span class="form-label">Chế độ làm bài</span>
           <div class="mode-options segmented-modes">
-            <label class="mode-card">
+            <label class="mode-card is-selected">
               <input type="radio" name="mode" value="exam" checked>
               <b>Thi thật</b>
               <small>Chấm & xem giải thích sau khi nộp bài</small>
@@ -674,7 +679,7 @@
     <section id="feedback-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
       <div class="modal-header">
         <div>
-          <p class="eyebrow">HỘP THƯ GÓP Ý</p>
+          <p id="feedback-eyebrow" class="eyebrow">HỘP THƯ GÓP Ý</p>
           <h2 id="feedback-title">Nhắn cho Toàn</h2>
         </div>
         <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>

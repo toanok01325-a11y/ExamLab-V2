@@ -1,17 +1,17 @@
 const CACHE_PREFIX = 'examlab-v2-';
-const CACHE_NAME = `${CACHE_PREFIX}cache-16`;
+const CACHE_NAME = `${CACHE_PREFIX}cache-17`;
 const CORE_FILES = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css',
-  './js/storage.js',
-  './js/telemetry.js',
-  './js/parser.js',
-  './js/exam-engine.js',
-  './js/charts.js',
-  './js/app.js',
-  './js/motion.js',
+  './css/style.css?v=17',
+  './js/storage.js?v=17',
+  './js/telemetry.js?v=17',
+  './js/parser.js?v=17',
+  './js/exam-engine.js?v=17',
+  './js/charts.js?v=17',
+  './js/app.js?v=17',
+  './js/motion.js?v=17',
   './assets/icon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
@@ -37,7 +37,7 @@ self.addEventListener('activate', event => {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+        .filter(key => key.startsWith('examlab-') && key !== CACHE_NAME)
         .map(key => caches.delete(key))
     );
     await self.clients.claim();
@@ -66,10 +66,13 @@ self.addEventListener('fetch', event => {
 
   const base = new URL('./', self.registration.scope);
   const dataPath = new URL('./data/', base).pathname;
+  const cssPath = new URL('./css/', base).pathname;
+  const jsPath = new URL('./js/', base).pathname;
   const isData = url.pathname.startsWith(dataPath);
+  const isCode = url.pathname.startsWith(cssPath) || url.pathname.startsWith(jsPath);
   const isPage = request.mode === 'navigate' || url.pathname === base.pathname || url.pathname.endsWith('/index.html');
 
-  if (isPage || isData) {
+  if (isPage || isData || isCode) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
@@ -77,7 +80,7 @@ self.addEventListener('fetch', event => {
         if (fresh && fresh.ok) await cache.put(request, fresh.clone());
         return fresh;
       } catch (_) {
-        const cached = await cache.match(request) || (isPage ? await cache.match('./index.html') : null);
+        const cached = await cache.match(request) || (isPage ? (await cache.match('./index.html') || await cache.match('./')) : null);
         return cached || new Response('Offline — nội dung này chưa có trong bộ nhớ đệm.', {
           status: 503,
           headers: { 'Content-Type': 'text/plain; charset=utf-8' }
