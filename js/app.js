@@ -403,6 +403,16 @@
     return id === 'dashboard' ? '#home' : '#' + id;
   }
 
+  function scrollPageTop() {
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    } catch (_) {
+      window.scrollTo(0, 0);
+    }
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }
+
   function showPage(id, options = {}) {
     if (!pageIds.includes(id)) id = 'dashboard';
     pageIds.forEach(x => {
@@ -422,12 +432,13 @@
       }
     }
 
-    window.scrollTo(0, 0);
+    scrollPageTop();
     if (id === 'dashboard') renderDashboard();
     else if (id === 'exam-page') renderQuestion();
     else if (id === 'results-page' && lastResult) renderResults();
     else if (id === 'history-page') renderHistoryPage();
     else if (id === 'wrong-book-page') renderWrongBookPage();
+    scrollPageTop();
   }
 
   function isValidDraft(d) {
@@ -495,7 +506,7 @@
 
   function loadCatalog() {
     renderSkeletons();
-    fetch('./data/exams.json?v=18', { cache: 'no-cache' })
+    fetch('./data/exams.json?v=19', { cache: 'no-cache' })
       .then(r => {
         if (!r.ok) throw Error('catalog');
         return r.json();
@@ -804,9 +815,13 @@
           );
         }
 
-        card.append(top, title, desc, meta);
-        if (lastLine) card.append(lastLine);
-        card.append(actions);
+        const foot = document.createElement('div');
+        foot.className = 'exam-card-foot';
+        foot.append(meta);
+        if (lastLine) foot.append(lastLine);
+        foot.append(actions);
+
+        card.append(top, title, desc, foot);
         grid.append(card);
       });
 
@@ -2223,13 +2238,13 @@
     if (meta) meta.content = theme === 'dark' ? '#0E1120' : '#F6F7FB';
   }
   function syncThemeButton(theme) {
-    const btn = $('theme-toggle');
-    if (!btn) return;
     const label = theme === 'dark' ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
-    btn.setAttribute('aria-label', label);
-    btn.setAttribute('title', label);
+    document.querySelectorAll('#theme-toggle, #exam-theme-toggle').forEach(btn => {
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    });
   }
-  $('theme-toggle').addEventListener('click', () => {
+  function handleThemeToggle() {
     const dark = document.documentElement.dataset.theme !== 'dark';
     const next = dark ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
@@ -2238,7 +2253,17 @@
     syncThemeButton(next);
     renderStats();
     ExamCharts.redraw();
+  }
+  document.querySelectorAll('#theme-toggle, #exam-theme-toggle').forEach(btn => {
+    btn.addEventListener('click', handleThemeToggle);
   });
+  const brandLink = document.querySelector('.brand');
+  if (brandLink) {
+    brandLink.addEventListener('click', ev => {
+      ev.preventDefault();
+      showPage('dashboard');
+    });
+  }
   const initTheme = ExamStorage.getTheme();
   document.documentElement.dataset.theme = initTheme;
   syncThemeMeta(initTheme);
@@ -2277,7 +2302,11 @@
       try {
         const loaded = await ensureExamLoaded(target);
         const limit = Math.min(5, loaded.questions.length);
-        startExam(loaded, {
+        const baseLabel = (loaded.category || loaded.title || 'Tổng hợp')
+          .replace(/\s*\(\d+\s*câu\)\s*$/i, '')
+          .trim();
+        const quickTitle = `Khởi động nhanh · ${baseLabel}`;
+        startExam({ ...loaded, title: quickTitle }, {
           mode: 'practice',
           sourceExam: loaded,
           isSubsetPractice: true,
@@ -3367,7 +3396,13 @@
     const target = e.target;
     if (target && target.nodeType === 1 && target.matches('input,textarea,select,[contenteditable=""],[contenteditable=true]')) return;
     if (e.key === 'Enter' && session.mode === 'practice' && session.answers[session.currentIndex || 0] !== undefined) {
-      if (target && target.nodeType === 1 && target.closest('button, a, [role="button"]')) return;
+      const el = target && target.nodeType === 1 ? target : null;
+      const isAnswerOption = Boolean(el && el.closest('.answer-option, .option-btn'));
+      const isBlockedControl = Boolean(el && (
+        el.closest('a, #timer, #pause-practice, .exam-top button, .exam-bottom button, .modal button, .desktop-question-nav button, .text-size-controls button')
+        || (!isAnswerOption && el.closest('button, [role="button"]'))
+      ));
+      if (isBlockedControl) return;
       if ((session.currentIndex || 0) < session.questions.length - 1) {
         e.preventDefault();
         if (e.repeat) return;

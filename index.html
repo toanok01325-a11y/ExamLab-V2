@@ -36,14 +36,14 @@
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./css/style.css?v=18">
-  <script defer src="./js/storage.js?v=18"></script>
-  <script defer src="./js/telemetry.js?v=18"></script>
-  <script defer src="./js/parser.js?v=18"></script>
-  <script defer src="./js/exam-engine.js?v=18"></script>
-  <script defer src="./js/charts.js?v=18"></script>
-  <script defer src="./js/app.js?v=18"></script>
-  <script defer src="./js/motion.js?v=18"></script>
+  <link rel="stylesheet" href="./css/style.css?v=19">
+  <script defer src="./js/storage.js?v=19"></script>
+  <script defer src="./js/telemetry.js?v=19"></script>
+  <script defer src="./js/parser.js?v=19"></script>
+  <script defer src="./js/exam-engine.js?v=19"></script>
+  <script defer src="./js/charts.js?v=19"></script>
+  <script defer src="./js/app.js?v=19"></script>
+  <script defer src="./js/motion.js?v=19"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
@@ -55,7 +55,7 @@
       </a>
       <div class="header-actions">
         <span id="connection-pill" class="status-pill" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="connection-text">Sẵn sàng học</span></span>
-        <button id="theme-toggle" class="icon-button" type="button" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối">
+        <button id="theme-toggle" class="icon-button theme-toggle-btn" type="button" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối">
           <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg>
           <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
         </button>
@@ -213,6 +213,10 @@
           <span id="exam-progress-text" class="exam-progress-text">0/0</span>
           <span id="timer" class="timer" role="timer">15:00</span>
           <button id="pause-practice" class="button subtle compact hidden" type="button" aria-label="Tạm dừng giờ ôn tập">Tạm dừng</button>
+          <button id="exam-theme-toggle" class="icon-button theme-toggle-btn exam-theme-toggle" type="button" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối">
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg>
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+          </button>
           <button id="submit-exam" class="button primary compact" type="button">Nộp bài</button>
         </header>
 

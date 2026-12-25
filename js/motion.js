@@ -246,19 +246,21 @@
   }
 
   // ---------- 7. Smooth Theme Cross-Fade ----------
-  const themeButton = document.getElementById('theme-toggle');
-  if (themeButton && document.startViewTransition && !reducedQuery.matches) {
-    let replaying = false;
-    themeButton.addEventListener('click', event => {
-      if (replaying) { replaying = false; return; }
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      const transition = document.startViewTransition(() => {
-        replaying = true;
-        themeButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      });
-      transition.ready.catch(() => {});
-    }, true);
+  const themeButtons = document.querySelectorAll('#theme-toggle, #exam-theme-toggle');
+  if (themeButtons.length && document.startViewTransition && !reducedQuery.matches) {
+    themeButtons.forEach(themeButton => {
+      let replaying = false;
+      themeButton.addEventListener('click', event => {
+        if (replaying) { replaying = false; return; }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const transition = document.startViewTransition(() => {
+          replaying = true;
+          themeButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        });
+        transition.ready.catch(() => {});
+      }, true);
+    });
   }
 
   // ---------- 8. Results Celebration (>= 70% / 7.0/10): Confetti + Stars + Count-Up ----------
