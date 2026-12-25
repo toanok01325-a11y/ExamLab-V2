@@ -3,7 +3,7 @@
 (function (global) {
   'use strict';
 
-  const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwGVyYS6t-fpP9xRP_-NOde7gt1fIbXsNnCvNOHLY2lnVHTfvlrvAbZPJzdNdmrPhry9Q/exec';
+  const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby2adzCUABCXnOmv875T52XCdnyBbaW8_ZT8Qz8PmkfFJLveEskXFkm-CrtrtkjySMDRA/exec';
   const REQUEST_TIMEOUT_MS = 10000;
   const IMAGE_TIMEOUT_MS = 25000;
 
