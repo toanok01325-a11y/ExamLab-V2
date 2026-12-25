@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'examlab-v2-';
-const CACHE_NAME = `${CACHE_PREFIX}cache-14`;
+const CACHE_NAME = `${CACHE_PREFIX}cache-15`;
 const CORE_FILES = [
   './',
   './index.html',
@@ -48,6 +48,14 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  if (
+    url.hostname === 'script.google.com'
+    || url.hostname.endsWith('.script.google.com')
+    || url.hostname === 'script.googleusercontent.com'
+    || url.hostname.endsWith('.script.googleusercontent.com')
+  ) {
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   // Bypass video / range requests so mobile playback and HTTP 206 work natively.

@@ -76,6 +76,7 @@
   let pendingFeedbackMood = 'Nhắn nhủ';
   let pendingFeedbackImage = null;
   let feedbackImageGen = 0;
+  let isCompressingFeedbackImage = false;
   let feedbackContextOverride = '';
   let pendingVoucherClaimText = '';
   let pendingDailyVoucher = false;
@@ -293,9 +294,18 @@
     return message;
   }
 
+  function setFeedbackSendBusy(busy, label) {
+    const btn = $('send-feedback');
+    if (!btn) return;
+    btn.disabled = Boolean(busy);
+    if (typeof label === 'string') btn.textContent = label;
+  }
+
   function resetFeedbackImage() {
     feedbackImageGen += 1;
     pendingFeedbackImage = null;
+    isCompressingFeedbackImage = false;
+    setFeedbackSendBusy(false, 'Gửi lời nhắn');
     const input = $('feedback-image-input');
     if (input) input.value = '';
     const preview = $('feedback-image-preview');
@@ -2732,7 +2742,10 @@
   }
   function compressFeedbackImage(file) {
     return new Promise((resolve, reject) => {
-      if (!file || !file.type || !file.type.startsWith('image/')) {
+      const mime = String((file && file.type) || '').toLowerCase();
+      const name = String((file && file.name) || '').toLowerCase();
+      const hasImageExt = /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/.test(name);
+      if (!file || (mime ? !mime.startsWith('image/') : !hasImageExt)) {
         reject(Error('Tệp này không phải hình ảnh hợp lệ. Bạn chọn ảnh JPG, PNG hoặc WebP nhé.'));
         return;
       }
@@ -2744,38 +2757,62 @@
       const img = new Image();
       img.onload = () => {
         try {
-          const maxDim = 1080;
+          const MAX_DIM = 960;
+          const MAX_BYTES = 240 * 1024;
+          const MIN_DIM = 480;
+          const QUALITY_STEPS = [0.7, 0.58, 0.46];
           const srcW = img.naturalWidth || img.width || 1;
           const srcH = img.naturalHeight || img.height || 1;
-          const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
-          const targetW = Math.max(1, Math.round(srcW * scale));
-          const targetH = Math.max(1, Math.round(srcH * scale));
+          let maxEdge = Math.min(MAX_DIM, Math.max(srcW, srcH));
           const canvas = document.createElement('canvas');
-          canvas.width = targetW;
-          canvas.height = targetH;
           const ctx = canvas.getContext('2d');
           if (!ctx) {
             reject(Error('Thiết bị chưa hỗ trợ nén ảnh này. Bạn thử gửi lời nhắn không kèm ảnh nhé.'));
             return;
           }
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, targetW, targetH);
-          ctx.drawImage(img, 0, 0, targetW, targetH);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-          const commaIdx = dataUrl.indexOf(',');
-          const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
-          if (!base64) {
+
+          let best = null;
+          for (let scalePass = 0; scalePass < 4; scalePass++) {
+            const scale = Math.min(1, maxEdge / Math.max(srcW, srcH));
+            const targetW = Math.max(1, Math.round(srcW * scale));
+            const targetH = Math.max(1, Math.round(srcH * scale));
+            canvas.width = targetW;
+            canvas.height = targetH;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+
+            for (let qIdx = 0; qIdx < QUALITY_STEPS.length; qIdx++) {
+              const dataUrl = canvas.toDataURL('image/jpeg', QUALITY_STEPS[qIdx]);
+              const commaIdx = dataUrl.indexOf(',');
+              const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
+              if (!base64) continue;
+              const approxBytes = Math.round((base64.length * 3) / 4);
+              best = {
+                base64,
+                mime: 'image/jpeg',
+                dataUrl,
+                name: file.name || 'anh-chup-man-hinh.jpg',
+                bytes: approxBytes
+              };
+              if (approxBytes <= MAX_BYTES) {
+                resolve(best);
+                return;
+              }
+            }
+            if (maxEdge <= MIN_DIM) break;
+            maxEdge = Math.max(MIN_DIM, Math.round(maxEdge * 0.8));
+          }
+
+          if (!best) {
             reject(Error('Không thể nén ảnh này. Bạn thử chọn ảnh khác nhé.'));
             return;
           }
-          const approxBytes = Math.round((base64.length * 3) / 4);
-          resolve({
-            base64,
-            mime: 'image/jpeg',
-            dataUrl,
-            name: file.name || 'anh-chup-man-hinh.jpg',
-            bytes: approxBytes
-          });
+          if (best.bytes > 250 * 1024) {
+            reject(Error('Ảnh sau khi nén vẫn lớn hơn 250 KB. Bạn cắt gọn ảnh hoặc chọn ảnh khác nhé.'));
+            return;
+          }
+          resolve(best);
         } catch (_) {
           reject(Error('Không thể xử lý ảnh này. Bạn thử chọn ảnh khác nhé.'));
         } finally {
@@ -2822,11 +2859,15 @@
       const errEl = $('feedback-error');
       if (!file) return;
       if (errEl) errEl.textContent = '';
+      isCompressingFeedbackImage = true;
+      setFeedbackSendBusy(true, 'Đang nén ảnh...');
       text('feedback-image-label', 'Đang nén ảnh...');
       try {
         const compressed = await compressFeedbackImage(file);
         if (myGen !== feedbackImageGen) return;
         pendingFeedbackImage = compressed;
+        isCompressingFeedbackImage = false;
+        setFeedbackSendBusy(false, 'Gửi lời nhắn');
         const thumb = $('feedback-image-thumb');
         if (thumb) thumb.src = compressed.dataUrl;
         text('feedback-image-name', compressed.name);
@@ -2853,6 +2894,7 @@
   const sendFeedbackBtn = $('send-feedback');
   if (sendFeedbackBtn) {
     sendFeedbackBtn.addEventListener('click', async () => {
+      if (isCompressingFeedbackImage) return;
       const msgEl = $('feedback-message');
       const senderEl = $('feedback-sender');
       const errEl = $('feedback-error');
@@ -2916,11 +2958,13 @@
         } else if (res.reason === 'timeout') {
           if (errEl) {
             errEl.textContent = hadImage
-              ? 'Gửi ảnh quá thời gian (20 giây). Bạn thử lại hoặc bỏ ảnh gửi lời nhắn trước nhé.'
+              ? 'Gửi ảnh quá thời gian (25 giây). Bạn thử lại hoặc bỏ ảnh gửi lời nhắn trước nhé.'
               : 'Kết nối quá thời gian (10 giây). Bạn vui lòng thử gửi lại nhé.';
           }
         } else if (res.reason === 'network') {
           if (errEl) errEl.textContent = 'Không thể kết nối máy chủ. Bạn kiểm tra mạng và thử lại nhé.';
+        } else if (res.discordOk === false) {
+          if (errEl) errEl.textContent = 'Lời nhắn đã lưu nhưng chưa chuyển được ảnh sang Discord. Toàn sẽ kiểm tra ngay nhé!';
         } else {
           if (errEl) errEl.textContent = 'Chưa gửi được lúc này. Bạn thử lại sau ít phút nhé.';
         }

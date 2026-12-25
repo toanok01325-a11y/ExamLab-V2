@@ -5,7 +5,7 @@
 
   const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwGVyYS6t-fpP9xRP_-NOde7gt1fIbXsNnCvNOHLY2lnVHTfvlrvAbZPJzdNdmrPhry9Q/exec';
   const REQUEST_TIMEOUT_MS = 10000;
-  const IMAGE_TIMEOUT_MS = 20000;
+  const IMAGE_TIMEOUT_MS = 25000;
 
   function detectDevice() {
     const w = global.innerWidth || 0;
@@ -100,12 +100,35 @@
       if (!res || !res.ok) {
         return { ok: false, reason: 'server', status: res ? res.status : 0 };
       }
-      const ctype = (res.headers && res.headers.get('content-type')) || '';
+      const ctype = ((res.headers && res.headers.get('content-type')) || '').toLowerCase();
       if (ctype.includes('application/json')) {
         try {
           const data = await res.json();
-          if (data && data.ok === false) return { ok: false, reason: 'server' };
-        } catch (_) { /* treat readable 2xx response as ok */ }
+          if (data && data.ok === false) {
+            return { ok: false, reason: 'server', error: String(data.error || '') };
+          }
+          if (data && (data.discordOk === false || (typeof data.discordStatus === 'number' && data.discordStatus >= 400))) {
+            return {
+              ok: false,
+              reason: 'server',
+              status: data.discordStatus || res.status,
+              discordOk: false,
+              error: String(data.discordError || data.error || '')
+            };
+          }
+          return {
+            ok: true,
+            mode: 'cors',
+            verified: true,
+            ...(data && typeof data.discordStatus === 'number' ? { discordStatus: data.discordStatus } : {}),
+            ...(data && typeof data.hasImage === 'boolean' ? { hasImage: data.hasImage } : {})
+          };
+        } catch (_) {
+          return { ok: false, reason: 'server', error: 'invalid-json' };
+        }
+      }
+      if (ctype.includes('text/html')) {
+        return { ok: false, reason: 'server', error: 'non-json' };
       }
       return { ok: true, mode: 'cors', verified: true };
     } catch (err) {
@@ -165,13 +188,24 @@
       message,
       context
     };
-    const imageBase64 = typeof (data && data.imageBase64) === 'string' ? data.imageBase64.trim() : '';
+    let imageBase64 = typeof (data && data.imageBase64) === 'string' ? data.imageBase64.trim() : '';
+    let detectedMime = '';
+    const dataUrlMatch = imageBase64.match(/^data:([^;]+);base64,([\s\S]+)$/i);
+    if (dataUrlMatch) {
+      detectedMime = dataUrlMatch[1].trim().toLowerCase();
+      imageBase64 = dataUrlMatch[2].replace(/\s+/g, '');
+    } else if (imageBase64) {
+      imageBase64 = imageBase64.replace(/\s+/g, '');
+    }
     const hasImage = Boolean(imageBase64);
     if (hasImage) {
+      const rawMime = (String((data && data.imageMime) || detectedMime || '').trim().toLowerCase() || 'image/jpeg').slice(0, 40);
       payload.imageBase64 = imageBase64;
-      payload.imageMime = (String((data && data.imageMime) || '').trim() || 'image/jpeg').slice(0, 40);
+      payload.imageMime = /^image\/(jpeg|png|webp|gif)$/.test(rawMime) ? rawMime : 'image/jpeg';
     }
+    // Never use sendBeacon or fetch keepalive for feedback (64KB browser limit drops images).
     return postPayload(payload, {
+      keepalive: false,
       allowNoCorsFallback: false,
       timeoutMs: hasImage ? IMAGE_TIMEOUT_MS : REQUEST_TIMEOUT_MS
     });
