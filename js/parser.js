@@ -126,7 +126,7 @@
         text,
         options,
         answerIndex: letters.indexOf(current.answer),
-        explanation: current.explanationParts.join(' ').trim() || `Đáp án đúng là ${current.answer}.`
+        explanation: current.explanationParts.join('\n').trim()
       });
     };
 

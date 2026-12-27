@@ -1,22 +1,22 @@
 const CACHE_PREFIX = 'examlab-v2-';
-const CACHE_NAME = `${CACHE_PREFIX}cache-19`;
+const CACHE_NAME = `${CACHE_PREFIX}cache-20`;
 const CORE_FILES = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css?v=19',
-  './js/storage.js?v=19',
-  './js/telemetry.js?v=19',
-  './js/parser.js?v=19',
-  './js/exam-engine.js?v=19',
-  './js/charts.js?v=19',
-  './js/app.js?v=19',
-  './js/motion.js?v=19',
+  './css/style.css?v=20',
+  './js/storage.js?v=20',
+  './js/telemetry.js?v=20',
+  './js/parser.js?v=20',
+  './js/exam-engine.js?v=20',
+  './js/charts.js?v=20',
+  './js/app.js?v=20',
+  './js/motion.js?v=20',
   './assets/icon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/media/celebration-poster.jpg',
-  './data/exams.json?v=19'
+  './data/exams.json?v=20'
 ];
 
 self.addEventListener('install', event => {

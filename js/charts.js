@@ -53,6 +53,12 @@
     return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
   }
 
+  function shortTime(ts) {
+    const d = new Date(Number(ts));
+    if (!Number.isFinite(d.getTime())) return '';
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
   function hideTooltip() {
     const tip = document.getElementById('chart-tooltip');
     if (tip) {
@@ -95,9 +101,11 @@
 
   function formatPointLabel(pt, index, total) {
     const datePart = shortDate(pt.item.finishedAt);
+    const timePart = shortTime(pt.item.finishedAt);
+    const stamp = datePart && timePart ? `${datePart} ${timePart}` : datePart;
     const title = pt.item.examTitle ? truncateTitle(pt.item.examTitle, 24) : 'Bài thi';
     const prefix = Number.isInteger(index) && Number.isInteger(total) ? `Bài ${index + 1}/${total}: ` : '';
-    return `${prefix}${title}: ${pt.score.toFixed(1)}/10${datePart ? ' · ' + datePart : ''}`;
+    return `${prefix}${title}: ${pt.score.toFixed(1)}/10${stamp ? ' · ' + stamp : ''}`;
   }
 
   function syncSrSummary(canvas, values) {
@@ -173,18 +181,22 @@
       const rect = canvas.getBoundingClientRect();
       const clientX = event.touches ? event.touches[0].clientX : event.clientX;
       const mx = clientX - rect.left;
-      let nearestIdx = -1;
+      if (mx < 12 || mx > rect.width - 2) {
+        activeIndex = -1;
+        redrawActiveProgress(canvas, false);
+        return;
+      }
+      let nearestIdx = 0;
       let best = Infinity;
       lastPoints.forEach((pt, idx) => {
         const d = Math.abs(pt.x - mx);
         if (d < best) { best = d; nearestIdx = idx; }
       });
-      if (nearestIdx >= 0 && best < 42) {
+      if (nearestIdx !== activeIndex) {
         activeIndex = nearestIdx;
         redrawActiveProgress(canvas, false);
-      } else {
-        activeIndex = -1;
-        redrawActiveProgress(canvas, false);
+      } else if (activeIndex >= 0) {
+        showTooltip(canvas, lastPoints[activeIndex], false);
       }
     };
     canvas.addEventListener('pointermove', pick, { passive: true });
@@ -242,7 +254,7 @@
       return;
     }
 
-    const pad = { left: 28, right: 14, top: 14, bottom: 28 };
+    const pad = { left: 34, right: 20, top: 14, bottom: 28 };
     const innerW = Math.max(1, w - pad.left - pad.right);
     const innerH = Math.max(1, h - pad.top - pad.bottom);
     const primary = themeColor('--primary', '#4A57E8');
@@ -301,12 +313,32 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = muted;
     ctx.font = '11px system-ui, -apple-system, sans-serif';
+    const dates = points.map(pt => shortDate(pt.item.finishedAt));
+    const uniqueDates = new Set(dates.filter(Boolean));
+    const times = points.map(pt => shortTime(pt.item.finishedAt));
+    const uniqueTimes = new Set(times.filter(Boolean));
+    const sameDayMulti = uniqueDates.size === 1 && points.length > 1;
     const step = points.length > 6 && w < 420 ? 2 : 1;
     points.forEach((pt, idx) => {
       if (idx % step !== 0 && idx !== points.length - 1) return;
-      const lbl = shortDate(pt.item.finishedAt);
+      let lbl = '';
+      if (sameDayMulti) {
+        lbl = uniqueTimes.size > 1 ? times[idx] : `#${idx + 1}`;
+      } else {
+        lbl = dates[idx];
+      }
       if (lbl) ctx.fillText(lbl, pt.x, h - 8);
     });
+    if (sameDayMulti) {
+      const onlyDate = Array.from(uniqueDates)[0];
+      if (onlyDate) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = muted;
+        ctx.font = '10px system-ui, -apple-system, sans-serif';
+        ctx.fillText(onlyDate, w - pad.right, pad.top - 2);
+        ctx.textAlign = 'center';
+      }
+    }
 
     points.forEach((pt, idx) => {
       const isHighlighted = idx === highlightIdx;
@@ -363,7 +395,7 @@
     ctx.clearRect(0, 0, w, h);
     ctx.lineWidth = Math.max(12, radius * 0.19);
     ctx.lineCap = 'round';
-    ctx.strokeStyle = themeColor('--surface-2', '#EFF2F9');
+    ctx.strokeStyle = themeColor('--ring-track', themeColor('--track-bg', '#C7D0E6'));
     ctx.beginPath();
     ctx.arc(cx, cy, radius, -Math.PI / 2, Math.PI * 1.5);
     ctx.stroke();

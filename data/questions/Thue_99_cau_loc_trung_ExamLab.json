@@ -16,7 +16,7 @@
         "Thuế GTGT đầu vào của dầu được khấu trừ."
       ],
       "answerIndex": 3,
-      "explanation": "Dầu mua về phục vụ trực tiếp công trình xây dựng (hoạt động chịu thuế GTGT) của doanh nghiệp nộp thuế theo phương pháp khấu trừ nên thuế GTGT đầu vào được khấu trừ. Lưu ý: giá chưa thuế = 5.500.000 / 1,1 = 5.000.000 đồng và thuế GTGT đầu vào = 500.000 đồng (nên A, B sai)."
+      "explanation": "Dầu mua về phục vụ trực tiếp công trình xây dựng (hoạt động chịu thuế GTGT) của doanh nghiệp nộp thuế theo phương pháp khấu trừ nên thuế GTGT đầu vào được khấu trừ.\nLưu ý: Giá chưa thuế = 5.500.000 / 1,1 = 5.000.000 đồng và thuế GTGT đầu vào = 500.000 đồng (không phải 550.000 đồng hay 5.000.000 đồng)."
     },
     {
       "id": "thue-002",
@@ -29,7 +29,7 @@
         "Thuế GTGT đầu vào của dịch vụ vận chuyển không được khấu trừ."
       ],
       "answerIndex": 3,
-      "explanation": "Cả thiết bị (thuế GTGT = 8,8 tỷ / 1,1 × 10% = 800 triệu đồng) và dịch vụ vận chuyển đều phục vụ sản xuất kinh doanh chịu thuế GTGT, có đủ hóa đơn GTGT và chứng từ thanh toán qua ngân hàng nên đều được khấu trừ. Do đó nhận định D là sai."
+      "explanation": "Cả thiết bị (thuế GTGT = 8,8 tỷ / 1,1 × 10% = 800 triệu đồng) và dịch vụ vận chuyển đều phục vụ sản xuất kinh doanh chịu thuế GTGT, có đủ hóa đơn GTGT và chứng từ thanh toán qua ngân hàng nên đều được khấu trừ.\nLưu ý: Do đó nhận định thuế GTGT đầu vào của dịch vụ vận chuyển không được khấu trừ là sai."
     },
     {
       "id": "thue-003",
@@ -146,7 +146,7 @@
         "Công ty cổ phần Mây An không thuộc đối tượng nộp thuế tiêu thụ đặc biệt tại Việt Nam."
       ],
       "answerIndex": 1,
-      "explanation": "Đối tượng nộp thuế TTĐB là tổ chức, cá nhân sản xuất, nhập khẩu hàng hóa chịu thuế TTĐB (Công ty TNHH Sao Mai). Công ty cổ phần Mây An chỉ mua lại bia trong nước để kinh doanh thương mại nên không phải đối tượng nộp thuế TTĐB; do đó B là nhận định sai."
+      "explanation": "Đối tượng nộp thuế TTĐB là tổ chức, cá nhân sản xuất, nhập khẩu hàng hóa chịu thuế TTĐB (Công ty TNHH Sao Mai). Công ty cổ phần Mây An chỉ mua lại bia trong nước để kinh doanh thương mại nên không phải đối tượng nộp thuế TTĐB."
     },
     {
       "id": "thue-012",
@@ -172,7 +172,7 @@
         "Thuế NK được xác định tại Cam Ranh."
       ],
       "answerIndex": 1,
-      "explanation": "Công ty JOK ở nước ngoài (Úc) là bên bán hàng xuất khẩu sang Việt Nam, không phải đối tượng nộp thuế xuất khẩu tại Việt Nam. Do đó nhận định B là sai."
+      "explanation": "Công ty JOK ở nước ngoài (Úc) là bên bán hàng xuất khẩu sang Việt Nam, không phải đối tượng nộp thuế xuất khẩu tại Việt Nam. Vì vậy nhận định Công ty JOK là đối tượng nộp thuế XK tại VN là sai."
     },
     {
       "id": "thue-014",
@@ -238,7 +238,7 @@
         "Công ty TNHH Minh Hải phải nộp thuế nhập khẩu khi tái nhập 1.000 sản phẩm."
       ],
       "answerIndex": 1,
-      "explanation": "Hàng hóa đã xuất khẩu nhưng phải tái nhập do khách hàng trả lại được hoàn thuế xuất khẩu đã nộp tương ứng với số lượng thực tế tái nhập và không phải nộp thuế nhập khẩu: 200 triệu × (1.000 / 20.000) = 10 triệu đồng."
+      "explanation": "Công thức: Thuế XK được hoàn = Thuế XK đã nộp × (Số lượng thực tế tái nhập / Tổng số lượng đã xuất khẩu).\nThế số: Thuế XK đã nộp = 200 triệu đồng; tái nhập 1.000 / 20.000 sản phẩm.\nTính toán: Số thuế XK được hoàn = 200 triệu × (1.000 / 20.000) = 10 triệu đồng.\nLưu ý: Hàng tái nhập do khách hàng trả lại không phải nộp thuế nhập khẩu."
     },
     {
       "id": "thue-019",
@@ -329,7 +329,7 @@
         "Công ty cổ phần Kim Tín là đối tượng nộp thuế nhập khẩu tại Việt Nam."
       ],
       "answerIndex": 2,
-      "explanation": "Trong nhập khẩu ủy thác, bên nhận ủy thác (Công ty cổ phần Kim Tín) là đối tượng nộp thuế nhập khẩu tại Việt Nam; công ty EVERAGE ở Trung Quốc là bên xuất khẩu nước ngoài nên không nộp thuế nhập khẩu tại Việt Nam → C sai."
+      "explanation": "Trong nhập khẩu ủy thác, bên nhận ủy thác (Công ty cổ phần Kim Tín) là đối tượng nộp thuế nhập khẩu tại Việt Nam; công ty EVERAGE ở Trung Quốc là bên xuất khẩu nước ngoài nên không nộp thuế nhập khẩu tại Việt Nam."
     },
     {
       "id": "thue-026",
@@ -342,7 +342,7 @@
         "Công ty TNHH Sao Mai là đối tượng nộp thuế nhập khẩu, thuế tiêu thụ đặc biệt, thuế giá trị gia tăng."
       ],
       "answerIndex": 2,
-      "explanation": "Người nhập khẩu hàng hóa (Công ty TNHH Sao Mai) mới là người nộp thuế NK, TTĐB, GTGT khâu nhập khẩu tại Việt Nam; công ty SWF tại Đức không phải đối tượng nộp các loại thuế này tại Việt Nam → C sai."
+      "explanation": "Người nhập khẩu hàng hóa (Công ty TNHH Sao Mai) mới là người nộp thuế NK, TTĐB, GTGT khâu nhập khẩu tại Việt Nam; công ty SWF tại Đức không phải đối tượng nộp các loại thuế này tại Việt Nam."
     },
     {
       "id": "thue-027",
@@ -420,7 +420,7 @@
         "Chỉ được khấu trừ thuế GTGT của lượng nguyên liệu X dùng cho sản xuất sản phẩm A."
       ],
       "answerIndex": 2,
-      "explanation": "Nguyên liệu X dùng đồng thời cho sản phẩm chịu thuế (A) và không chịu thuế (B) thì chỉ được khấu trừ phần thuế GTGT đầu vào tương ứng với sản phẩm A chịu thuế, KHÔNG được khấu trừ toàn bộ → C sai."
+      "explanation": "Nguyên liệu X dùng đồng thời cho sản phẩm chịu thuế (sản phẩm A) và không chịu thuế (sản phẩm B) thì chỉ được khấu trừ phần thuế GTGT đầu vào tương ứng với sản phẩm A chịu thuế, KHÔNG được khấu trừ toàn bộ."
     },
     {
       "id": "thue-033",
@@ -472,7 +472,7 @@
         "Chi bằng trang phục được trừ toàn bộ 90 triệu đồng."
       ],
       "answerIndex": 1,
-      "explanation": "Khi chi trang phục bằng cả tiền và hiện vật: phần bằng hiện vật có đầy đủ hóa đơn được trừ toàn bộ (90 triệu đồng), còn phần bằng tiền bị khống chế tối đa 5 triệu đồng/người/năm (nên vượt 2 triệu không được trừ) → B nói được trừ 7 triệu là SAI."
+      "explanation": "Khi chi trang phục bằng cả tiền và hiện vật: phần bằng hiện vật có đầy đủ hóa đơn được trừ toàn bộ (90 triệu đồng), còn phần bằng tiền bị khống chế tối đa 5 triệu đồng/người/năm (phần vượt 2 triệu không được trừ).\nLưu ý: Nhận định chi trang phục bằng tiền được trừ 7 triệu đồng/người/năm là sai."
     },
     {
       "id": "thue-037",
@@ -499,7 +499,7 @@
         "4.000 chiếc ô tô 5 chỗ ngồi bán cho Công ty TNHH Kim Liên là đối tượng chịu thuế TTĐB ở khâu bán ra."
       ],
       "answerIndex": 0,
-      "explanation": "Công ty Mai Anh (cơ sở nhập khẩu) nộp thuế TTĐB ở cả khâu nhập khẩu và khâu bán ra trong nước (có khấu trừ thuế TTĐB đã nộp khâu nhập khẩu). Công ty TNHH Kim Liên chỉ là đơn vị kinh doanh thương mại mua lại trong nước nên không phải người nộp thuế TTĐB → A sai."
+      "explanation": "Công ty Mai Anh (cơ sở nhập khẩu) nộp thuế TTĐB ở cả khâu nhập khẩu và khâu bán ra trong nước (có khấu trừ thuế TTĐB đã nộp khâu nhập khẩu). Công ty TNHH Kim Liên chỉ là đơn vị kinh doanh thương mại mua lại trong nước nên không phải người nộp thuế TTĐB."
     },
     {
       "id": "thue-039",
@@ -538,7 +538,7 @@
         "3.477.760.000 đồng"
       ],
       "answerIndex": 2,
-      "explanation": "Trị giá tính thuế NK (CIF) = 5.000 × 20 × 22.880 = 2.288.000.000 đồng. Thuế NK (52%) = 1.189.760.000 đồng. Giá tính thuế TTĐB = 2.288.000.000 + 1.189.760.000 = 3.477.760.000 đồng. Thuế TTĐB (65%) = 3.477.760.000 × 65% = 2.260.544.000 đồng."
+      "explanation": "Công thức: Trị giá tính thuế NK (CIF) → Thuế NK → Giá tính thuế TTĐB = CIF + Thuế NK → Thuế TTĐB.\nThế số: SL = 5.000 két; CIF = 20 USD/két; tỷ giá = 22.880 VND/USD; thuế suất NK 52%, TTĐB 65%.\nTính toán: CIF = 5.000 × 20 × 22.880 = 2.288.000.000 đồng; Thuế NK = 1.189.760.000 đồng; Giá tính thuế TTĐB = 2.288.000.000 + 1.189.760.000 = 3.477.760.000 đồng → Thuế TTĐB = 3.477.760.000 × 65% = 2.260.544.000 đồng.\nMẹo tránh bẫy: Giá tại cửa khẩu nhập đã bao gồm vận chuyển và bảo hiểm quốc tế (0,5 USD/két) nên không cộng thêm lần nữa."
     },
     {
       "id": "thue-042",
@@ -551,7 +551,7 @@
         "Công ty ELC không phát sinh nghĩa vụ thuế xuất khẩu tại Việt Nam."
       ],
       "answerIndex": 2,
-      "explanation": "Công ty ELC ở Ấn Độ là bên mua hàng nước ngoài, không thuộc đối tượng nộp thuế nhập khẩu tại Việt Nam. Bên nhận ủy thác xuất khẩu (DOLPHIN Việt Nam) là người nộp thuế xuất khẩu tại Việt Nam → C sai."
+      "explanation": "Công ty ELC ở Ấn Độ là bên mua hàng nước ngoài, không thuộc đối tượng nộp thuế nhập khẩu tại Việt Nam. Bên nhận ủy thác xuất khẩu (DOLPHIN Việt Nam) là người nộp thuế xuất khẩu tại Việt Nam."
     },
     {
       "id": "thue-043",
@@ -577,7 +577,7 @@
         "Tài sản cố định là đối tượng chịu thuế nhập khẩu tại Việt Nam."
       ],
       "answerIndex": 2,
-      "explanation": "Công ty LINGSEN ở Trung Quốc là bên xuất khẩu nước ngoài nên không phải đối tượng nộp thuế nhập khẩu tại Việt Nam; bên nhận ủy thác nhập khẩu (Công ty Kim Hưng) mới là đối tượng nộp thuế NK tại Việt Nam → C sai."
+      "explanation": "Công ty LINGSEN ở Trung Quốc là bên xuất khẩu nước ngoài nên không phải đối tượng nộp thuế nhập khẩu tại Việt Nam; bên nhận ủy thác nhập khẩu (Công ty Kim Hưng) mới là đối tượng nộp thuế NK tại Việt Nam."
     },
     {
       "id": "thue-045",
@@ -603,7 +603,7 @@
         "3.500.000 đồng"
       ],
       "answerIndex": 0,
-      "explanation": "Tổng giá chưa thuế GTGT của 10.000 sp = 770.000.000 / 1,1 = 700.000.000 đồng. Đại lý đã bán được 80% → giá tính thuế GTGT đầu ra = 700.000.000 × 80% = 560.000.000 đồng (không trừ hoa hồng đại lý). Thuế GTGT đầu ra = 560.000.000 × 10% = 56.000.000 đồng."
+      "explanation": "Công thức: Thuế GTGT đầu ra = Giá chưa thuế phần hàng đã bán × Thuế suất.\nThế số: Tổng giá chưa thuế của 10.000 sp = 770.000.000 / 1,1 = 700.000.000 đồng; đại lý bán được 80%.\nTính toán: Giá tính thuế = 700.000.000 × 80% = 560.000.000 đồng → Thuế GTGT đầu ra = 560.000.000 × 10% = 56.000.000 đồng.\nMẹo tránh bẫy: Không trừ hoa hồng đại lý khỏi giá tính thuế GTGT đầu ra."
     },
     {
       "id": "thue-047",
@@ -629,7 +629,7 @@
         "Thuế GTGT đầu vào của X được khấu trừ là 60 triệu đồng."
       ],
       "answerIndex": 1,
-      "explanation": "Thuế GTGT đầu vào được khấu trừ tương ứng phần nguyên liệu dùng sản xuất sản phẩm A chịu thuế = 200 × (700 / 1.000) = 140 triệu đồng (60 triệu dùng cho sản phẩm B không chịu thuế không được khấu trừ)."
+      "explanation": "Công thức: Thuế GTGT đầu vào được khấu trừ = Tổng thuế GTGT đầu vào × (Khối lượng dùng cho sản phẩm chịu thuế / Tổng khối lượng).\nThế số: 700 kg dùng sản xuất sản phẩm A (chịu thuế) trên tổng 1.000 kg; tổng thuế GTGT = 200 triệu đồng.\nTính toán: Thuế GTGT đầu vào được khấu trừ = 200 × (700 / 1.000) = 140 triệu đồng.\nLưu ý: 60 triệu đồng tương ứng 300 kg dùng cho sản phẩm B không chịu thuế sẽ không được khấu trừ."
     },
     {
       "id": "thue-049",
@@ -655,7 +655,7 @@
         "Giá trị quần áo vượt quá 5 triệu đồng/người không được coi là khoản chi được trừ khi xác định thu nhập chịu thuế TNDN."
       ],
       "answerIndex": 3,
-      "explanation": "Chi trang phục bằng hiện vật (quần áo) có đầy đủ hóa đơn, chứng từ hợp pháp được trừ toàn bộ giá chưa thuế (66 / 1,1 = 60 triệu đồng), KHÔNG bị khống chế mức 5 triệu đồng/người/năm như chi bằng tiền mặt → D sai."
+      "explanation": "Tính toán: Giá chưa thuế = 66 / 1,1 = 60 triệu đồng.\nLưu ý: Chi trang phục bằng hiện vật (quần áo) có đầy đủ hóa đơn, chứng từ hợp pháp được trừ toàn bộ giá chưa thuế, KHÔNG bị khống chế 5 triệu đồng/người/năm như chi bằng tiền mặt.\nMẹo tránh bẫy: Nhận định phần giá trị quần áo vượt 5 triệu đồng/người không được trừ là sai."
     },
     {
       "id": "thue-051",
@@ -746,7 +746,7 @@
         "Chi mua và sử dụng tài liệu kỹ thuật phân bổ đều hàng năm, trong thời gian 36 tháng, có đầy đủ hóa đơn, chứng từ."
       ],
       "answerIndex": 3,
-      "explanation": "Chi phí mua tài liệu kỹ thuật phục vụ sản xuất kinh doanh có đầy đủ hóa đơn, chứng từ và phân bổ dần tối đa không quá 3 năm (36 tháng) được tính vào chi phí được trừ. Các khoản A, B, C đều không được trừ khi tính thuế TNDN."
+      "explanation": "Chi phí mua tài liệu kỹ thuật phục vụ sản xuất kinh doanh có đầy đủ hóa đơn, chứng từ và phân bổ dần tối đa không quá 3 năm (36 tháng) được tính vào chi phí được trừ.\nLưu ý: Các khoản chi đoàn thể/ủng hộ địa phương, vật tư đầu tư xây dựng cơ bản và tiền lương chủ công ty TNHH một thành viên đều không được trừ khi tính thuế TNDN."
     },
     {
       "id": "thue-058",
@@ -759,7 +759,7 @@
         "Thuế GTGT đầu vào của ô tô được khấu trừ là 40 triệu đồng."
       ],
       "answerIndex": 0,
-      "explanation": "Ô tô chở người từ 9 chỗ ngồi trở xuống không dùng kinh doanh vận tải/du lịch có giá chưa thuế = 2,2 / 1,1 = 2 tỷ đồng (> 1,6 tỷ đồng). Phần thuế GTGT đầu vào vượt mức 1,6 tỷ không được khấu trừ, chỉ được khấu trừ tối đa = 1,6 tỷ × 10% = 160 triệu đồng."
+      "explanation": "Công thức: Ô tô chở người ≤ 9 chỗ (không kinh doanh vận tải/du lịch) chỉ được khấu trừ thuế GTGT tương ứng tối đa 1,6 tỷ đồng giá chưa thuế.\nThế số: Giá chưa thuế = 2,2 / 1,1 = 2 tỷ đồng (> 1,6 tỷ đồng).\nTính toán: Thuế GTGT đầu vào được khấu trừ tối đa = 1,6 tỷ × 10% = 160 triệu đồng.\nLưu ý: Phần thuế GTGT tương ứng với giá trị vượt 1,6 tỷ đồng (40 triệu đồng) không được khấu trừ."
     },
     {
       "id": "thue-059",
@@ -811,7 +811,7 @@
         "Giảm trừ cho bản thân người nộp thuế 132trđ/người/năm"
       ],
       "answerIndex": 0,
-      "explanation": "Theo Nghị quyết 954/2020/UBTVQH14, mức giảm trừ bản thân là 11 trđ/tháng = 132 trđ/năm (không phải mức cũ 9 trđ/tháng = 108 trđ/năm), và người phụ thuộc là 4,4 trđ/tháng = 52,8 trđ/năm → A sai."
+      "explanation": "Theo Nghị quyết 954/2020/UBTVQH14, mức giảm trừ bản thân là 11 trđ/tháng = 132 trđ/năm (không phải mức cũ 9 trđ/tháng = 108 trđ/năm), và người phụ thuộc là 4,4 trđ/tháng = 52,8 trđ/năm.\nMẹo tránh bẫy: Mức 108 trđ/người/năm là mức cũ đã hết hiệu lực."
     },
     {
       "id": "thue-063",
@@ -864,7 +864,7 @@
         "Máy vi tính là đối tượng chịu thuế GTGT."
       ],
       "answerIndex": 2,
-      "explanation": "Thuế GTGT là thuế gián thu: người tiêu dùng (chị Trần Thị Minh) là người chịu thuế, còn cơ sở bán hàng (Công ty Trâm Anh) là đối tượng nộp thuế GTGT vào ngân sách nhà nước → C sai."
+      "explanation": "Thuế GTGT là thuế gián thu: người tiêu dùng (chị Trần Thị Minh) là người chịu thuế, còn cơ sở bán hàng (Công ty Trâm Anh) là đối tượng nộp thuế GTGT vào ngân sách nhà nước. Do đó nhận định chị Minh là đối tượng nộp thuế GTGT là sai."
     },
     {
       "id": "thue-067",
@@ -877,7 +877,7 @@
         "10.600 trđ"
       ],
       "answerIndex": 3,
-      "explanation": "Khoản chi góp vốn xây dựng trường tiểu học (10.000 trđ, khác với tài trợ giáo dục không hoàn lại) không được trừ vào chi phí → Chi phí được trừ = 25.000 - 10.000 = 15.000 trđ. Thu nhập tính thuế = 60.000 - 15.000 + 8.000 = 53.000 trđ → Thuế TNDN = 53.000 × 20% = 10.600 trđ."
+      "explanation": "Công thức: Thuế TNDN = (Doanh thu tính thuế − Chi phí được trừ + Thu nhập khác) × Thuế suất TNDN.\nThế số: Doanh thu 60.000 trđ; chi phí phát sinh 25.000 trđ (gồm 10.000 trđ góp vốn xây trường); lãi tài chính 8.000 trđ; thuế suất 20%.\nTính toán: Chi phí được trừ = 25.000 − 10.000 = 15.000 trđ; Thu nhập tính thuế = 60.000 − 15.000 + 8.000 = 53.000 trđ → Thuế TNDN = 53.000 × 20% = 10.600 trđ.\nMẹo tránh bẫy: Chi góp vốn xây trường không được trừ (khác với tài trợ giáo dục không hoàn lại)."
     },
     {
       "id": "thue-068",
@@ -903,7 +903,7 @@
         "Công ty TNHH Sao Mai là đối tượng nộp thuế nhập khẩu, thuế TTĐB, thuế GTGT."
       ],
       "answerIndex": 1,
-      "explanation": "Công ty SUE tại Úc là nhà cung cấp nước ngoài, không thuộc đối tượng nộp thuế xuất khẩu tại Việt Nam → B sai."
+      "explanation": "Công ty SUE tại Úc là nhà cung cấp nước ngoài, không thuộc đối tượng nộp thuế xuất khẩu tại Việt Nam. Vì vậy nhận định Công ty SUE là đối tượng nộp thuế xuất khẩu tại Việt Nam là sai."
     },
     {
       "id": "thue-070",
@@ -968,7 +968,7 @@
         "Công ty Nana là đối tượng nộp thuế TTĐB."
       ],
       "answerIndex": 2,
-      "explanation": "Trị giá tính thuế NK = 10.000 × 10 × 22.500 = 2.250.000.000 đồng. Thuế NK (30%) = 675.000.000 đồng. Giá tính thuế TTĐB = 2.250.000.000 + 675.000.000 = 2.925.000.000 đồng → Thuế TTĐB (50%) = 2.925.000.000 × 50% = 1.462.500.000 đồng."
+      "explanation": "Công thức: Giá tính thuế TTĐB hàng nhập khẩu = Trị giá tính thuế NK + Thuế NK.\nThế số: 10.000 sp × 10 USD/sp × 22.500 VND = 2.250.000.000 đồng; NK 30%, TTĐB 50%.\nTính toán: Thuế NK = 2.250.000.000 × 30% = 675.000.000 đồng; Giá tính thuế TTĐB = 2.250.000.000 + 675.000.000 = 2.925.000.000 đồng → Thuế TTĐB = 2.925.000.000 × 50% = 1.462.500.000 đồng."
     },
     {
       "id": "thue-075",
@@ -1124,7 +1124,7 @@
         "0 đồng"
       ],
       "answerIndex": 1,
-      "explanation": "Vì đề cho giá tính thuế GTGT (đã gồm thuế TTĐB) là 726.000.000 đồng nên giá tính thuế TTĐB = 726.000.000 / 1,65 = 440.000.000 đồng và thuế TTĐB = 440.000.000 × 65% = 286.000.000 đồng. Kết quả 471.900.000 đồng là do nhầm nhân trực tiếp 726.000.000 × 65%."
+      "explanation": "Công thức: Giá tính thuế TTĐB = Giá bán chưa thuế GTGT / (1 + thuế suất TTĐB).\nThế số: Giá tính thuế GTGT = 726.000.000 đồng; thuế suất TTĐB = 65%.\nTính toán: Giá tính thuế TTĐB = 726.000.000 / 1,65 = 440.000.000 đồng → Thuế TTĐB = 440.000.000 × 65% = 286.000.000 đồng.\nMẹo tránh bẫy: Không nhân trực tiếp 726.000.000 × 65% (471.900.000 đồng) vì giá tính thuế GTGT đã bao gồm thuế TTĐB."
     },
     {
       "id": "thue-087",
@@ -1151,7 +1151,7 @@
         "1.436.400.000 đồng"
       ],
       "answerIndex": 3,
-      "explanation": "Giá tính thuế NK tại cửa khẩu nhập đã gồm vận chuyển và bảo hiểm quốc tế = 15 USD/két → Trị giá tính thuế = 12.000 × 15 × 22.800 = 4.104.000.000 đồng → Thuế NK (35%) = 4.104.000.000 × 35% = 1.436.400.000 đồng."
+      "explanation": "Công thức: Thuế NK = Trị giá tính thuế NK (CIF) × Thuế suất NK.\nThế số: Giá tại cửa khẩu nhập đã gồm vận chuyển và bảo hiểm quốc tế = 15 USD/két; SL = 12.000 két; tỷ giá = 22.800 VND/USD; thuế suất NK 35%.\nTính toán: CIF = 12.000 × 15 × 22.800 = 4.104.000.000 đồng → Thuế NK = 4.104.000.000 × 35% = 1.436.400.000 đồng.\nMẹo tránh bẫy: Không cộng lại phí vận chuyển/bảo hiểm 0,5 USD/két vì đề ghi \"đã bao gồm\"."
     },
     {
       "id": "thue-089",
@@ -1164,7 +1164,7 @@
         "3.601.260.000 đồng"
       ],
       "answerIndex": 3,
-      "explanation": "Trị giá tính thuế NK = 4.104.000.000 đồng; Thuế NK (35%) = 1.436.400.000 đồng → Giá tính thuế TTĐB = 4.104.000.000 + 1.436.400.000 = 5.540.400.000 đồng → Thuế TTĐB (65%) = 5.540.400.000 × 65% = 3.601.260.000 đồng."
+      "explanation": "Công thức: Giá tính thuế TTĐB = Trị giá tính thuế NK + Thuế NK; Thuế TTĐB = Giá tính thuế TTĐB × Thuế suất TTĐB.\nThế số: 12.000 két × 15 USD × 22.800 = 4.104.000.000 đồng; NK 35%, TTĐB 65%.\nTính toán: Thuế NK = 4.104.000.000 × 35% = 1.436.400.000 đồng; Giá tính thuế TTĐB = 4.104.000.000 + 1.436.400.000 = 5.540.400.000 đồng → Thuế TTĐB = 5.540.400.000 × 65% = 3.601.260.000 đồng."
     },
     {
       "id": "thue-090",
@@ -1242,7 +1242,7 @@
         "Giá tính thuế GTGT của chiếc máy tính là 20 triệu đồng."
       ],
       "answerIndex": 1,
-      "explanation": "Công ty Hải Hà là bên mua hàng nên 2 triệu đồng (22 / 1,1 × 10%) là thuế GTGT đầu vào của Công ty Hải Hà và là thuế GTGT đầu ra của bên bán (Công ty Hồng Hoa) → B sai."
+      "explanation": "Công ty Hải Hà là bên mua hàng nên 2 triệu đồng (22 / 1,1 × 10%) là thuế GTGT đầu vào của Công ty Hải Hà và là thuế GTGT đầu ra của bên bán (Công ty Hồng Hoa). Do đó nhận định 2 triệu đồng là thuế GTGT đầu ra của Công ty Hải Hà là sai."
     },
     {
       "id": "thue-096",

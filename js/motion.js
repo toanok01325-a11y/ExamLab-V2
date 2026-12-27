@@ -141,7 +141,7 @@
   window.addEventListener('resize', () => requestAnimationFrame(syncAllPills), { passive: true });
   document.addEventListener('click', event => {
     const el = getElementTarget(event);
-    if (el && el.closest('.tab-list, .sheet-filter.segmented, .wrong-mode-switch, #open-question-list, #open-import, #open-wrong-book')) {
+    if (el && el.closest('.tab-list, .sheet-filter.segmented, .wrong-mode-switch, #open-question-list, #open-import, #open-wrong-book, #open-tools-drawer')) {
       setTimeout(syncAllPills, 40);
     }
   }, { passive: true });
@@ -191,13 +191,10 @@
   window.addEventListener('examlab:dashboard', event => {
     const detail = event && event.detail ? event.detail : null;
     if (!detail || reducedQuery.matches) return;
-    if (Number.isFinite(detail.totalQuestions) && detail.totalQuestions > 0) {
-      animateNumber(document.getElementById('hero-total'), detail.totalQuestions);
-    }
     if (Number.isFinite(detail.attempts) && detail.attempts > 0) {
       animateNumber(document.getElementById('hero-attempts'), detail.attempts);
     }
-    if (Number.isFinite(detail.accuracy)) {
+    if (Number.isFinite(detail.accuracy) && detail.accuracy > 0) {
       animateNumber(document.getElementById('hero-ring-value'), detail.accuracy, '%');
     }
   });

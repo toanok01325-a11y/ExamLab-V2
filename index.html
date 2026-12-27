@@ -36,14 +36,14 @@
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./css/style.css?v=19">
-  <script defer src="./js/storage.js?v=19"></script>
-  <script defer src="./js/telemetry.js?v=19"></script>
-  <script defer src="./js/parser.js?v=19"></script>
-  <script defer src="./js/exam-engine.js?v=19"></script>
-  <script defer src="./js/charts.js?v=19"></script>
-  <script defer src="./js/app.js?v=19"></script>
-  <script defer src="./js/motion.js?v=19"></script>
+  <link rel="stylesheet" href="./css/style.css?v=20">
+  <script defer src="./js/storage.js?v=20"></script>
+  <script defer src="./js/telemetry.js?v=20"></script>
+  <script defer src="./js/parser.js?v=20"></script>
+  <script defer src="./js/exam-engine.js?v=20"></script>
+  <script defer src="./js/charts.js?v=20"></script>
+  <script defer src="./js/app.js?v=20"></script>
+  <script defer src="./js/motion.js?v=20"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
@@ -143,7 +143,10 @@
               </div>
             </div>
           </div>
-          <button id="open-goal-modal" class="button subtle compact goal-edit-btn" type="button" aria-label="Chỉnh mục tiêu câu hỏi mỗi ngày">Mục tiêu</button>
+          <div class="goal-actions">
+            <button id="open-voucher-jar" class="button secondary compact goal-jar-btn" type="button" aria-label="Mở hũ thưởng tích lũy">🏺 Hũ thưởng (0)</button>
+            <button id="open-goal-modal" class="button subtle compact goal-edit-btn" type="button" aria-label="Chỉnh mục tiêu câu hỏi mỗi ngày">Mục tiêu</button>
+          </div>
         </section>
 
         <section class="section-block" aria-labelledby="progress-heading">
@@ -179,7 +182,7 @@
           <div class="filter-bar">
             <div class="search-row">
               <label class="search-box">
-                <span aria-hidden="true">⌕</span>
+                <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
                 <input id="search-input" type="search" placeholder="Tìm bộ đề..." aria-label="Tìm bộ đề">
               </label>
               <select id="difficulty-filter" aria-label="Lọc độ khó">
@@ -226,6 +229,7 @@
               <span id="question-topic" class="topic-label"></span>
               <span id="question-number" class="question-count"></span>
               <div class="text-size-controls" aria-label="Cỡ chữ và thao tác câu hỏi">
+                <button id="open-tools-drawer" class="text-size-button tools-drawer-trigger" type="button" aria-expanded="false" aria-controls="tools-drawer" aria-label="Mở ngăn kéo Công thức và Nháp nhanh (phím C)" title="Công thức & Nháp nhanh (phím C)">Công thức · Nháp</button>
                 <button id="ask-toan-exam" class="text-size-button ask-toan-btn" type="button" aria-label="Hỏi Toàn về câu này" title="Hỏi Toàn về câu này">? Hỏi Toàn</button>
                 <button id="copy-question" class="text-size-button copy-question-btn" type="button" aria-label="Sao chép câu hỏi hiện tại" title="Sao chép câu hỏi">Sao chép</button>
                 <button id="font-smaller" class="text-size-button" type="button" aria-label="Giảm cỡ chữ">A−</button>
@@ -267,6 +271,122 @@
             </button>
           </aside>
         </div>
+
+        <aside id="tools-drawer" class="tools-drawer hidden" aria-label="Công thức và nháp nhanh" aria-hidden="true">
+          <div class="tools-drawer-head">
+            <div>
+              <p class="eyebrow">TRỢ THỦ PHÒNG THI</p>
+              <h2 class="tools-drawer-title">Công thức &amp; Nháp nhanh</h2>
+            </div>
+            <button id="close-tools-drawer" class="icon-button" type="button" aria-label="Đóng ngăn kéo">×</button>
+          </div>
+          <div class="tab-list tools-drawer-tabs" role="tablist" aria-label="Chọn công cụ">
+            <button id="drawer-tab-btn-formulas" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="drawer-panel-formulas" data-drawer-tab="formulas">Công thức Thuế</button>
+            <button id="drawer-tab-btn-scratch" class="tab" type="button" role="tab" aria-selected="false" aria-controls="drawer-panel-scratch" data-drawer-tab="scratch">Nháp &amp; Ghi chú</button>
+          </div>
+          <div class="tools-drawer-body">
+            <div id="drawer-panel-formulas" class="drawer-tab-panel" role="tabpanel" aria-labelledby="drawer-tab-btn-formulas">
+              <div id="drawer-formulas-lock" class="drawer-lock-note hidden">
+                <p><strong>Đang Thi thật</strong> — chuyển qua tab <strong>Nháp &amp; Ghi chú</strong> để tính nhé.</p>
+                <button id="drawer-switch-scratch" class="button subtle compact" type="button">Mở tab Nháp →</button>
+              </div>
+              <div id="drawer-formulas-content" class="formula-accordion">
+                <details open>
+                  <summary>GTGT — Giá trị gia tăng</summary>
+                  <ul>
+                    <li><strong>Quy đổi giá chưa thuế:</strong> Giá chưa GTGT = Giá đã gồm GTGT / (1 + t)</li>
+                    <li><strong>Phương pháp khấu trừ:</strong> GTGT phải nộp = Đầu ra − Đầu vào được khấu trừ</li>
+                    <li><strong>Ô tô ≤ 9 chỗ (không KD vận tải/du lịch):</strong> chỉ khấu trừ tối đa trên 1,6 tỷ đồng giá chưa thuế</li>
+                    <li><strong>Thuế suất cốt lõi:</strong> 0% (xuất khẩu), 5% (thiết yếu), 8% (giảm theo NQ từng giai đoạn), 10% (phổ thông)</li>
+                  </ul>
+                </details>
+                <details>
+                  <summary>TTĐB — Tiêu thụ đặc biệt</summary>
+                  <ul>
+                    <li><strong>Thứ tự tính thuế NK:</strong> CIF → Thuế NK → TTĐB → GTGT</li>
+                    <li><strong>Giá tính TTĐB hàng NK:</strong> = CIF + Thuế NK</li>
+                    <li><strong>Giá tính TTĐB hàng SX trong nước:</strong> = Giá bán chưa GTGT / (1 + t<sub>TTĐB</sub>)</li>
+                    <li><strong>Thuế suất thường gặp:</strong> Bia 65%, Rượu 35%–65%, Thuốc lá 75%, Điều hòa ≤ 90.000 BTU 10%</li>
+                  </ul>
+                </details>
+                <details>
+                  <summary>XNK — Xuất nhập khẩu</summary>
+                  <ul>
+                    <li><strong>Thuế NK (%) :</strong> = Trị giá tính thuế (CIF tại cửa khẩu nhập) × t<sub>NK</sub></li>
+                    <li><strong>Thuế XK (%) :</strong> = Trị giá tính thuế (FOB tại cửa khẩu xuất) × t<sub>XK</sub></li>
+                    <li><strong>Thuế tuyệt đối:</strong> = Số lượng × Mức thuế tuyệt đối/đơn vị (không nhân tỷ giá nếu tính VND/sp)</li>
+                    <li><strong>Lưu ý:</strong> "đã bao gồm vận chuyển, bảo hiểm QT" thì không cộng lại vào CIF</li>
+                  </ul>
+                </details>
+                <details>
+                  <summary>TNDN — Thu nhập doanh nghiệp</summary>
+                  <ul>
+                    <li><strong>Thuế TNDN:</strong> = (Thu nhập tính thuế − Trích lập quỹ KH&amp;CN) × t<sub>TNDN</sub></li>
+                    <li><strong>TNTT:</strong> = Thu nhập chịu thuế − (TN miễn thuế + Lỗ kết chuyển)</li>
+                    <li><strong>Trang phục:</strong> hiện vật có hóa đơn trừ đủ; tiền mặt tối đa 5 trđ/người/năm</li>
+                    <li><strong>Thuế suất phổ thông:</strong> 20%</li>
+                  </ul>
+                </details>
+                <details>
+                  <summary>TNCN — Thu nhập cá nhân</summary>
+                  <ul>
+                    <li><strong>TNTT tiền lương:</strong> = Thu nhập chịu thuế − Các khoản giảm trừ</li>
+                    <li><strong>Giảm trừ gia cảnh (NQ 954/2020):</strong> Bản thân 11 trđ/tháng (132 trđ/năm); NPT 4,4 trđ/tháng (52,8 trđ/năm)</li>
+                    <li><strong>Biểu lũy tiến từng phần:</strong> 7 bậc từ 5% đến 35% (tính trên TNTT tháng)</li>
+                    <li><strong>Không cư trú:</strong> 20% trên thu nhập chịu thuế từ tiền lương, tiền công tại VN</li>
+                  </ul>
+                </details>
+              </div>
+            </div>
+
+            <div id="drawer-panel-scratch" class="drawer-tab-panel hidden" role="tabpanel" aria-labelledby="drawer-tab-btn-scratch">
+              <div class="mini-calc" aria-label="Máy tính mini">
+                <label class="form-label" for="calc-input">Máy tính nhanh</label>
+                <div class="calc-display-wrap">
+                  <input id="calc-input" class="field-input calc-input" type="text" inputmode="decimal" placeholder="VD: 726000000 / 1.65" autocomplete="off" aria-label="Biểu thức tính toán">
+                  <div id="calc-result" class="calc-result num" aria-live="polite">= 0</div>
+                </div>
+                <div class="calc-grid" role="group" aria-label="Bàn phím máy tính">
+                  <button type="button" class="calc-btn calc-op" data-calc-action="clear">C</button>
+                  <button type="button" class="calc-btn calc-op" data-calc-action="back" aria-label="Xóa 1 ký tự">⌫</button>
+                  <button type="button" class="calc-btn calc-op" data-calc-val="%">%</button>
+                  <button type="button" class="calc-btn calc-op" data-calc-val="/">÷</button>
+                  <button type="button" class="calc-btn" data-calc-val="7">7</button>
+                  <button type="button" class="calc-btn" data-calc-val="8">8</button>
+                  <button type="button" class="calc-btn" data-calc-val="9">9</button>
+                  <button type="button" class="calc-btn calc-op" data-calc-val="*">×</button>
+                  <button type="button" class="calc-btn" data-calc-val="4">4</button>
+                  <button type="button" class="calc-btn" data-calc-val="5">5</button>
+                  <button type="button" class="calc-btn" data-calc-val="6">6</button>
+                  <button type="button" class="calc-btn calc-op" data-calc-val="-">−</button>
+                  <button type="button" class="calc-btn" data-calc-val="1">1</button>
+                  <button type="button" class="calc-btn" data-calc-val="2">2</button>
+                  <button type="button" class="calc-btn" data-calc-val="3">3</button>
+                  <button type="button" class="calc-btn calc-op" data-calc-val="+">+</button>
+                  <button type="button" class="calc-btn calc-wide" data-calc-val="0">0</button>
+                  <button type="button" class="calc-btn" data-calc-val=".">.</button>
+                  <button type="button" class="calc-btn calc-eq" data-calc-action="eval">=</button>
+                </div>
+                <div class="calc-history-wrap">
+                  <span class="calc-history-label muted">3 phép tính gần nhất</span>
+                  <ul id="calc-history" class="calc-history num"></ul>
+                </div>
+              </div>
+
+              <div class="drawer-notes-area">
+                <div class="drawer-note-head">
+                  <label class="form-label" for="drawer-note-input">Ghi chú câu này</label>
+                  <span id="drawer-note-status" class="muted">Tự động lưu</span>
+                </div>
+                <textarea id="drawer-note-input" class="field-input drawer-note-input" rows="4" maxlength="1000" placeholder="Ghi công thức rút gọn, mẹo nhớ hoặc điểm dễ nhầm của câu này..."></textarea>
+                <div class="drawer-note-foot">
+                  <span id="drawer-note-count" class="muted num">0 / 1000</span>
+                  <button id="drawer-note-clear" class="text-button" type="button">Xóa ghi chú</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
 
         <nav class="exam-bottom" aria-label="Điều hướng câu hỏi">
           <button id="prev-question" class="nav-action" type="button" aria-label="Câu trước"><span aria-hidden="true">←</span><small>Trước</small></button>
@@ -312,6 +432,14 @@
           </div>
         </div>
 
+        <div class="result-actions">
+          <button id="retry-wrong" class="button primary" type="button">Làm lại câu sai</button>
+          <button id="retry-all" class="button secondary" type="button">Làm lại cả đề</button>
+          <button id="results-home" class="button subtle" type="button">Trang chủ</button>
+        </div>
+
+        <p id="results-due-hint" class="due-reminder hidden" role="status"></p>
+
         <section class="section-block" aria-labelledby="topic-heading">
           <div class="section-heading">
             <div>
@@ -321,12 +449,6 @@
           </div>
           <div id="topic-analysis" class="topic-analysis panel"></div>
         </section>
-
-        <div class="result-actions">
-          <button id="retry-wrong" class="button primary" type="button">Làm lại câu sai</button>
-          <button id="retry-all" class="button secondary" type="button">Làm lại cả đề</button>
-          <button id="results-home" class="button subtle" type="button">Trang chủ</button>
-        </div>
 
         <section class="section-block" aria-labelledby="review-heading">
           <div class="section-heading review-heading">
@@ -408,7 +530,8 @@
               <div id="flashcard-back" class="flashcard-face flashcard-back panel" aria-hidden="true">
                 <p class="eyebrow">ĐÁP ÁN ĐÚNG</p>
                 <p id="flashcard-answer" class="flashcard-answer"></p>
-                <p id="flashcard-explanation" class="flashcard-explanation"></p>
+                <div id="flashcard-explanation" class="flashcard-explanation"></div>
+                <p id="flashcard-note" class="personal-note-box hidden"></p>
                 <div class="flashcard-actions">
                   <button id="flashcard-forgot" class="button danger-soft" type="button">Chưa nhớ</button>
                   <button id="flashcard-known" class="button primary" type="button">Đã thuộc</button>
@@ -499,7 +622,7 @@
           </div>
         </div>
 
-        <label class="form-group">
+        <label id="setup-duration-group" class="form-group">
           <span class="form-label">Thời gian (phút)</span>
           <input id="setup-duration" class="field-input" type="number" min="1" value="15">
         </label>
@@ -586,6 +709,14 @@
       </div>
       <div class="modal-body">
         <p id="confirm-summary" class="confirm-summary"></p>
+        <div id="confirm-blank-wrap" class="confirm-chip-group hidden">
+          <span class="confirm-chip-label">Câu bỏ trống (bấm để quay lại làm):</span>
+          <div id="confirm-blank-chips" class="confirm-chip-list"></div>
+        </div>
+        <div id="confirm-flag-wrap" class="confirm-chip-group hidden">
+          <span class="confirm-chip-label">Câu đã gắn cờ (bấm để xem lại):</span>
+          <div id="confirm-flag-chips" class="confirm-chip-list"></div>
+        </div>
         <p class="muted">Sau khi nộp, bạn sẽ không thể thay đổi câu trả lời.</p>
       </div>
       <div class="modal-footer button-row">
@@ -670,6 +801,7 @@
           <div class="shortcut-row"><dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>Chuyển câu trước / câu sau</dd></div>
           <div class="shortcut-row"><dt><kbd>1–4</kbd> / <kbd>A–D</kbd></dt><dd>Chọn đáp án tương ứng</dd></div>
           <div class="shortcut-row"><dt><kbd>F</kbd></dt><dd>Gắn hoặc bỏ cờ câu hiện tại</dd></div>
+          <div class="shortcut-row"><dt><kbd>C</kbd></dt><dd>Mở / đóng ngăn kéo Công thức &amp; Nháp nhanh</dd></div>
           <div class="shortcut-row"><dt><kbd>Enter</kbd></dt><dd>Sang câu tiếp (khi đã chọn đáp án ở Ôn tập)</dd></div>
           <div class="shortcut-row"><dt><kbd>?</kbd></dt><dd>Mở / đóng bảng phím tắt này</dd></div>
           <div class="shortcut-row"><dt><kbd>Esc</kbd></dt><dd>Đóng hộp thoại đang mở</dd></div>
@@ -704,7 +836,7 @@
         </label>
         <label class="form-group">
           <span class="form-label">Nội dung lời nhắn</span>
-          <textarea id="feedback-message" class="field-input feedback-textarea" rows="4" maxlength="1000" placeholder="Bạn muốn góp ý tính năng, báo câu hỏi sai hay gửi lời nhắn cho Toàn?"></textarea>
+          <textarea id="feedback-message" class="field-input feedback-textarea" rows="3" maxlength="1000" placeholder="Bạn muốn góp ý tính năng, báo câu hỏi sai hay gửi lời nhắn cho Toàn?"></textarea>
         </label>
         <p id="feedback-bug-hint" class="feedback-bug-hint hidden">Phát hiện lỗi của Toàn là có thưởng nha — đính kèm ảnh chụp màn hình giúp Toàn sửa cái rẹt nhé!</p>
         <div class="feedback-attach-group">
@@ -752,6 +884,24 @@
       <div class="modal-footer button-row">
         <button id="voucher-save-heart" class="button secondary" type="button">Lưu vui trong tim</button>
         <button id="voucher-claim" class="button primary" type="button">Chốt đơn đòi Toàn ngay 💌</button>
+      </div>
+    </section>
+
+    <section id="voucher-jar-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="voucher-jar-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">BỘ SƯU TẬP PHẦN THƯỞNG</p>
+          <h2 id="voucher-jar-title">Hũ thưởng của bạn</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="voucher-jar-due-hint" class="due-reminder hidden"></p>
+        <div id="voucher-jar-list" class="voucher-jar-list"></div>
+        <p id="voucher-jar-empty" class="empty-state hidden">Chưa có voucher nào trong hũ. Hoàn thành mục tiêu ngày hoặc ôn hết thẻ đến hạn để mở quà nha!</p>
+      </div>
+      <div class="modal-footer">
+        <button class="button primary full" type="button" data-close-modal>Đóng hũ thưởng</button>
       </div>
     </section>
 

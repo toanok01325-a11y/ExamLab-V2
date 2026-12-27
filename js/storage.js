@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
   const PREFIX = 'examlab.v1.';
-  const DATA_KEYS = ['history', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
+  const DATA_KEYS = ['history', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'notes', 'vouchers', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
   const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const defaults = {
     history: [],
@@ -11,6 +11,8 @@
     lastResults: {},
     wrongBook: [],
     studyGoal: { dailyTarget: 20, dailyDone: {}, streak: 0, lastActiveDate: '' },
+    notes: {},
+    vouchers: [],
     userName: '',
     profileName: '',
     shareResults: true,
@@ -284,9 +286,9 @@
 
     getFontSize: () => {
       const value = Number(read('fontSize', 1));
-      return Number.isFinite(value) ? Math.min(1.4, Math.max(0.8, value)) : 1;
+      return Number.isFinite(value) ? Math.min(1.2, Math.max(0.8, value)) : 1;
     },
-    setFontSize: value => write('fontSize', Math.min(1.4, Math.max(0.8, Number(value) || 1))),
+    setFontSize: value => write('fontSize', Math.min(1.2, Math.max(0.8, Number(value) || 1))),
 
     getUserName: () => {
       const value = read('userName', defaults.userName);
@@ -365,6 +367,115 @@
       }
       goal.lastActiveDate = today;
       return write('studyGoal', goal);
+    },
+
+    getNotes: () => {
+      const value = read('notes', defaults.notes);
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+      const clean = {};
+      Object.entries(value).slice(-500).forEach(([k, v]) => {
+        if (typeof k === 'string' && k.trim() && typeof v === 'string' && v.trim()) {
+          clean[k.trim().slice(0, 120)] = v.slice(0, 1000);
+        }
+      });
+      return clean;
+    },
+    getNote: key => {
+      if (typeof key !== 'string' || !key.trim()) return '';
+      const map = Store.getNotes();
+      return typeof map[key.trim()] === 'string' ? map[key.trim()] : '';
+    },
+    setNote: (key, content) => {
+      if (typeof key !== 'string' || !key.trim()) return false;
+      const map = Store.getNotes();
+      const k = key.trim().slice(0, 120);
+      const val = String(content || '').trim().slice(0, 1000);
+      if (!val) delete map[k];
+      else map[k] = val;
+      return write('notes', map);
+    },
+    setNotes: map => {
+      if (!map || typeof map !== 'object' || Array.isArray(map)) return write('notes', {});
+      const clean = {};
+      Object.entries(map).slice(-500).forEach(([k, v]) => {
+        if (typeof k === 'string' && k.trim() && typeof v === 'string' && v.trim()) {
+          clean[k.trim().slice(0, 120)] = v.trim().slice(0, 1000);
+        }
+      });
+      return write('notes', clean);
+    },
+
+    getVouchers: () => {
+      const value = read('vouchers', defaults.vouchers);
+      if (!Array.isArray(value)) return [];
+      const seen = new Set();
+      const out = [];
+      value.forEach(item => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+        const dateKey = typeof item.dateKey === 'string' && item.dateKey.trim() ? item.dateKey.trim().slice(0, 32) : '';
+        if (!dateKey || seen.has(dateKey)) return;
+        seen.add(dateKey);
+        const title = typeof item.title === 'string' ? item.title.trim().slice(0, 240) : '';
+        if (!title) return;
+        out.push({
+          id: typeof item.id === 'string' && item.id.trim() ? item.id.trim().slice(0, 64) : `v-${dateKey}`,
+          dateKey,
+          title,
+          note: typeof item.note === 'string' ? item.note.trim().slice(0, 240) : '',
+          redeemed: Boolean(item.redeemed),
+          redeemedAt: item.redeemed && Number.isFinite(Number(item.redeemedAt)) ? Number(item.redeemedAt) : 0
+        });
+      });
+      return out.slice(-200);
+    },
+    setVouchers: list => {
+      const seen = new Set();
+      const out = [];
+      (Array.isArray(list) ? list : []).forEach(item => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+        const dateKey = typeof item.dateKey === 'string' && item.dateKey.trim() ? item.dateKey.trim().slice(0, 32) : '';
+        if (!dateKey || seen.has(dateKey)) return;
+        const title = typeof item.title === 'string' ? item.title.trim().slice(0, 240) : '';
+        if (!title) return;
+        seen.add(dateKey);
+        out.push({
+          id: typeof item.id === 'string' && item.id.trim() ? item.id.trim().slice(0, 64) : `v-${dateKey}`,
+          dateKey,
+          title,
+          note: typeof item.note === 'string' ? item.note.trim().slice(0, 240) : '',
+          redeemed: Boolean(item.redeemed),
+          redeemedAt: item.redeemed && Number.isFinite(Number(item.redeemedAt)) ? Number(item.redeemedAt) : 0
+        });
+      });
+      return write('vouchers', out.slice(-200));
+    },
+    addVoucher: item => {
+      if (!item || typeof item !== 'object') return false;
+      const dateKey = typeof item.dateKey === 'string' && item.dateKey.trim() ? item.dateKey.trim().slice(0, 32) : toLocalDateKey();
+      const list = Store.getVouchers();
+      if (list.some(v => v.dateKey === dateKey)) return false;
+      const title = String(item.title || '').trim().slice(0, 240);
+      if (!title) return false;
+      list.push({
+        id: typeof item.id === 'string' && item.id.trim() ? item.id.trim().slice(0, 64) : `v-${dateKey}-${Date.now()}`,
+        dateKey,
+        title,
+        note: String(item.note || '').trim().slice(0, 240),
+        redeemed: Boolean(item.redeemed),
+        redeemedAt: item.redeemed ? Date.now() : 0
+      });
+      return write('vouchers', list.slice(-200));
+    },
+    redeemVoucher: (id, redeemed = true) => {
+      if (typeof id !== 'string' || !id) return false;
+      const list = Store.getVouchers();
+      let updated = false;
+      const next = list.map(v => {
+        if (v.id !== id) return v;
+        updated = true;
+        return { ...v, redeemed: Boolean(redeemed), redeemedAt: redeemed ? Date.now() : 0 };
+      });
+      return updated ? write('vouchers', next) : false;
     },
 
     clearAll: () => DATA_KEYS.every(key => remove(key))
