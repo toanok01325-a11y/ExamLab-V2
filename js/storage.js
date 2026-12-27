@@ -2,10 +2,11 @@
 (function (global) {
   'use strict';
   const PREFIX = 'examlab.v1.';
-  const DATA_KEYS = ['history', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'notes', 'vouchers', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
+  const DATA_KEYS = ['history', 'historySnapshots', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'notes', 'vouchers', 'toanReplies', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
   const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const defaults = {
     history: [],
+    historySnapshots: [],
     draft: null,
     customExams: [],
     lastResults: {},
@@ -13,6 +14,8 @@
     studyGoal: { dailyTarget: 20, dailyDone: {}, streak: 0, lastActiveDate: '' },
     notes: {},
     vouchers: [],
+    toanReplies: {},
+    sound: false,
     userName: '',
     profileName: '',
     shareResults: true,
@@ -161,6 +164,88 @@
       : [];
   }
 
+  function sanitizeHistorySnapshot(item) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+    const examId = typeof item.examId === 'string' ? item.examId.trim().slice(0, 120) : '';
+    if (!examId) return null;
+    if (!Array.isArray(item.qIds) || !item.qIds.length || !Array.isArray(item.picks)) return null;
+    const qIds = item.qIds.map(id => (typeof id === 'string' ? id.trim().slice(0, 120) : ''));
+    if (qIds.every(id => !id)) return null;
+    const len = qIds.length;
+    const picks = qIds.map((_, idx) => {
+      const p = item.picks[idx];
+      if (p === null || p === undefined || p === -1 || p === '') return null;
+      const n = Number(p);
+      return Number.isInteger(n) && n >= 0 && n <= 3 ? n : null;
+    });
+    const flags = Array.isArray(item.flags)
+      ? Array.from(new Set(item.flags.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < len)))
+      : [];
+    const total = Math.max(0, Math.floor(Number(item.total) || len));
+    const correct = Math.min(total, Math.max(0, Math.floor(Number(item.correct) || 0)));
+    const wrong = Math.min(total - correct, Math.max(0, Math.floor(Number(item.wrong) || 0)));
+    const blank = Math.min(total - correct - wrong, Math.max(0, Math.floor(Number(item.blank) || Math.max(0, total - correct - wrong))));
+    const rawScore = Number(item.score);
+    const score = Number.isFinite(rawScore) ? Math.min(10, Math.max(0, Math.round(rawScore * 100) / 100)) : 0;
+    const durationMs = Math.max(0, Math.floor(Number(item.durationMs) || 0));
+    const finishedAt = Number.isFinite(Number(item.finishedAt)) && Number(item.finishedAt) > 0 ? Math.floor(Number(item.finishedAt)) : 0;
+    if (!finishedAt) return null;
+    return {
+      examId,
+      qIds,
+      picks,
+      flags,
+      durationMs,
+      score,
+      correct,
+      wrong,
+      blank,
+      total,
+      mode: item.mode === 'practice' ? 'practice' : 'exam',
+      finishedAt
+    };
+  }
+
+  function writeSnapshotsWithQuotaGuard(list) {
+    const sorted = (Array.isArray(list) ? list : [])
+      .map(sanitizeHistorySnapshot)
+      .filter(Boolean)
+      .sort((a, b) => a.finishedAt - b.finishedAt)
+      .slice(-15);
+    const tiers = [15, 10, 5, 2, 0];
+    for (let i = 0; i < tiers.length; i += 1) {
+      const limit = tiers[i];
+      const sliced = limit === 0 ? [] : sorted.slice(-limit);
+      try {
+        global.localStorage.setItem(PREFIX + 'historySnapshots', JSON.stringify(sliced));
+        lastError = null;
+        return { ok: true, kept: sliced.length, trimmed: sliced.length < sorted.length };
+      } catch (err) {
+        if (!isQuotaError(err)) {
+          return { ok: false, kept: 0, trimmed: false };
+        }
+      }
+    }
+    return { ok: false, kept: 0, trimmed: true };
+  }
+
+  function sanitizeToanReplies(map) {
+    if (!map || typeof map !== 'object' || Array.isArray(map)) return {};
+    const clean = {};
+    Object.entries(map).slice(-200).forEach(([k, v]) => {
+      const qid = String(k || '').trim().slice(0, 120);
+      if (!qid || !v || typeof v !== 'object' || Array.isArray(v)) return;
+      const reply = String(v.reply || '').trim().slice(0, 1500);
+      if (!reply) return;
+      clean[qid] = {
+        reply,
+        answeredAt: v.answeredAt || '',
+        questionPreview: String(v.questionPreview || '').trim().slice(0, 180)
+      };
+    });
+    return clean;
+  }
+
   const Store = {
     getLastError: () => lastError,
     onError: handler => { errorHandler = typeof handler === 'function' ? handler : null; },
@@ -178,6 +263,28 @@
       return write('history', list.slice(-100));
     },
     setHistory: list => write('history', sanitizeHistory(list)),
+
+    getHistorySnapshots: () => {
+      const value = read('historySnapshots', defaults.historySnapshots);
+      return Array.isArray(value) ? value.map(sanitizeHistorySnapshot).filter(Boolean).slice(-15) : [];
+    },
+    setHistorySnapshots: list => writeSnapshotsWithQuotaGuard(list),
+    saveHistorySnapshot: snap => {
+      const clean = sanitizeHistorySnapshot(snap);
+      if (!clean) return { ok: false, kept: 0, trimmed: false };
+      const existing = Store.getHistorySnapshots().filter(
+        s => !(s.examId === clean.examId && s.finishedAt === clean.finishedAt)
+      );
+      existing.push(clean);
+      return writeSnapshotsWithQuotaGuard(existing);
+    },
+    removeHistorySnapshot: (examId, finishedAt) => {
+      if (!examId || !finishedAt) return false;
+      const next = Store.getHistorySnapshots().filter(
+        s => !(s.examId === examId && Number(s.finishedAt) === Number(finishedAt))
+      );
+      return writeSnapshotsWithQuotaGuard(next).ok;
+    },
 
     getLastResults: () => {
       const value = read('lastResults', defaults.lastResults);
@@ -477,6 +584,38 @@
       });
       return updated ? write('vouchers', next) : false;
     },
+
+    getToanReplies: () => sanitizeToanReplies(read('toanReplies', defaults.toanReplies)),
+    setToanReplies: map => write('toanReplies', sanitizeToanReplies(map)),
+    mergeToanReplies: items => {
+      const current = Store.getToanReplies();
+      let added = 0;
+      let updated = 0;
+      (Array.isArray(items) ? items : []).forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const qid = String(item.questionId || '').trim().slice(0, 120);
+        const reply = String(item.reply || '').trim().slice(0, 1500);
+        if (!qid || !reply) return;
+        const prev = current[qid];
+        const nextEntry = {
+          reply,
+          answeredAt: item.answeredAt || '',
+          questionPreview: String(item.questionPreview || (prev && prev.questionPreview) || '').trim().slice(0, 180)
+        };
+        if (!prev) {
+          current[qid] = nextEntry;
+          added += 1;
+        } else if (prev.reply !== nextEntry.reply || String(prev.answeredAt) !== String(nextEntry.answeredAt)) {
+          current[qid] = nextEntry;
+          updated += 1;
+        }
+      });
+      const ok = write('toanReplies', sanitizeToanReplies(current));
+      return { ok, added, updated, total: Object.keys(current).length };
+    },
+
+    getSoundEnabled: () => read('sound', defaults.sound) === true,
+    setSoundEnabled: value => write('sound', Boolean(value)),
 
     clearAll: () => DATA_KEYS.every(key => remove(key))
   };

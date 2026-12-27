@@ -36,14 +36,14 @@
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./css/style.css?v=20">
-  <script defer src="./js/storage.js?v=20"></script>
-  <script defer src="./js/telemetry.js?v=20"></script>
-  <script defer src="./js/parser.js?v=20"></script>
-  <script defer src="./js/exam-engine.js?v=20"></script>
-  <script defer src="./js/charts.js?v=20"></script>
-  <script defer src="./js/app.js?v=20"></script>
-  <script defer src="./js/motion.js?v=20"></script>
+  <link rel="stylesheet" href="./css/style.css?v=21">
+  <script defer src="./js/storage.js?v=21"></script>
+  <script defer src="./js/telemetry.js?v=21"></script>
+  <script defer src="./js/parser.js?v=21"></script>
+  <script defer src="./js/exam-engine.js?v=21"></script>
+  <script defer src="./js/charts.js?v=21"></script>
+  <script defer src="./js/app.js?v=21"></script>
+  <script defer src="./js/motion.js?v=21"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
@@ -71,6 +71,7 @@
             <p id="hero-greeting" class="hero-copy">Ôn từ từ theo nhịp của bạn, từng câu một&nbsp;nha.</p>
             <div class="hero-actions">
               <button id="hero-quick-start" class="button primary hero-cta" type="button">Làm 5 câu khởi động <span aria-hidden="true">→</span></button>
+              <button id="hero-trap-drill" class="button secondary hero-cta hero-trap-cta hidden" type="button">Bẫy hay sai (0 câu)</button>
             </div>
             <div class="hero-stats" aria-label="Tổng quan nhanh">
               <div class="hero-stat"><strong id="hero-total">0</strong><span>Câu hỏi</span></div>
@@ -216,6 +217,10 @@
           <span id="exam-progress-text" class="exam-progress-text">0/0</span>
           <span id="timer" class="timer" role="timer">15:00</span>
           <button id="pause-practice" class="button subtle compact hidden" type="button" aria-label="Tạm dừng giờ ôn tập">Tạm dừng</button>
+          <button id="sound-toggle" class="icon-button sound-toggle-btn" type="button" aria-pressed="false" aria-label="Bật âm thanh phản hồi" title="Bật âm thanh phản hồi (mặc định tắt)">
+            <svg class="sound-icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3.5v6h3L11 19Z"/><path d="m16 9.5 4.5 4.5M20.5 9.5 16 14"/></svg>
+            <svg class="sound-icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.5 9H3.5v6h3L11 19Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+          </button>
           <button id="exam-theme-toggle" class="icon-button theme-toggle-btn exam-theme-toggle" type="button" aria-label="Chuyển sang giao diện tối" title="Chuyển sang giao diện tối">
             <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.5 8.5 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z"/></svg>
             <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
@@ -401,7 +406,10 @@
           <div class="results-header-left">
             <button id="results-home-top" class="icon-button" type="button" aria-label="Về trang chủ">←</button>
             <div>
-              <p class="eyebrow">KẾT QUẢ CỦA BẠN</p>
+              <div class="results-eyebrow-row">
+                <p class="eyebrow">KẾT QUẢ CỦA BẠN</p>
+                <span id="results-history-badge" class="history-review-badge hidden">Đang xem lại từ Lịch sử</span>
+              </div>
               <h1 id="results-title">Hoàn thành bài thi!</h1>
             </div>
           </div>
@@ -433,6 +441,7 @@
         </div>
 
         <div class="result-actions">
+          <button id="results-history-back" class="button secondary hidden" type="button">← Quay lại Lịch sử</button>
           <button id="retry-wrong" class="button primary" type="button">Làm lại câu sai</button>
           <button id="retry-all" class="button secondary" type="button">Làm lại cả đề</button>
           <button id="results-home" class="button subtle" type="button">Trang chủ</button>
@@ -476,11 +485,22 @@
             <h1 id="history-title">Lịch sử làm bài</h1>
           </div>
         </div>
-        <div class="section-heading compact-heading">
+        <div class="section-heading compact-heading history-toolbar">
           <span id="history-summary" class="muted">0 lượt thi</span>
           <button id="clear-all-data" class="button danger-soft compact" type="button">Xóa toàn bộ dữ liệu</button>
         </div>
+        <div id="history-filter-bar" class="history-filter-bar hidden" aria-label="Lọc lịch sử làm bài">
+          <select id="history-exam-filter" aria-label="Lọc theo bộ đề">
+            <option value="all">Mọi bộ đề</option>
+          </select>
+          <div id="history-mode-filter" class="chip-row history-mode-chips" role="group" aria-label="Lọc theo chế độ">
+            <button type="button" class="filter-chip active" data-history-mode="all" aria-pressed="true">Tất cả</button>
+            <button type="button" class="filter-chip" data-history-mode="exam" aria-pressed="false">Thi thật</button>
+            <button type="button" class="filter-chip" data-history-mode="practice" aria-pressed="false">Ôn tập</button>
+          </div>
+        </div>
         <div id="history-list" class="review-list"></div>
+        <p id="history-filtered-empty" class="empty-state hidden">Không có lượt làm nào khớp bộ lọc hiện tại.</p>
         <p id="history-empty" class="empty-state hidden">Bạn chưa hoàn thành bài thi nào.</p>
       </section>
 
@@ -495,6 +515,7 @@
         <div class="section-heading compact-heading wrong-book-toolbar">
           <span id="wrong-book-summary" class="muted">0 câu cần ôn</span>
           <div class="heading-actions">
+            <button id="check-toan-replies" class="button subtle compact" type="button">Kiểm tra trả lời từ Toàn</button>
             <button id="print-wrong-book" class="button secondary compact" type="button" aria-label="In sổ tay câu sai">In sổ tay</button>
             <button id="retry-wrong-book" class="button primary compact" type="button">Ôn lại tất cả</button>
             <button id="clear-wrong-book" class="button danger-soft compact" type="button">Xóa tất cả</button>
@@ -532,6 +553,7 @@
                 <p id="flashcard-answer" class="flashcard-answer"></p>
                 <div id="flashcard-explanation" class="flashcard-explanation"></div>
                 <p id="flashcard-note" class="personal-note-box hidden"></p>
+                <div id="flashcard-toan-reply" class="toan-reply-box hidden"></div>
                 <div class="flashcard-actions">
                   <button id="flashcard-forgot" class="button danger-soft" type="button">Chưa nhớ</button>
                   <button id="flashcard-known" class="button primary" type="button">Đã thuộc</button>
@@ -555,6 +577,32 @@
           <button id="wrong-clear-filters" class="button subtle compact" type="button">Xóa bộ lọc</button>
         </div>
         <p id="wrong-book-empty" class="empty-state hidden">Chưa có câu sai nào được lưu.</p>
+      </section>
+
+      <section id="timeline-page" class="page timeline-page" aria-labelledby="timeline-title">
+        <div class="results-header results-header-split">
+          <div class="results-header-left">
+            <button id="timeline-home" class="icon-button" type="button" aria-label="Về trang chủ">←</button>
+            <div>
+              <p class="eyebrow">LỊCH SỬ ĐẢNG</p>
+              <h1 id="timeline-title">Timeline sự kiện</h1>
+            </div>
+          </div>
+          <button id="timeline-practice-phase" class="button primary compact" type="button" disabled>Ôn nhanh giai đoạn này</button>
+        </div>
+        <div class="timeline-toolbar">
+          <div id="timeline-phase-chips" class="chip-row timeline-phase-chips" role="group" aria-label="Lọc giai đoạn lịch sử">
+            <button type="button" class="filter-chip active" data-timeline-phase="all" aria-pressed="true">Tất cả</button>
+            <button type="button" class="filter-chip" data-timeline-phase="1930-1945" aria-pressed="false">1930–1945</button>
+            <button type="button" class="filter-chip" data-timeline-phase="1945-1954" aria-pressed="false">1945–1954</button>
+            <button type="button" class="filter-chip" data-timeline-phase="1954-1975" aria-pressed="false">1954–1975</button>
+            <button type="button" class="filter-chip" data-timeline-phase="1975-2018" aria-pressed="false">1975–2018</button>
+          </div>
+          <span id="timeline-summary" class="muted num">Đang chuẩn bị dữ liệu...</span>
+        </div>
+        <p id="timeline-loading" class="empty-state hidden">Đang tải ngân hàng câu hỏi Lịch sử Đảng...</p>
+        <div id="timeline-list" class="timeline-list"></div>
+        <p id="timeline-empty" class="empty-state hidden">Không có sự kiện nào trong giai đoạn này.</p>
       </section>
     </main>
 
@@ -857,6 +905,9 @@
         <div class="preview-line">
           <span id="feedback-context" class="muted"></span>
           <span id="feedback-count" class="muted num">0 / 1000</span>
+        </div>
+        <div class="feedback-reply-check-row">
+          <button id="feedback-check-replies" class="text-button" type="button">Kiểm tra trả lời từ Toàn</button>
         </div>
         <p id="feedback-error" class="error-text" role="alert"></p>
       </div>

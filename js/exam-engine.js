@@ -14,6 +14,7 @@
     let questions = exam.questions.map(q => ({
       ...q,
       options: q.options.slice(),
+      optionMap: [0, 1, 2, 3],
       answerIndex: q.answerIndex,
       displayAnswerIndex: q.answerIndex
     }));
@@ -26,6 +27,7 @@
         return {
           ...q,
           options: mixed.map(x => x.text),
+          optionMap: mixed.map(x => x.index),
           displayAnswerIndex: mixed.findIndex(x => x.index === q.answerIndex)
         };
       });

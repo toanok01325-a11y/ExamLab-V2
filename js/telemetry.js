@@ -181,6 +181,7 @@
     const sender = String((data && data.sender) || getSavedName() || '').trim().slice(0, 80) || 'Ẩn danh';
     const mood = String((data && data.mood) || 'Nhắn nhủ').trim().slice(0, 40);
     const context = String((data && data.context) || '').trim().slice(0, 160);
+    const questionId = String((data && data.questionId) || '').trim().slice(0, 120);
     const payload = {
       type: 'feedback',
       sender,
@@ -188,6 +189,7 @@
       message,
       context
     };
+    if (questionId) payload.questionId = questionId;
     let imageBase64 = typeof (data && data.imageBase64) === 'string' ? data.imageBase64.trim() : '';
     let detectedMime = '';
     const dataUrlMatch = imageBase64.match(/^data:([^;]+);base64,([\s\S]+)$/i);
@@ -211,10 +213,71 @@
     });
   }
 
+  async function fetchReplies(userName) {
+    if (!WEBHOOK_URL || typeof global.fetch !== 'function') {
+      return { ok: false, reason: 'unavailable', hasEndpoint: false, replies: [] };
+    }
+    if (global.navigator && global.navigator.onLine === false) {
+      return { ok: false, reason: 'offline', hasEndpoint: false, replies: [] };
+    }
+    const cleanUser = String(userName || getSavedName() || '').trim().slice(0, 60);
+    const sep = WEBHOOK_URL.includes('?') ? '&' : '?';
+    const url = `${WEBHOOK_URL}${sep}action=replies&user=${encodeURIComponent(cleanUser)}`;
+    const hasAbort = typeof AbortController === 'function';
+    const controller = hasAbort ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
+    try {
+      const init = {
+        method: 'GET',
+        mode: 'cors',
+        redirect: 'follow',
+        cache: 'no-store'
+      };
+      if (controller) init.signal = controller.signal;
+      const res = await global.fetch(url, init);
+      if (!res || !res.ok) {
+        return { ok: false, reason: 'server', hasEndpoint: false, replies: [] };
+      }
+      const ctype = ((res.headers && res.headers.get('content-type')) || '').toLowerCase();
+      if (!ctype.includes('application/json')) {
+        return { ok: false, reason: 'server', hasEndpoint: false, replies: [] };
+      }
+      const data = await res.json();
+      if (!data || data.ok === false) {
+        return { ok: false, reason: 'server', hasEndpoint: false, replies: [] };
+      }
+      // Graceful fallback for older Apps Script deployments without action=replies
+      if (!Array.isArray(data.replies)) {
+        return { ok: true, hasEndpoint: false, replies: [] };
+      }
+      const replies = data.replies
+        .filter(item => item && typeof item === 'object')
+        .map(item => ({
+          questionId: String(item.questionId || item.question_id || '').trim().slice(0, 120),
+          reply: String(item.reply || item.answer || '').trim().slice(0, 1500),
+          answeredAt: item.answeredAt || item.timestamp || Date.now(),
+          questionPreview: String(item.questionPreview || item.context || '').trim().slice(0, 180)
+        }))
+        .filter(item => item.questionId && item.reply);
+      return { ok: true, hasEndpoint: true, replies };
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        return { ok: false, reason: 'timeout', hasEndpoint: false, replies: [] };
+      }
+      if (global.navigator && global.navigator.onLine === false) {
+        return { ok: false, reason: 'offline', hasEndpoint: false, replies: [] };
+      }
+      return { ok: false, reason: 'network', hasEndpoint: false, replies: [] };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   global.ExamTelemetry = {
     WEBHOOK_URL,
     sendExamResult,
     sendFeedback,
+    fetchReplies,
     detectDevice
   };
 })(window);
