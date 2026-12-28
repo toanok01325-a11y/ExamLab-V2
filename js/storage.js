@@ -2,8 +2,9 @@
 (function (global) {
   'use strict';
   const PREFIX = 'examlab.v1.';
-  const DATA_KEYS = ['history', 'historySnapshots', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'notes', 'vouchers', 'toanReplies', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
+  const DATA_KEYS = ['history', 'historySnapshots', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'focus', 'notes', 'vouchers', 'toanReplies', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
   const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const FOCUS_PRESETS = ['25-5', '50-10', '15-3'];
   const defaults = {
     history: [],
     historySnapshots: [],
@@ -12,6 +13,7 @@
     lastResults: {},
     wrongBook: [],
     studyGoal: { dailyTarget: 20, dailyDone: {}, streak: 0, lastActiveDate: '' },
+    focus: { preset: '25-5', autoSwitch: false, sessionsByDate: {} },
     notes: {},
     vouchers: [],
     toanReplies: {},
@@ -60,6 +62,25 @@
       ? src.lastActiveDate
       : '';
     return { dailyTarget, dailyDone, streak, lastActiveDate };
+  }
+
+  function sanitizeFocus(value) {
+    const src = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    const preset = FOCUS_PRESETS.includes(src.preset) ? src.preset : '25-5';
+    const autoSwitch = Boolean(src.autoSwitch);
+    const rawSessions = src.sessionsByDate && typeof src.sessionsByDate === 'object' && !Array.isArray(src.sessionsByDate)
+      ? src.sessionsByDate
+      : {};
+    const validDates = Object.keys(rawSessions)
+      .filter(k => DATE_KEY_RE.test(k))
+      .sort()
+      .slice(-120);
+    const sessionsByDate = {};
+    validDates.forEach(k => {
+      const n = Math.floor(Number(rawSessions[k]));
+      if (Number.isFinite(n) && n > 0) sessionsByDate[k] = n;
+    });
+    return { preset, autoSwitch, sessionsByDate };
   }
   let lastError = null;
   let errorHandler = null;
@@ -616,6 +637,16 @@
 
     getSoundEnabled: () => read('sound', defaults.sound) === true,
     setSoundEnabled: value => write('sound', Boolean(value)),
+
+    getFocus: () => sanitizeFocus(read('focus', defaults.focus)),
+    setFocus: value => write('focus', sanitizeFocus(value)),
+    recordFocusSession: nowDate => {
+      const focus = sanitizeFocus(read('focus', defaults.focus));
+      const today = toLocalDateKey(nowDate);
+      focus.sessionsByDate[today] = (focus.sessionsByDate[today] || 0) + 1;
+      const ok = write('focus', sanitizeFocus(focus));
+      return { ok, countToday: focus.sessionsByDate[today] || 0 };
+    },
 
     clearAll: () => DATA_KEYS.every(key => remove(key))
   };

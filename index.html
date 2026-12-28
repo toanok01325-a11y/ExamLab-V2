@@ -36,14 +36,15 @@
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./css/style.css?v=21">
-  <script defer src="./js/storage.js?v=21"></script>
-  <script defer src="./js/telemetry.js?v=21"></script>
-  <script defer src="./js/parser.js?v=21"></script>
-  <script defer src="./js/exam-engine.js?v=21"></script>
-  <script defer src="./js/charts.js?v=21"></script>
-  <script defer src="./js/app.js?v=21"></script>
-  <script defer src="./js/motion.js?v=21"></script>
+  <link rel="stylesheet" href="./css/style.css?v=22">
+  <script defer src="./js/storage.js?v=22"></script>
+  <script defer src="./js/telemetry.js?v=22"></script>
+  <script defer src="./js/parser.js?v=22"></script>
+  <script defer src="./js/exam-engine.js?v=22"></script>
+  <script defer src="./js/charts.js?v=22"></script>
+  <script defer src="./js/focus-audio.js?v=22"></script>
+  <script defer src="./js/app.js?v=22"></script>
+  <script defer src="./js/motion.js?v=22"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
@@ -978,6 +979,164 @@
         <span><i class="legend-flagged" aria-hidden="true"></i>Gắn cờ</span>
       </div>
     </section>
+  </div>
+
+  <div id="focus-dock" class="focus-dock">
+    <aside id="focus-drawer" class="focus-drawer hidden" role="region" aria-label="Góc tập trung" aria-hidden="true">
+      <div class="focus-drawer-head">
+        <div>
+          <p class="eyebrow">KHÔNG GIAN HỌC TẬP</p>
+          <h2 class="focus-drawer-title">Góc tập trung</h2>
+        </div>
+        <button id="close-focus-drawer" class="icon-button" type="button" aria-label="Đóng Góc tập trung (vẫn giữ đồng hồ và nhạc)">×</button>
+      </div>
+
+      <div id="focus-tabs" class="tab-list focus-drawer-tabs" role="tablist" aria-label="Công cụ tập trung">
+        <button id="focus-tab-btn-pomodoro" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="focus-panel-pomodoro" data-focus-tab="pomodoro">Pomodoro</button>
+        <button id="focus-tab-btn-ambient" class="tab" type="button" role="tab" aria-selected="false" aria-controls="focus-panel-ambient" data-focus-tab="ambient">Mưa &amp; Nền</button>
+        <button id="focus-tab-btn-music" class="tab" type="button" role="tab" aria-selected="false" aria-controls="focus-panel-music" data-focus-tab="music">Nhạc học</button>
+      </div>
+
+      <div class="focus-drawer-body">
+        <section id="focus-panel-pomodoro" class="focus-tab-panel" role="tabpanel" aria-labelledby="focus-tab-btn-pomodoro">
+          <div class="pomo-presets preset-row" role="group" aria-label="Chọn nhịp học Pomodoro">
+            <button type="button" class="preset-chip active" data-pomo-preset="25-5" aria-pressed="true">25 / 5</button>
+            <button type="button" class="preset-chip" data-pomo-preset="50-10" aria-pressed="false">50 / 10</button>
+            <button type="button" class="preset-chip" data-pomo-preset="15-3" aria-pressed="false">15 / 3</button>
+          </div>
+
+          <div class="pomo-ring-wrap">
+            <svg class="pomo-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="pomo-ring-track" cx="60" cy="60" r="52"/>
+              <circle id="pomo-ring-fill" class="pomo-ring-fill" cx="60" cy="60" r="52"/>
+            </svg>
+            <div class="pomo-ring-center">
+              <span id="pomo-phase-label" class="pomo-phase-badge">Tập trung</span>
+              <strong id="pomo-clock" class="pomo-clock num">25:00</strong>
+              <small id="pomo-session-count" class="pomo-session-count num">0 phiên hôm nay</small>
+            </div>
+          </div>
+
+          <div class="pomo-controls">
+            <button id="pomo-reset" class="button secondary compact" type="button" aria-label="Đặt lại đồng hồ Pomodoro">Đặt lại</button>
+            <button id="pomo-toggle" class="button primary" type="button">Bắt đầu</button>
+            <button id="pomo-skip" class="button secondary compact" type="button" aria-label="Bỏ qua sang pha kế">Bỏ qua</button>
+          </div>
+
+          <div class="pomo-options">
+            <label class="toggle-row focus-toggle-row" for="pomo-auto-switch">
+              <span><b>Tự động chuyển pha</b><small>Tự chạy tiếp giữa Học &amp; Nghỉ</small></span>
+              <input id="pomo-auto-switch" type="checkbox">
+            </label>
+            <div class="pomo-meta-row">
+              <button id="pomo-chime-toggle" class="button subtle compact is-on" type="button" aria-pressed="true">Chuông báo: Bật</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="focus-panel-ambient" class="focus-tab-panel hidden" role="tabpanel" aria-labelledby="focus-tab-btn-ambient">
+          <div class="ambient-head-row">
+            <p class="muted focus-hint">Phối nhiều âm nền cùng lúc — 0 file ngoài, êm tai.</p>
+            <button id="ambient-mute-all" class="button subtle compact" type="button" disabled>Tắt hết</button>
+          </div>
+
+          <div class="ambient-channels">
+            <div class="ambient-channel">
+              <div class="ambient-channel-top">
+                <button id="ambient-rain-toggle" class="ambient-chip-btn" type="button" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1 .4-7.98A5.5 5.5 0 0 1 18 8.5a3.5 3.5 0 0 1-.5 6.96"/><path d="m9.5 18-1 3M13.5 18l-1 3M17.5 18l-1 3"/></svg>
+                  <span>Tiếng mưa</span>
+                </button>
+                <span id="ambient-rain-val" class="ambient-val num">0%</span>
+              </div>
+              <input id="ambient-rain-slider" class="focus-range" type="range" min="0" max="100" value="0" aria-label="Âm lượng tiếng mưa">
+            </div>
+
+            <div class="ambient-channel">
+              <div class="ambient-channel-top">
+                <button id="ambient-white-toggle" class="ambient-chip-btn" type="button" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/><path d="M3 17c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0"/></svg>
+                  <span>Tiếng ồn trắng dịu</span>
+                </button>
+                <span id="ambient-white-val" class="ambient-val num">0%</span>
+              </div>
+              <input id="ambient-white-slider" class="focus-range" type="range" min="0" max="100" value="0" aria-label="Âm lượng tiếng ồn trắng dịu">
+            </div>
+
+            <div class="ambient-channel">
+              <div class="ambient-channel-top">
+                <button id="ambient-brown-toggle" class="ambient-chip-btn" type="button" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8C12 6 9 4 7 5.5s-.5 4.8 2.8 5.2M14.2 12c3.8 0 5.8-3 4.3-5s-4.8-.5-5.2 2.8M12 14.2c0 3.8 3 5.8 5 4.3s.5-4.8-2.8-5.2M9.8 12C6 12 4 15 5.5 17s4.8.5 5.2-2.8"/></svg>
+                  <span>Tiếng ồn nâu</span>
+                </button>
+                <span id="ambient-brown-val" class="ambient-val num">0%</span>
+              </div>
+              <input id="ambient-brown-slider" class="focus-range" type="range" min="0" max="100" value="0" aria-label="Âm lượng tiếng ồn nâu">
+            </div>
+          </div>
+        </section>
+
+        <section id="focus-panel-music" class="focus-tab-panel hidden" role="tabpanel" aria-labelledby="focus-tab-btn-music">
+          <div class="music-now-card">
+            <div class="music-now-meta">
+              <strong id="focus-track-title" class="music-track-title">Chưa chọn bài nhạc</strong>
+              <small id="focus-track-artist" class="muted">Bấm "+ Chọn MP3 từ máy" để nghe ngay</small>
+            </div>
+
+            <div class="music-seek-wrap">
+              <input id="focus-music-seek" class="focus-range" type="range" min="0" max="1000" value="0" aria-label="Tua thời gian bài nhạc" disabled>
+              <div class="music-time-row">
+                <span id="focus-music-time" class="muted num">00:00 / 00:00</span>
+              </div>
+            </div>
+
+            <div class="music-transport">
+              <button id="focus-prev" class="icon-button music-ctrl-btn" type="button" aria-label="Bài trước" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6Z"/></svg>
+              </button>
+              <button id="focus-play-toggle" class="button primary music-play-btn" type="button" aria-pressed="false" aria-label="Phát nhạc">
+                <svg class="focus-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>
+                <svg class="focus-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.8" height="14" rx="1"/><rect x="13.2" y="5" width="3.8" height="14" rx="1"/></svg>
+              </button>
+              <button id="focus-next" class="icon-button music-ctrl-btn" type="button" aria-label="Bài tiếp" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6Z"/></svg>
+              </button>
+            </div>
+
+            <div class="music-mode-row">
+              <button id="focus-repeat-btn" class="preset-chip music-mode-chip" type="button" aria-pressed="false">Lặp: Tất cả</button>
+              <button id="focus-shuffle-btn" class="preset-chip music-mode-chip" type="button" aria-pressed="false">Trộn bài</button>
+            </div>
+
+            <div class="music-vol-row">
+              <label for="focus-music-vol" class="muted">Âm lượng nhạc</label>
+              <input id="focus-music-vol" class="focus-range" type="range" min="0" max="100" value="70" aria-label="Âm lượng nhạc học">
+              <span id="focus-music-vol-val" class="ambient-val num">70%</span>
+            </div>
+          </div>
+
+          <div class="music-upload-row">
+            <label class="button secondary compact music-upload-btn" for="focus-mp3-input">
+              <span>+ Chọn MP3 từ máy</span>
+              <input id="focus-mp3-input" class="sr-only" type="file" accept="audio/*" multiple>
+            </label>
+          </div>
+
+          <p id="focus-playlist-loading" class="muted focus-playlist-note hidden">Đang tải danh sách nhạc...</p>
+          <div id="focus-playlist-empty" class="focus-playlist-empty">
+            <p><strong>Danh sách nhạc trên web đang trống</strong></p>
+            <p class="muted">Bạn có thể bấm <b>+ Chọn MP3 từ máy</b> để nghe ngay (MP3/M4A/WAV, tự trộn được với tiếng mưa), hoặc chép nhạc vào <code>assets/audio/</code> rồi khai báo trong <code>data/playlist.json</code>.</p>
+          </div>
+          <div id="focus-playlist" class="focus-playlist" role="list" aria-label="Danh sách bài nhạc học"></div>
+        </section>
+      </div>
+    </aside>
+
+    <button id="focus-dock-toggle" class="focus-dock-fab" type="button" aria-expanded="false" aria-controls="focus-drawer" aria-label="Mở Góc tập trung" title="Góc tập trung (Pomodoro, Mưa & Nhạc học)">
+      <svg class="focus-fab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3.5" y="13" width="4" height="6.5" rx="1.6"/><rect x="16.5" y="13" width="4" height="6.5" rx="1.6"/></svg>
+      <span id="focus-fab-timer" class="focus-fab-timer num hidden"></span>
+      <i id="focus-fab-dot" class="focus-fab-dot" aria-hidden="true"></i>
+    </button>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

@@ -508,10 +508,17 @@
 
   function setAppInert(isInert) {
     const app = $('app');
-    if (!app) return;
-    app.inert = Boolean(isInert);
-    if (isInert) app.setAttribute('inert', '');
-    else app.removeAttribute('inert');
+    if (app) {
+      app.inert = Boolean(isInert);
+      if (isInert) app.setAttribute('inert', '');
+      else app.removeAttribute('inert');
+    }
+    const focusDock = $('focus-dock');
+    if (focusDock) {
+      focusDock.inert = Boolean(isInert);
+      if (isInert) focusDock.setAttribute('inert', '');
+      else focusDock.removeAttribute('inert');
+    }
   }
 
   function getFocusableElements(container) {
@@ -794,7 +801,7 @@
 
   function loadCatalog() {
     renderSkeletons();
-    fetch('./data/exams.json?v=21', { cache: 'no-cache' })
+    fetch('./data/exams.json?v=22', { cache: 'no-cache' })
       .then(r => {
         if (!r.ok) throw Error('catalog');
         return r.json();
@@ -3235,7 +3242,7 @@
     openConfirmDialog({
       eyebrow: 'CẢNH BÁO',
       title: 'Xóa toàn bộ dữ liệu?',
-      message: 'Sẽ xóa lịch sử làm bài (kèm bản xem lại chi tiết), bài làm dở, sổ tay câu sai, lời nhắn trả lời, điểm gần nhất và các đề tự nhập. Giao diện sáng/tối, cỡ chữ và âm thanh được giữ nguyên.',
+      message: 'Sẽ xóa lịch sử làm bài (kèm bản xem lại chi tiết), bài làm dở, sổ tay câu sai, phiên Pomodoro, lời nhắn trả lời, điểm gần nhất và các đề tự nhập. Giao diện sáng/tối, cỡ chữ và âm thanh được giữ nguyên.',
       confirmLabel: 'Xóa tất cả',
       cancelLabel: 'Hủy',
       triggerEl,
@@ -3248,6 +3255,9 @@
         historyExamFilter = 'all';
         historyModeFilter = 'all';
         ExamStorage.clearAll();
+        if (window.ExamFocus && typeof window.ExamFocus.onDataCleared === 'function') {
+          window.ExamFocus.onDataCleared();
+        }
         exams = exams.filter(e => !e.custom);
         renderHistoryPage();
         renderDashboard();
@@ -3277,6 +3287,7 @@
       lastResults: ExamStorage.getLastResults(),
       wrongBook: ExamStorage.getWrongBook(),
       studyGoal: ExamStorage.getStudyGoal(),
+      focus: typeof ExamStorage.getFocus === 'function' ? ExamStorage.getFocus() : { preset: '25-5', autoSwitch: false, sessionsByDate: {} },
       notes: ExamStorage.getNotes(),
       vouchers: ExamStorage.getVouchers(),
       toanReplies: ExamStorage.getToanReplies()
@@ -3453,6 +3464,25 @@
         if (!mergedReplies[qid]) mergedReplies[qid] = entry;
       });
       ExamStorage.setToanReplies(mergedReplies);
+    }
+    if (backup.focus && typeof backup.focus === 'object' && !Array.isArray(backup.focus) && typeof ExamStorage.setFocus === 'function') {
+      const currFocus = ExamStorage.getFocus();
+      const inc = backup.focus;
+      const mergedSessions = { ...(currFocus.sessionsByDate || {}) };
+      if (inc.sessionsByDate && typeof inc.sessionsByDate === 'object' && !Array.isArray(inc.sessionsByDate)) {
+        Object.keys(inc.sessionsByDate).forEach(k => {
+          const val = Math.floor(Number(inc.sessionsByDate[k]));
+          if (Number.isFinite(val) && val > 0) mergedSessions[k] = Math.max(mergedSessions[k] || 0, val);
+        });
+      }
+      ExamStorage.setFocus({
+        preset: typeof inc.preset === 'string' ? inc.preset : currFocus.preset,
+        autoSwitch: typeof inc.autoSwitch === 'boolean' ? inc.autoSwitch : currFocus.autoSwitch,
+        sessionsByDate: mergedSessions
+      });
+      if (window.ExamFocus && typeof window.ExamFocus.onDataCleared === 'function') {
+        window.ExamFocus.onDataCleared();
+      }
     }
 
     exams = exams.filter(item => !item.custom).concat(nextExams);
@@ -4765,6 +4795,9 @@
   function openToolsDrawer(triggerEl, preferredTab) {
     const drawer = $('tools-drawer');
     if (!drawer || !session) return;
+    if (window.ExamFocus && typeof window.ExamFocus.isOpen === 'function' && window.ExamFocus.isOpen()) {
+      window.ExamFocus.close(false);
+    }
     if (triggerEl && triggerEl.nodeType === 1) lastToolsTrigger = triggerEl;
     else if (!lastToolsTrigger) lastToolsTrigger = $('open-tools-drawer');
     toolsDrawerOpen = true;
@@ -4946,6 +4979,20 @@
           first.focus();
         }
       }
+      return;
+    }
+
+    // Focus dock Escape handling & shortcut collision guard
+    const rawTarget = e.target;
+    const rawTargetEl = rawTarget && rawTarget.nodeType === 1 ? rawTarget : null;
+    const inFocusDock = Boolean(rawTargetEl && rawTargetEl.closest('#focus-dock'));
+    const focusDrawerOpen = Boolean(window.ExamFocus && typeof window.ExamFocus.isOpen === 'function' && window.ExamFocus.isOpen());
+    if (focusDrawerOpen && e.key === 'Escape' && (inFocusDock || !toolsDrawerOpen)) {
+      e.preventDefault();
+      window.ExamFocus.close(true);
+      return;
+    }
+    if (inFocusDock) {
       return;
     }
 
@@ -5202,6 +5249,16 @@
       });
     }
   })();
+
+  if (window.ExamFocus && typeof window.ExamFocus.init === 'function') {
+    window.ExamFocus.init({
+      notify,
+      getProfileName: () => ExamStorage.getProfileName(),
+      onBeforeOpen: () => {
+        if (toolsDrawerOpen) closeToolsDrawer(false);
+      }
+    });
+  }
 
   loadCatalog();
 })();

@@ -1,22 +1,23 @@
 const CACHE_PREFIX = 'examlab-v2-';
-const CACHE_NAME = `${CACHE_PREFIX}cache-21`;
+const CACHE_NAME = `${CACHE_PREFIX}cache-22`;
 const CORE_FILES = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css?v=21',
-  './js/storage.js?v=21',
-  './js/telemetry.js?v=21',
-  './js/parser.js?v=21',
-  './js/exam-engine.js?v=21',
-  './js/charts.js?v=21',
-  './js/app.js?v=21',
-  './js/motion.js?v=21',
+  './css/style.css?v=22',
+  './js/storage.js?v=22',
+  './js/telemetry.js?v=22',
+  './js/parser.js?v=22',
+  './js/exam-engine.js?v=22',
+  './js/charts.js?v=22',
+  './js/focus-audio.js?v=22',
+  './js/app.js?v=22',
+  './js/motion.js?v=22',
   './assets/icon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/media/celebration-poster.jpg',
-  './data/exams.json?v=21'
+  './data/exams.json?v=22'
 ];
 
 self.addEventListener('install', event => {
@@ -58,11 +59,12 @@ self.addEventListener('fetch', event => {
   }
   if (url.origin !== self.location.origin) return;
 
-  // Bypass video / range requests so mobile playback and HTTP 206 work natively.
-  const isVideo = request.destination === 'video'
+  // Bypass video, audio, and range/206 requests so seeking works natively on Safari iOS & Chrome.
+  const isMedia = request.destination === 'video'
+    || request.destination === 'audio'
     || request.headers.has('range')
-    || /\.(mp4|webm|mov)(\?|$)/i.test(url.pathname);
-  if (isVideo) return;
+    || /\.(mp4|webm|mov|mp3|m4a|wav|ogg|aac|flac|opus)(\?|$)/i.test(url.pathname);
+  if (isMedia) return;
 
   const base = new URL('./', self.registration.scope);
   const dataPath = new URL('./data/', base).pathname;

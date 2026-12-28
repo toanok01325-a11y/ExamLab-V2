@@ -141,7 +141,7 @@
   window.addEventListener('resize', () => requestAnimationFrame(syncAllPills), { passive: true });
   document.addEventListener('click', event => {
     const el = getElementTarget(event);
-    if (el && el.closest('.tab-list, .sheet-filter.segmented, .wrong-mode-switch, #open-question-list, #open-import, #open-wrong-book, #open-tools-drawer')) {
+    if (el && el.closest('.tab-list, .sheet-filter.segmented, .wrong-mode-switch, #open-question-list, #open-import, #open-wrong-book, #open-tools-drawer, #focus-dock-toggle')) {
       setTimeout(syncAllPills, 40);
     }
   }, { passive: true });

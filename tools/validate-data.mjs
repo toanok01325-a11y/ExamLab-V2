@@ -143,12 +143,53 @@ function main() {
     if (findHardcodedOptionRefs(s).length) errors.push(`Self-test FAILED (false positive): ${s}`);
   }
 
+  // Optional validation for data/playlist.json (empty [] is valid and expected before adding tracks)
+  const playlistPath = path.join(ROOT, 'data', 'playlist.json');
+  let playlistSummary = 'playlist skipped (absent)';
+  if (fs.existsSync(playlistPath)) {
+    const playlist = JSON.parse(fs.readFileSync(playlistPath, 'utf8'));
+    if (!Array.isArray(playlist)) {
+      errors.push('data/playlist.json: must be a JSON array');
+    } else {
+      const seenIds = new Set();
+      playlist.forEach((track, idx) => {
+        const loc = `playlist[${idx}]`;
+        if (!track || typeof track !== 'object' || Array.isArray(track)) {
+          errors.push(`${loc}: must be an object`);
+          return;
+        }
+        if (typeof track.id !== 'string' || !track.id.trim()) {
+          errors.push(`${loc}: missing/empty id`);
+        } else if (seenIds.has(track.id.trim())) {
+          errors.push(`${loc}: duplicate id "${track.id}"`);
+        } else {
+          seenIds.add(track.id.trim());
+        }
+        if (typeof track.title !== 'string' || !track.title.trim()) {
+          errors.push(`${loc}: missing/empty title`);
+        }
+        if (track.artist !== undefined && typeof track.artist !== 'string') {
+          errors.push(`${loc}: artist must be a string`);
+        }
+        if (track.mood !== undefined && typeof track.mood !== 'string') {
+          errors.push(`${loc}: mood must be a string`);
+        }
+        if (typeof track.src !== 'string' || !track.src.trim()) {
+          errors.push(`${loc}: missing/empty src`);
+        } else if (/^(?:\/|https?:|data:|javascript:)/i.test(track.src.trim()) || track.src.includes('..')) {
+          errors.push(`${loc}: src must be a safe relative path (e.g. assets/audio/ten-bai.mp3)`);
+        }
+      });
+      playlistSummary = `playlist ${playlist.length} track(s)`;
+    }
+  }
+
   if (errors.length) {
     console.error(`Validation FAILED (${errors.length} error(s)):`);
     errors.forEach(e => console.error('  -', e));
     process.exit(1);
   }
-  console.log(`Validated ${catalog.length} banks, ${totalQuestions} questions, ${multilineCount} multiline explanations, 0 hardcoded option refs.`);
+  console.log(`Validated ${catalog.length} banks, ${totalQuestions} questions, ${multilineCount} multiline explanations, 0 hardcoded option refs, ${playlistSummary}.`);
 }
 
 main();
