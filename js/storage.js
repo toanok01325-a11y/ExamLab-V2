@@ -2,9 +2,12 @@
 (function (global) {
   'use strict';
   const PREFIX = 'examlab.v1.';
-  const DATA_KEYS = ['history', 'historySnapshots', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'focus', 'notes', 'vouchers', 'toanReplies', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
+  const DATA_KEYS = ['history', 'historySnapshots', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'focus', 'ytSaved', 'notes', 'vouchers', 'toanReplies', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
   const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const FOCUS_PRESETS = ['25-5', '50-10', '15-3'];
+  const YT_VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+  const YT_LIST_ID_RE = /^[a-zA-Z0-9_-]{10,64}$/;
+  const YT_MAX_SAVED = 20;
   const defaults = {
     history: [],
     historySnapshots: [],
@@ -14,6 +17,7 @@
     wrongBook: [],
     studyGoal: { dailyTarget: 20, dailyDone: {}, streak: 0, lastActiveDate: '' },
     focus: { preset: '25-5', autoSwitch: false, sessionsByDate: {} },
+    ytSaved: [],
     notes: {},
     vouchers: [],
     toanReplies: {},
@@ -648,8 +652,70 @@
       return { ok, countToday: focus.sessionsByDate[today] || 0 };
     },
 
+    getYtSaved: () => sanitizeYtSaved(read('ytSaved', defaults.ytSaved)),
+    setYtSaved: list => write('ytSaved', sanitizeYtSaved(list)),
+    addYtSaved: item => {
+      const clean = sanitizeYtEntry(item);
+      if (!clean) return { ok: false, duplicate: false, item: null };
+      const current = sanitizeYtSaved(read('ytSaved', defaults.ytSaved));
+      const key = `${clean.videoId}|${clean.listId}`;
+      const existing = current.find(entry => `${entry.videoId}|${entry.listId}` === key);
+      if (existing) {
+        return { ok: true, duplicate: true, item: existing };
+      }
+      const next = [clean].concat(current).slice(0, YT_MAX_SAVED);
+      const ok = write('ytSaved', next);
+      return { ok, duplicate: false, item: clean };
+    },
+    removeYtSaved: id => {
+      if (typeof id !== 'string' || !id.trim()) return false;
+      const next = sanitizeYtSaved(read('ytSaved', defaults.ytSaved)).filter(entry => entry.id !== id);
+      return write('ytSaved', next);
+    },
+
     clearAll: () => DATA_KEYS.every(key => remove(key))
   };
+
+  function sanitizeYtEntry(raw, idx = 0) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const rawVid = typeof raw.videoId === 'string' ? raw.videoId.trim() : '';
+    const rawList = typeof raw.listId === 'string' ? raw.listId.trim() : '';
+    const videoId = YT_VIDEO_ID_RE.test(rawVid) ? rawVid : '';
+    const listId = YT_LIST_ID_RE.test(rawList) ? rawList : '';
+    if (!videoId && !listId) return null;
+    const fallbackTitle = listId && !videoId ? 'Playlist YouTube' : 'Video YouTube';
+    const title = typeof raw.title === 'string' && raw.title.trim()
+      ? raw.title.trim().slice(0, 80)
+      : fallbackTitle;
+    const subtitle = typeof raw.subtitle === 'string' && raw.subtitle.trim()
+      ? raw.subtitle.trim().slice(0, 120)
+      : (listId && !videoId ? 'Playlist đã lưu' : 'Link YouTube đã lưu');
+    const mood = typeof raw.mood === 'string' && raw.mood.trim()
+      ? raw.mood.trim().toLowerCase().slice(0, 24)
+      : (listId && !videoId ? 'playlist' : 'saved');
+    const idSeed = raw.id && typeof raw.id === 'string' && raw.id.trim()
+      ? raw.id.trim().slice(0, 80)
+      : `yt-${videoId || listId}-${Date.now()}-${idx}`;
+    const addedAt = Number.isFinite(Number(raw.addedAt)) && Number(raw.addedAt) > 0
+      ? Math.floor(Number(raw.addedAt))
+      : Date.now();
+    return { id: idSeed, title, subtitle, mood, videoId, listId, addedAt };
+  }
+
+  function sanitizeYtSaved(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = new Set();
+    const out = [];
+    list.forEach((raw, idx) => {
+      const clean = sanitizeYtEntry(raw, idx);
+      if (!clean) return;
+      const key = `${clean.videoId}|${clean.listId}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(clean);
+    });
+    return out.slice(0, YT_MAX_SAVED);
+  }
 
   global.ExamStorage = Store;
 })(window);

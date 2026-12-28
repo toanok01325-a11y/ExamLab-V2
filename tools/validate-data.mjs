@@ -184,12 +184,67 @@ function main() {
     }
   }
 
+  // Validate data/youtube-presets.json (id, title, subtitle, mood, strict videoId/listId regex)
+  const ytPresetsPath = path.join(ROOT, 'data', 'youtube-presets.json');
+  const YT_VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+  const YT_LIST_ID_RE = /^[a-zA-Z0-9_-]{10,64}$/;
+  let ytSummary = 'youtube-presets skipped (absent)';
+  if (fs.existsSync(ytPresetsPath)) {
+    const ytPresets = JSON.parse(fs.readFileSync(ytPresetsPath, 'utf8'));
+    if (!Array.isArray(ytPresets) || !ytPresets.length) {
+      errors.push('data/youtube-presets.json: must be a non-empty JSON array');
+    } else {
+      const seenYtIds = new Set();
+      ytPresets.forEach((item, idx) => {
+        const loc = `youtube-presets[${idx}]`;
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+          errors.push(`${loc}: must be an object`);
+          return;
+        }
+        if (typeof item.id !== 'string' || !item.id.trim()) {
+          errors.push(`${loc}: missing/empty id`);
+        } else if (seenYtIds.has(item.id.trim())) {
+          errors.push(`${loc}: duplicate id "${item.id}"`);
+        } else {
+          seenYtIds.add(item.id.trim());
+        }
+        if (typeof item.title !== 'string' || !item.title.trim()) {
+          errors.push(`${loc}: missing/empty title`);
+        }
+        if (item.subtitle !== undefined && typeof item.subtitle !== 'string') {
+          errors.push(`${loc}: subtitle must be a string`);
+        }
+        if (item.mood !== undefined && typeof item.mood !== 'string') {
+          errors.push(`${loc}: mood must be a string`);
+        }
+        const rawVid = typeof item.videoId === 'string' ? item.videoId.trim() : '';
+        const rawList = typeof item.listId === 'string' ? item.listId.trim() : '';
+        if (item.videoId !== undefined && typeof item.videoId !== 'string') {
+          errors.push(`${loc}: videoId must be a string`);
+        }
+        if (item.listId !== undefined && typeof item.listId !== 'string') {
+          errors.push(`${loc}: listId must be a string`);
+        }
+        if (rawVid && !YT_VIDEO_ID_RE.test(rawVid)) {
+          errors.push(`${loc}: invalid videoId "${rawVid}" (expected 11 chars [a-zA-Z0-9_-])`);
+        }
+        if (rawList && !YT_LIST_ID_RE.test(rawList)) {
+          errors.push(`${loc}: invalid listId "${rawList}" (expected 10..64 chars [a-zA-Z0-9_-])`);
+        }
+        if (!rawVid && !rawList) {
+          errors.push(`${loc}: must provide videoId and/or listId`);
+        }
+      });
+      ytSummary = `youtube-presets ${ytPresets.length} preset(s)`;
+    }
+  }
+
   if (errors.length) {
     console.error(`Validation FAILED (${errors.length} error(s)):`);
     errors.forEach(e => console.error('  -', e));
     process.exit(1);
   }
-  console.log(`Validated ${catalog.length} banks, ${totalQuestions} questions, ${multilineCount} multiline explanations, 0 hardcoded option refs, ${playlistSummary}.`);
+  console.log(`Validated ${catalog.length} banks, ${totalQuestions} questions, ${multilineCount} multiline explanations, 0 hardcoded option refs, ${playlistSummary}, ${ytSummary}.`);
 }
 
 main();

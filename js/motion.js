@@ -131,17 +131,17 @@
   }
 
   function syncAllPills() {
-    document.querySelectorAll('.tab-list, .sheet-filter.segmented, .wrong-mode-switch').forEach(syncSlidingPill);
+    document.querySelectorAll('.tab-list, .sheet-filter.segmented, .wrong-mode-switch, .music-source-switch').forEach(syncSlidingPill);
   }
 
   const pillObserver = new MutationObserver(() => requestAnimationFrame(syncAllPills));
-  document.querySelectorAll('.tab-list, .sheet-filter.segmented, .wrong-mode-switch').forEach(container => {
+  document.querySelectorAll('.tab-list, .sheet-filter.segmented, .wrong-mode-switch, .music-source-switch').forEach(container => {
     pillObserver.observe(container, { attributes: true, subtree: true, attributeFilter: ['class'] });
   });
   window.addEventListener('resize', () => requestAnimationFrame(syncAllPills), { passive: true });
   document.addEventListener('click', event => {
     const el = getElementTarget(event);
-    if (el && el.closest('.tab-list, .sheet-filter.segmented, .wrong-mode-switch, #open-question-list, #open-import, #open-wrong-book, #open-tools-drawer, #focus-dock-toggle')) {
+    if (el && el.closest('.tab-list, .sheet-filter.segmented, .wrong-mode-switch, .music-source-switch, #open-question-list, #open-import, #open-wrong-book, #open-tools-drawer, #focus-dock-toggle')) {
       setTimeout(syncAllPills, 40);
     }
   }, { passive: true });

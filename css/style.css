@@ -5493,6 +5493,15 @@ body:has(#modal-backdrop:not(.hidden)) .egg-toast.show {
   color: var(--text);
 }
 
+.focus-fab-music {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--primary-dark);
+  white-space: nowrap;
+}
+
 .focus-fab-dot {
   position: absolute;
   top: 7px;
@@ -5524,8 +5533,8 @@ body:has(#modal-backdrop:not(.hidden)) .egg-toast.show {
   right: 16px;
   bottom: calc(74px + var(--safe-bottom));
   z-index: 24;
-  width: min(358px, calc(100vw - 24px));
-  max-height: min(620px, calc(100dvh - 96px));
+  width: min(366px, calc(100vw - 24px));
+  max-height: min(672px, calc(100dvh - 86px));
   display: flex;
   flex-direction: column;
   border-radius: var(--r-xl);
@@ -5535,12 +5544,18 @@ body:has(#modal-backdrop:not(.hidden)) .egg-toast.show {
   -webkit-backdrop-filter: blur(18px);
   box-shadow: var(--el-3);
   overflow: hidden;
-  animation: focus-drawer-in 200ms var(--ease) both;
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 200ms var(--ease), transform 200ms var(--ease), visibility 200ms var(--ease);
 }
 
-@keyframes focus-drawer-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+/* Keep closed drawer in render tree (no display:none) so YouTube iframe keeps playing in background */
+.focus-drawer.is-closed {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px) scale(0.985);
 }
 
 .focus-drawer-head {
@@ -5574,6 +5589,7 @@ body:has(#modal-backdrop:not(.hidden)) .egg-toast.show {
 }
 
 .focus-drawer-body {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -5581,9 +5597,23 @@ body:has(#modal-backdrop:not(.hidden)) .egg-toast.show {
 }
 
 .focus-tab-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.focus-tab-panel.is-yt-bg {
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-4);
+  right: var(--s-4);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  max-height: 240px;
+  overflow: hidden;
 }
 
 /* Pomodoro */
@@ -5851,7 +5881,359 @@ body:has(#modal-backdrop:not(.hidden)) .egg-toast.show {
   box-shadow: 0 1px 4px rgba(15, 19, 36, 0.25);
 }
 
-/* Study Music Player */
+/* Study Music Source Switcher & YouTube Embed Player */
+.music-source-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.music-source-switch > button {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.music-source-switch > button.active {
+  color: var(--primary-dark);
+  background: var(--surface);
+  box-shadow: var(--el-1);
+}
+
+.music-source-switch.has-sliding-pill > button.active {
+  background: transparent;
+  box-shadow: none;
+}
+
+.music-source-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.music-source-panel.is-yt-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  max-height: 240px;
+  overflow: hidden;
+}
+
+.yt-offline-banner {
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--amber-border);
+  background: var(--amber);
+  color: var(--amber-text);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.yt-offline-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.yt-offline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.yt-offline-actions .button {
+  min-height: 44px;
+  flex: 1 1 auto;
+}
+
+.yt-player-wrap {
+  padding: 8px 10px 9px;
+  border-radius: var(--r-lg);
+  border: 1px solid color-mix(in srgb, var(--primary) 32%, var(--line));
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.yt-player-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.yt-now-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.yt-now-title {
+  max-width: 100%;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yt-stop-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.yt-frame-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 166px;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: #0B0D17;
+  border: 1px solid var(--line);
+}
+
+.yt-embed-iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+
+.yt-bg-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.yt-url-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s-2);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.yt-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.yt-input:focus-visible {
+  outline: 2px solid var(--focus, var(--primary));
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.yt-form-error {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--red);
+  line-height: 1.35;
+}
+
+.yt-form-actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--s-2);
+}
+
+.yt-form-actions .button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.yt-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.yt-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yt-section-head h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+.yt-section-note {
+  font-size: 11.5px;
+}
+
+.yt-preset-list {
+  display: grid;
+  gap: 6px;
+}
+
+.yt-preset-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .yt-preset-row:hover {
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--line-strong));
+  }
+}
+
+.yt-preset-row.is-current {
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 48%, var(--line));
+}
+
+.yt-preset-pick {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: calc(var(--r-md) - 2px);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.yt-preset-icon {
+  flex: 0 0 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--surface-2);
+  color: var(--primary-dark);
+}
+
+.yt-preset-row.is-current .yt-preset-icon {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.yt-preset-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.yt-preset-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.yt-preset-title-row strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yt-preset-meta small {
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.yt-kind-badge {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  white-space: nowrap;
+}
+
+.yt-kind-badge.is-live {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.yt-kind-badge.is-playing {
+  background: var(--mint);
+  color: var(--green);
+}
+
+.yt-saved-del {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Study Music Player (Local MP3 Offline Mode) */
 .music-now-card {
   padding: var(--s-3);
   border-radius: var(--r-lg);
@@ -6147,12 +6529,22 @@ body:has(#modal-backdrop:not(.hidden)) .egg-toast.show {
     font-size: 11.5px;
     padding: 0 4px;
   }
+  .yt-player-head {
+    flex-wrap: wrap;
+  }
+  .yt-stop-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .focus-fab-dot.is-on,
-  .focus-drawer {
+  .focus-drawer,
+  .focus-tab-panel.is-yt-bg,
+  .music-source-panel.is-yt-bg {
     animation: none !important;
+    transition: none !important;
   }
 }
 

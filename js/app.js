@@ -801,7 +801,7 @@
 
   function loadCatalog() {
     renderSkeletons();
-    fetch('./data/exams.json?v=22', { cache: 'no-cache' })
+    fetch('./data/exams.json?v=23', { cache: 'no-cache' })
       .then(r => {
         if (!r.ok) throw Error('catalog');
         return r.json();
@@ -3288,6 +3288,7 @@
       wrongBook: ExamStorage.getWrongBook(),
       studyGoal: ExamStorage.getStudyGoal(),
       focus: typeof ExamStorage.getFocus === 'function' ? ExamStorage.getFocus() : { preset: '25-5', autoSwitch: false, sessionsByDate: {} },
+      ytSaved: typeof ExamStorage.getYtSaved === 'function' ? ExamStorage.getYtSaved() : [],
       notes: ExamStorage.getNotes(),
       vouchers: ExamStorage.getVouchers(),
       toanReplies: ExamStorage.getToanReplies()
@@ -3480,6 +3481,13 @@
         autoSwitch: typeof inc.autoSwitch === 'boolean' ? inc.autoSwitch : currFocus.autoSwitch,
         sessionsByDate: mergedSessions
       });
+      if (window.ExamFocus && typeof window.ExamFocus.onDataCleared === 'function') {
+        window.ExamFocus.onDataCleared();
+      }
+    }
+    if (Array.isArray(backup.ytSaved) && backup.ytSaved.length && typeof ExamStorage.setYtSaved === 'function') {
+      const existingYt = ExamStorage.getYtSaved();
+      ExamStorage.setYtSaved(existingYt.concat(backup.ytSaved));
       if (window.ExamFocus && typeof window.ExamFocus.onDataCleared === 'function') {
         window.ExamFocus.onDataCleared();
       }

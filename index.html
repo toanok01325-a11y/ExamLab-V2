@@ -36,15 +36,15 @@
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./css/style.css?v=22">
-  <script defer src="./js/storage.js?v=22"></script>
-  <script defer src="./js/telemetry.js?v=22"></script>
-  <script defer src="./js/parser.js?v=22"></script>
-  <script defer src="./js/exam-engine.js?v=22"></script>
-  <script defer src="./js/charts.js?v=22"></script>
-  <script defer src="./js/focus-audio.js?v=22"></script>
-  <script defer src="./js/app.js?v=22"></script>
-  <script defer src="./js/motion.js?v=22"></script>
+  <link rel="stylesheet" href="./css/style.css?v=23">
+  <script defer src="./js/storage.js?v=23"></script>
+  <script defer src="./js/telemetry.js?v=23"></script>
+  <script defer src="./js/parser.js?v=23"></script>
+  <script defer src="./js/exam-engine.js?v=23"></script>
+  <script defer src="./js/charts.js?v=23"></script>
+  <script defer src="./js/focus-audio.js?v=23"></script>
+  <script defer src="./js/app.js?v=23"></script>
+  <script defer src="./js/motion.js?v=23"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
@@ -982,7 +982,7 @@
   </div>
 
   <div id="focus-dock" class="focus-dock">
-    <aside id="focus-drawer" class="focus-drawer hidden" role="region" aria-label="Góc tập trung" aria-hidden="true">
+    <aside id="focus-drawer" class="focus-drawer is-closed" role="region" aria-label="Góc tập trung" aria-hidden="true" inert>
       <div class="focus-drawer-head">
         <div>
           <p class="eyebrow">KHÔNG GIAN HỌC TẬP</p>
@@ -1077,57 +1077,116 @@
         </section>
 
         <section id="focus-panel-music" class="focus-tab-panel hidden" role="tabpanel" aria-labelledby="focus-tab-btn-music">
-          <div class="music-now-card">
-            <div class="music-now-meta">
-              <strong id="focus-track-title" class="music-track-title">Chưa chọn bài nhạc</strong>
-              <small id="focus-track-artist" class="muted">Bấm "+ Chọn MP3 từ máy" để nghe ngay</small>
-            </div>
+          <div class="music-source-switch segmented" role="tablist" aria-label="Chọn nguồn nhạc học">
+            <button id="music-source-btn-youtube" class="active" type="button" role="tab" aria-selected="true" aria-controls="music-source-youtube" data-music-source="youtube">YouTube</button>
+            <button id="music-source-btn-local" type="button" role="tab" aria-selected="false" aria-controls="music-source-local" data-music-source="local">MP3 từ máy</button>
+          </div>
 
-            <div class="music-seek-wrap">
-              <input id="focus-music-seek" class="focus-range" type="range" min="0" max="1000" value="0" aria-label="Tua thời gian bài nhạc" disabled>
-              <div class="music-time-row">
-                <span id="focus-music-time" class="muted num">00:00 / 00:00</span>
+          <div id="music-source-youtube" class="music-source-panel" role="tabpanel" aria-labelledby="music-source-btn-youtube">
+            <div id="yt-offline-banner" class="yt-offline-banner hidden" role="status" aria-live="polite">
+              <p>Đang ngoại tuyến — bật Tiếng mưa/ồn nền hoặc chọn MP3 từ máy để nghe tiếp nhé.</p>
+              <div class="yt-offline-actions">
+                <button id="yt-offline-to-ambient" class="button subtle compact" type="button">Mưa &amp; Nền</button>
+                <button id="yt-offline-to-local" class="button secondary compact" type="button">MP3 từ máy</button>
               </div>
             </div>
 
-            <div class="music-transport">
-              <button id="focus-prev" class="icon-button music-ctrl-btn" type="button" aria-label="Bài trước" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6Z"/></svg>
-              </button>
-              <button id="focus-play-toggle" class="button primary music-play-btn" type="button" aria-pressed="false" aria-label="Phát nhạc">
-                <svg class="focus-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>
-                <svg class="focus-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.8" height="14" rx="1"/><rect x="13.2" y="5" width="3.8" height="14" rx="1"/></svg>
-              </button>
-              <button id="focus-next" class="icon-button music-ctrl-btn" type="button" aria-label="Bài tiếp" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6Z"/></svg>
-              </button>
+            <div id="yt-player-wrap" class="yt-player-wrap hidden">
+              <div class="yt-player-head">
+                <div class="yt-now-meta">
+                  <span id="yt-now-badge" class="yt-kind-badge">YouTube</span>
+                  <strong id="yt-now-title" class="yt-now-title">Đang phát</strong>
+                </div>
+                <button id="yt-stop-btn" class="button secondary compact yt-stop-btn" type="button" aria-label="Dừng và gỡ trình phát YouTube">Dừng &amp; Gỡ player</button>
+              </div>
+              <div id="yt-frame-box" class="yt-frame-box" aria-label="Trình phát YouTube"></div>
+              <p class="muted yt-bg-hint">Đóng khung này nhạc vẫn chạy nền — trộn được cùng Tiếng mưa nhé.</p>
             </div>
 
-            <div class="music-mode-row">
-              <button id="focus-repeat-btn" class="preset-chip music-mode-chip" type="button" aria-pressed="false">Lặp: Tất cả</button>
-              <button id="focus-shuffle-btn" class="preset-chip music-mode-chip" type="button" aria-pressed="false">Trộn bài</button>
+            <form id="yt-url-form" class="yt-url-form" novalidate>
+              <label class="sr-only" for="yt-url-input">Dán link YouTube (video, live, shorts hoặc playlist)</label>
+              <input id="yt-url-input" class="yt-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Dán link YouTube (video, live, playlist)...">
+              <label class="sr-only" for="yt-name-input">Tên gợi nhớ (tùy chọn)</label>
+              <input id="yt-name-input" class="yt-input" type="text" maxlength="60" autocomplete="off" placeholder="Đặt tên ngắn (tùy chọn)">
+              <p id="yt-form-error" class="yt-form-error hidden" role="alert" aria-live="polite"></p>
+              <div class="yt-form-actions">
+                <button id="yt-play-url" class="button primary compact" type="submit">Phát ngay</button>
+                <button id="yt-save-url" class="button secondary compact" type="button">Lưu</button>
+              </div>
+            </form>
+
+            <div id="yt-saved-section" class="yt-list-section hidden">
+              <div class="yt-section-head">
+                <h3>Tủ nhạc đã lưu</h3>
+                <span id="yt-saved-count" class="muted num">0/20</span>
+              </div>
+              <div id="yt-saved-list" class="yt-preset-list" role="list" aria-label="Danh sách YouTube đã lưu"></div>
             </div>
 
-            <div class="music-vol-row">
-              <label for="focus-music-vol" class="muted">Âm lượng nhạc</label>
-              <input id="focus-music-vol" class="focus-range" type="range" min="0" max="100" value="70" aria-label="Âm lượng nhạc học">
-              <span id="focus-music-vol-val" class="ambient-val num">70%</span>
+            <div class="yt-list-section">
+              <div class="yt-section-head">
+                <h3>Kênh gợi ý</h3>
+                <span class="muted yt-section-note">Chạy nền liên tục</span>
+              </div>
+              <p id="yt-presets-loading" class="muted focus-playlist-note hidden">Đang tải kênh gợi ý...</p>
+              <p id="yt-presets-error" class="muted focus-playlist-note hidden">Chưa tải được danh sách kênh gợi ý. Bạn vẫn có thể dán link YouTube ở trên nhé.</p>
+              <div id="yt-presets-list" class="yt-preset-list" role="list" aria-label="Kênh nhạc học YouTube gợi ý"></div>
             </div>
           </div>
 
-          <div class="music-upload-row">
-            <label class="button secondary compact music-upload-btn" for="focus-mp3-input">
-              <span>+ Chọn MP3 từ máy</span>
-              <input id="focus-mp3-input" class="sr-only" type="file" accept="audio/*" multiple>
-            </label>
-          </div>
+          <div id="music-source-local" class="music-source-panel hidden" role="tabpanel" aria-labelledby="music-source-btn-local">
+            <div class="music-now-card">
+              <div class="music-now-meta">
+                <strong id="focus-track-title" class="music-track-title">Chưa chọn bài nhạc</strong>
+                <small id="focus-track-artist" class="muted">Bấm "+ Chọn MP3 từ máy" để nghe ngay</small>
+              </div>
 
-          <p id="focus-playlist-loading" class="muted focus-playlist-note hidden">Đang tải danh sách nhạc...</p>
-          <div id="focus-playlist-empty" class="focus-playlist-empty">
-            <p><strong>Danh sách nhạc trên web đang trống</strong></p>
-            <p class="muted">Bạn có thể bấm <b>+ Chọn MP3 từ máy</b> để nghe ngay (MP3/M4A/WAV, tự trộn được với tiếng mưa), hoặc chép nhạc vào <code>assets/audio/</code> rồi khai báo trong <code>data/playlist.json</code>.</p>
+              <div class="music-seek-wrap">
+                <input id="focus-music-seek" class="focus-range" type="range" min="0" max="1000" value="0" aria-label="Tua thời gian bài nhạc" disabled>
+                <div class="music-time-row">
+                  <span id="focus-music-time" class="muted num">00:00 / 00:00</span>
+                </div>
+              </div>
+
+              <div class="music-transport">
+                <button id="focus-prev" class="icon-button music-ctrl-btn" type="button" aria-label="Bài trước" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6Z"/></svg>
+                </button>
+                <button id="focus-play-toggle" class="button primary music-play-btn" type="button" aria-pressed="false" aria-label="Phát nhạc">
+                  <svg class="focus-icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>
+                  <svg class="focus-icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.8" height="14" rx="1"/><rect x="13.2" y="5" width="3.8" height="14" rx="1"/></svg>
+                </button>
+                <button id="focus-next" class="icon-button music-ctrl-btn" type="button" aria-label="Bài tiếp" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6Z"/></svg>
+                </button>
+              </div>
+
+              <div class="music-mode-row">
+                <button id="focus-repeat-btn" class="preset-chip music-mode-chip" type="button" aria-pressed="false">Lặp: Tất cả</button>
+                <button id="focus-shuffle-btn" class="preset-chip music-mode-chip" type="button" aria-pressed="false">Trộn bài</button>
+              </div>
+
+              <div class="music-vol-row">
+                <label for="focus-music-vol" class="muted">Âm lượng nhạc</label>
+                <input id="focus-music-vol" class="focus-range" type="range" min="0" max="100" value="70" aria-label="Âm lượng nhạc học">
+                <span id="focus-music-vol-val" class="ambient-val num">70%</span>
+              </div>
+            </div>
+
+            <div class="music-upload-row">
+              <label class="button secondary compact music-upload-btn" for="focus-mp3-input">
+                <span>+ Chọn MP3 từ máy</span>
+                <input id="focus-mp3-input" class="sr-only" type="file" accept="audio/*" multiple>
+              </label>
+            </div>
+
+            <p id="focus-playlist-loading" class="muted focus-playlist-note hidden">Đang tải danh sách nhạc...</p>
+            <div id="focus-playlist-empty" class="focus-playlist-empty">
+              <p><strong>Chế độ nghe ngoại tuyến (offline)</strong></p>
+              <p class="muted">Bấm <b>+ Chọn MP3 từ máy</b> để nghe ngay không cần mạng (MP3/M4A/WAV, trộn được với tiếng mưa), hoặc khai báo trong <code>data/playlist.json</code>.</p>
+            </div>
+            <div id="focus-playlist" class="focus-playlist" role="list" aria-label="Danh sách bài nhạc học"></div>
           </div>
-          <div id="focus-playlist" class="focus-playlist" role="list" aria-label="Danh sách bài nhạc học"></div>
         </section>
       </div>
     </aside>
@@ -1135,6 +1194,7 @@
     <button id="focus-dock-toggle" class="focus-dock-fab" type="button" aria-expanded="false" aria-controls="focus-drawer" aria-label="Mở Góc tập trung" title="Góc tập trung (Pomodoro, Mưa & Nhạc học)">
       <svg class="focus-fab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3.5" y="13" width="4" height="6.5" rx="1.6"/><rect x="16.5" y="13" width="4" height="6.5" rx="1.6"/></svg>
       <span id="focus-fab-timer" class="focus-fab-timer num hidden"></span>
+      <span id="focus-fab-music" class="focus-fab-music hidden" aria-hidden="true">♪ YT</span>
       <i id="focus-fab-dot" class="focus-fab-dot" aria-hidden="true"></i>
     </button>
   </div>

@@ -1,23 +1,24 @@
 const CACHE_PREFIX = 'examlab-v2-';
-const CACHE_NAME = `${CACHE_PREFIX}cache-22`;
+const CACHE_NAME = `${CACHE_PREFIX}cache-23`;
 const CORE_FILES = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css?v=22',
-  './js/storage.js?v=22',
-  './js/telemetry.js?v=22',
-  './js/parser.js?v=22',
-  './js/exam-engine.js?v=22',
-  './js/charts.js?v=22',
-  './js/focus-audio.js?v=22',
-  './js/app.js?v=22',
-  './js/motion.js?v=22',
+  './css/style.css?v=23',
+  './js/storage.js?v=23',
+  './js/telemetry.js?v=23',
+  './js/parser.js?v=23',
+  './js/exam-engine.js?v=23',
+  './js/charts.js?v=23',
+  './js/focus-audio.js?v=23',
+  './js/app.js?v=23',
+  './js/motion.js?v=23',
   './assets/icon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/media/celebration-poster.jpg',
-  './data/exams.json?v=22'
+  './data/exams.json?v=23',
+  './data/youtube-presets.json?v=23'
 ];
 
 self.addEventListener('install', event => {
@@ -54,6 +55,13 @@ self.addEventListener('fetch', event => {
     || url.hostname.endsWith('.script.google.com')
     || url.hostname === 'script.googleusercontent.com'
     || url.hostname.endsWith('.script.googleusercontent.com')
+    || url.hostname === 'youtube.com'
+    || url.hostname.endsWith('.youtube.com')
+    || url.hostname === 'youtube-nocookie.com'
+    || url.hostname.endsWith('.youtube-nocookie.com')
+    || url.hostname === 'youtu.be'
+    || url.hostname.endsWith('.ytimg.com')
+    || url.hostname.endsWith('.googlevideo.com')
   ) {
     return;
   }
