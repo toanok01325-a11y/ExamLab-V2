@@ -4,8 +4,8 @@
 (function (global) {
   'use strict';
 
-  const PLAYLIST_URL = './data/playlist.json?v=23';
-  const YT_PRESETS_URL = './data/youtube-presets.json?v=23';
+  const PLAYLIST_URL = './data/playlist.json?v=24';
+  const YT_PRESETS_URL = './data/youtube-presets.json?v=24';
   const YT_VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
   const YT_LIST_ID_RE = /^[a-zA-Z0-9_-]{10,64}$/;
   const YT_MAX_SAVED = 20;

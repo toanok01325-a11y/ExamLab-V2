@@ -801,7 +801,7 @@
 
   function loadCatalog() {
     renderSkeletons();
-    fetch('./data/exams.json?v=23', { cache: 'no-cache' })
+    fetch('./data/exams.json?v=24', { cache: 'no-cache' })
       .then(r => {
         if (!r.ok) throw Error('catalog');
         return r.json();

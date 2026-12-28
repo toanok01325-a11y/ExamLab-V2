@@ -1,42 +1,34 @@
 [
   {
-    "id": "lofi-1am-study",
-    "title": "Lofi Girl — 1 A.M Study Session",
-    "subtitle": "Lofi hip hop nhẹ nhàng · học bài tập trung",
-    "mood": "lofi",
-    "videoId": "lTRiuFIWV54",
-    "listId": ""
-  },
-  {
-    "id": "lofi-girl-mixes",
-    "title": "Lofi Girl — Tuyển tập Mix học bài",
-    "subtitle": "Playlist Lofi Girl · tự chuyển bản mix mới",
+    "id": "preset-vet-thuong-playlist",
+    "title": "Fishy, HNGLE & Ari, Buitruonglinh Playlist | Vết Thương, Không Buông, Từng Ngày Yêu Em, Phép Màu",
+    "subtitle": "manu. · Playlist: suy",
     "mood": "playlist",
-    "videoId": "",
-    "listId": "PL6NdkXsPL07KN01gH2vucrHCEyyNmVEx4"
+    "videoId": "eIJ6p44TOlw",
+    "listId": "PLM_n-XHCW6q8"
   },
   {
-    "id": "lofi-synthwave-live",
-    "title": "Synthwave Radio 24/7",
-    "subtitle": "Lofi Girl · Live chill không lời ban đêm",
-    "mood": "live",
-    "videoId": "4xDzrJKXOOY",
+    "id": "preset-nhac-chill-nhe-nhang-2026",
+    "title": "Nhạc Chill Nhẹ Nhàng - Nhạc Chill TikTok Triệu View Hay Nhất Hiện Nay - Nhạc Lofi Chill Buồn 2026",
+    "subtitle": "Bụi Chill · Nhạc lofi chill",
+    "mood": "lofi",
+    "videoId": "P5kiv14_RYo",
     "listId": ""
   },
   {
-    "id": "piano-ghibli",
-    "title": "Piano Ghibli Collection",
-    "subtitle": "Độc tấu piano êm dịu · dễ vào mạch đọc",
-    "mood": "piano",
-    "videoId": "HGl75kurxok",
-    "listId": ""
+    "id": "preset-bat-mood-yeu-doi",
+    "title": "'bật MOOD yêu đời ngay từ giây đầu tiên!' Playlist 💛🍃 Playlist Nhạc Chill Yêu Đời",
+    "subtitle": "53thefrésh · Playlist: ms",
+    "mood": "playlist",
+    "videoId": "FMKcc26RzSA",
+    "listId": "PLURp-xuHCAag"
   },
   {
-    "id": "ambient-deep-focus",
-    "title": "Deep Focus Ambient",
-    "subtitle": "Quiet Quest · 4 giờ nhạc nền tập trung sâu",
-    "mood": "ambient",
-    "videoId": "oPVte6aMprI",
-    "listId": ""
+    "id": "preset-nhac-chill-sau-6h",
+    "title": "Nhạc Chill Thư Giãn Sau 6h Chiều - Nhạc Lofi Chill Nhẹ Nhàng Gây Nghiện - Nhạc Chill Hot TikTok 2024",
+    "subtitle": "to thich cau · Playlist: ms",
+    "mood": "playlist",
+    "videoId": "kCM2qMO1Vmw",
+    "listId": "PLURp-xuHCAag"
   }
 ]
