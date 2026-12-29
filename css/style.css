@@ -3459,6 +3459,11 @@ body:has(.modal-backdrop:not(.hidden)) .toast.show {
   transform: translate(-50%, 0);
 }
 
+body:has(#cloud-sync-modal:not(.hidden)) .toast {
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  padding: 8px 16px;
+}
+
 .toast.has-action {
   display: inline-flex;
   align-items: center;
@@ -4567,9 +4572,12 @@ body:has(#results-page.active) .site-footer {
   .preset-row {
     grid-template-columns: repeat(2, 1fr);
   }
+  .hero-actions {
+    flex-wrap: wrap;
+  }
   .hero-cta {
-    font-size: 12.5px;
-    padding: 0 10px;
+    font-size: 13px;
+    padding: 0 14px;
   }
 }
 
@@ -6549,6 +6557,787 @@ body:has(#modal-backdrop:not(.hidden)) .egg-toast.show {
 }
 
 /* ---------- Print Stylesheet (#results-page & #wrong-book-page) ---------- */
+/* ==========================================================================
+   ExamLab V4 Ultimate — Study Plan, Heatmap, Cloud Sync & Smart Importer
+   Light & Dark WCAG AA >= 4.5:1, zero overflow (320-1440), >=44px targets
+   ========================================================================== */
+
+/* Goal strip action buttons (sleek 1 row on laptop, wraps cleanly on mobile) */
+.goal-actions {
+  flex-wrap: wrap;
+}
+
+.goal-action-btn {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  #dashboard .goal-strip {
+    flex-wrap: nowrap;
+    gap: var(--s-3);
+  }
+  #dashboard .goal-strip-main {
+    flex: 1 1 auto;
+    min-width: 240px;
+  }
+  #dashboard .goal-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  #dashboard .goal-action-btn,
+  #dashboard .goal-jar-btn,
+  #dashboard .goal-edit-btn {
+    padding-inline: 10px;
+    font-size: 12.5px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  #dashboard .goal-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #dashboard .goal-action-btn,
+  #dashboard .goal-jar-btn,
+  #dashboard .goal-edit-btn {
+    width: 100%;
+    justify-content: center;
+    padding-inline: 8px;
+    font-size: 12.5px;
+    min-height: 44px;
+  }
+}
+
+/* Custom exam badge & actions */
+.exam-card-top-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.custom-exam-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: var(--mint);
+  color: var(--green);
+  border: 1px solid var(--mint-border);
+  white-space: nowrap;
+}
+
+.custom-exam-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+
+.custom-exam-action-btn {
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.custom-exam-action-btn.is-danger {
+  color: var(--red);
+}
+
+/* Exam Countdown Badge & Pace Tip */
+.exam-countdown-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 11px;
+  margin-left: auto;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: #3C4563;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+[data-theme="dark"] .exam-countdown-badge {
+  color: #C9D0FF;
+  border-color: rgba(201, 208, 255, 0.22);
+}
+
+.exam-countdown-badge.is-urgent {
+  background: #FDECEF;
+  border-color: #E8A5B2;
+  color: #9E1C2D;
+}
+
+[data-theme="dark"] .exam-countdown-badge.is-urgent {
+  background: #3B1821;
+  border-color: #8A3A4B;
+  color: #FFB0BA;
+}
+
+.exam-countdown-badge.is-soon {
+  background: #FFF2D1;
+  border-color: #E5BB5E;
+  color: #7A4B00;
+}
+
+[data-theme="dark"] .exam-countdown-badge.is-soon {
+  background: #352A14;
+  border-color: #7A5C24;
+  color: #FCD784;
+}
+
+.exam-countdown-badge.is-calm {
+  background: #E3F6EF;
+  border-color: #8CD2BA;
+  color: #095A45;
+}
+
+[data-theme="dark"] .exam-countdown-badge.is-calm {
+  background: #13342B;
+  border-color: #286855;
+  color: #7EEACA;
+}
+
+.exam-countdown-badge.is-past {
+  background: #ECEEF5;
+  border-color: rgba(25, 29, 46, 0.18);
+  color: #4E566A;
+}
+
+[data-theme="dark"] .exam-countdown-badge.is-past {
+  background: #23283D;
+  border-color: rgba(201, 208, 255, 0.20);
+  color: #B8C1D6;
+}
+
+.exam-countdown-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 7px;
+}
+
+.exam-countdown-icon {
+  flex: 0 0 13px;
+}
+
+.exam-countdown-badge:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .exam-countdown-badge:hover {
+    transform: translateY(-1px);
+    border-color: var(--primary);
+  }
+}
+
+.exam-pace-tip {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--primary-dark);
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 30-day Activity Heatmap (placed below exam library grid) */
+.heatmap-panel {
+  margin-top: var(--s-5);
+  padding: var(--s-4) var(--s-5);
+}
+
+.heatmap-widget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.heatmap-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px var(--s-3);
+}
+
+.heatmap-summary-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.heatmap-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.heatmap-summary {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.heatmap-readout {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.heatmap-grid {
+  width: 100%;
+  overflow: hidden;
+  padding: 3px;
+}
+
+.heatmap-row {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 560px) {
+  .heatmap-row {
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .heatmap-row {
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
+
+.heatmap-cell {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid rgba(25, 29, 46, 0.08);
+  border-radius: 6px;
+  background: #E8ECF5;
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease), outline-color var(--t-fast) var(--ease);
+}
+
+[data-theme="dark"] .heatmap-cell {
+  border-color: rgba(201, 208, 255, 0.10);
+  background: #232940;
+}
+
+.heatmap-cell.level-0,
+.heatmap-legend-swatch.level-0 { background: #E8ECF5; }
+.heatmap-cell.level-1,
+.heatmap-legend-swatch.level-1 { background: #C7D2FE; }
+.heatmap-cell.level-2,
+.heatmap-legend-swatch.level-2 { background: #8FA0FA; }
+.heatmap-cell.level-3,
+.heatmap-legend-swatch.level-3 { background: #5B6BE8; }
+.heatmap-cell.level-4,
+.heatmap-legend-swatch.level-4 { background: #3340C4; }
+
+[data-theme="dark"] .heatmap-cell.level-0,
+[data-theme="dark"] .heatmap-legend-swatch.level-0 { background: #232940; }
+[data-theme="dark"] .heatmap-cell.level-1,
+[data-theme="dark"] .heatmap-legend-swatch.level-1 { background: #2D3A6D; }
+[data-theme="dark"] .heatmap-cell.level-2,
+[data-theme="dark"] .heatmap-legend-swatch.level-2 { background: #4357A6; }
+[data-theme="dark"] .heatmap-cell.level-3,
+[data-theme="dark"] .heatmap-legend-swatch.level-3 { background: #6377E0; }
+[data-theme="dark"] .heatmap-cell.level-4,
+[data-theme="dark"] .heatmap-legend-swatch.level-4 { background: #8E9BFF; }
+
+.heatmap-cell.is-today {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.heatmap-cell.is-active,
+.heatmap-cell:focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .heatmap-cell:hover {
+    transform: scale(1.1);
+  }
+}
+
+.heatmap-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.heatmap-meta {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.heatmap-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.heatmap-legend-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.heatmap-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(25, 29, 46, 0.08);
+}
+
+[data-theme="dark"] .heatmap-legend-swatch {
+  border-color: rgba(201, 208, 255, 0.14);
+}
+
+/* Exam Date Modal */
+.exam-date-pace-preview {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-top: var(--s-2);
+}
+
+.exam-date-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.exam-date-footer-right {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-left: auto;
+}
+
+/* Cloud Sync Modal */
+.sync-intro {
+  margin: 0 0 var(--s-3);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.sync-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-2);
+}
+
+@media (min-width: 520px) {
+  .sync-form-grid {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+
+.sync-pin-hint {
+  margin: 2px 0 var(--s-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.sync-status-box {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  margin-bottom: var(--s-3);
+}
+
+.sync-status-text {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sync-meta-row {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.sync-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+}
+
+.sync-feedback {
+  margin: var(--s-3) 0 0;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.sync-feedback.is-ok {
+  background: var(--mint);
+  border-color: var(--mint-border);
+  color: var(--green);
+}
+
+.sync-feedback.is-warn {
+  background: var(--amber);
+  border-color: var(--amber-border);
+  color: var(--amber-text);
+}
+
+.sync-feedback.is-soft {
+  background: var(--red-soft);
+  border-color: var(--red-border);
+  color: var(--red);
+}
+
+.sync-choice-panel {
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--r-lg);
+  border: 1.5px solid var(--primary);
+  background: var(--primary-soft);
+}
+
+.sync-choice-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.sync-choice-summary {
+  margin: 6px 0 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.sync-choice-diff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--s-3);
+}
+
+.sync-diff-pill {
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.sync-choice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sync-choice-actions .button {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+
+/* Smart Exam Importer Modal */
+@media (min-width: 720px) {
+  .modal.import-modal-wide {
+    max-width: 700px;
+  }
+}
+
+.import-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: var(--s-3);
+}
+
+@media (min-width: 520px) {
+  .import-meta-grid {
+    grid-template-columns: 1.6fr 1fr;
+  }
+}
+
+.import-meta-grid .form-group {
+  margin-bottom: 0;
+}
+
+.import-meta-grid .field-input {
+  margin-top: 4px;
+}
+
+.import-raw-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.import-raw-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.import-file-btn {
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.import-parse-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.import-preview-panel {
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.import-preview-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--s-2);
+}
+
+.import-stat-pill {
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.import-stat-pill.is-ok {
+  background: var(--mint);
+  border-color: var(--mint-border);
+  color: var(--green);
+}
+
+.import-stat-pill.is-warn {
+  background: var(--amber);
+  border-color: var(--amber-border);
+  color: var(--amber-text);
+}
+
+.import-stat-pill.is-info {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-dark);
+}
+
+.import-preview-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--s-2);
+}
+
+.import-note-details {
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.import-note-details.is-warn {
+  border-color: var(--amber-border);
+  background: var(--amber);
+  color: var(--amber-text);
+}
+
+.import-note-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 28px;
+  display: list-item;
+}
+
+.import-note-details ul {
+  margin: 6px 0 2px;
+  padding-left: 18px;
+}
+
+.import-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.import-q-card {
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.import-q-card.needs-answer {
+  border-color: var(--amber-border);
+  background: var(--amber);
+}
+
+.import-q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.import-q-status {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+}
+
+.import-q-status.is-ok {
+  background: var(--mint);
+  color: var(--green);
+}
+
+.import-q-status.is-warn {
+  background: var(--surface);
+  color: var(--amber-text);
+  border: 1px solid var(--amber-border);
+}
+
+.import-q-text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.import-quick-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.import-pick-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.import-pick-btn.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.import-pick-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.import-footer-row {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: var(--s-2);
+}
+
+@media (max-width: 380px) {
+  .import-footer-row,
+  .sync-action-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-countdown-badge,
+  .heatmap-cell {
+    transition: none !important;
+  }
+  .heatmap-cell:hover,
+  .exam-countdown-badge:hover {
+    transform: none !important;
+  }
+}
+
 @media print {
   @page {
     margin: 14mm;
@@ -6632,6 +7421,11 @@ body:has(#modal-backdrop:not(.hidden)) .egg-toast.show {
   #check-toan-replies,
   #timeline-practice-phase,
   #feedback-check-replies,
+  #heatmap-section,
+  .exam-countdown-badge,
+  .custom-exam-actions,
+  #scroll-heatmap,
+  #open-cloud-sync,
   .button {
     display: none !important;
   }

@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const letters = ['A', 'B', 'C', 'D'];
   const pageIds = ['dashboard', 'exam-page', 'results-page', 'history-page', 'wrong-book-page', 'timeline-page'];
-  const dialogIds = ['setup-modal', 'import-modal', 'confirm-modal', 'action-modal', 'expired-modal', 'goal-modal', 'shortcuts-modal', 'feedback-modal', 'voucher-modal', 'voucher-jar-modal', 'question-sheet'];
+  const dialogIds = ['setup-modal', 'import-modal', 'confirm-modal', 'action-modal', 'expired-modal', 'goal-modal', 'shortcuts-modal', 'feedback-modal', 'voucher-modal', 'voucher-jar-modal', 'exam-date-modal', 'cloud-sync-modal', 'question-sheet'];
   const FOCUSABLE_SELECTOR = [
     'button:not([disabled])',
     '[href]',
@@ -108,6 +108,10 @@
   let lastAnsweredCount = 0;
   let lastDashboardAnimated = false;
   let pendingGoalTarget = 20;
+  let importDraftState = null;
+  let activeExamDateExam = null;
+  let pendingCloudPull = null;
+  let isSyncBusy = false;
   let pendingFeedbackMood = 'Nhắn nhủ';
   let pendingFeedbackImage = null;
   let feedbackImageGen = 0;
@@ -799,9 +803,28 @@
     return exam;
   }
 
+  function isCustomExam(exam, customIdSet) {
+    if (!exam || typeof exam !== 'object') return false;
+    if (exam.isCustom || exam.custom) return true;
+    if (customIdSet) return customIdSet.has(exam.id);
+    return ExamStorage.getCustomExams().some(c => c && c.id === exam.id);
+  }
+
+  function markCloudLocalUpdated() {
+    if (window.ExamCloudSync && typeof window.ExamCloudSync.markLocalUpdated === 'function') {
+      window.ExamCloudSync.markLocalUpdated();
+    }
+  }
+
+  function renderActivityHeatmap() {
+    const container = $('heatmap-container');
+    if (!container || !window.ExamStudyPlan || typeof window.ExamStudyPlan.renderHeatmap !== 'function') return;
+    window.ExamStudyPlan.renderHeatmap(container, { days: 30 });
+  }
+
   function loadCatalog() {
     renderSkeletons();
-    fetch('./data/exams.json?v=24', { cache: 'no-cache' })
+    fetch('./data/exams.json?v=25', { cache: 'no-cache' })
       .then(r => {
         if (!r.ok) throw Error('catalog');
         return r.json();
@@ -816,7 +839,8 @@
             questions: null,
             loaded: false
           }));
-        exams = catalogExams.concat(ExamStorage.getCustomExams());
+        const customList = ExamStorage.getCustomExams().map(item => ({ ...item, isCustom: true, custom: true }));
+        exams = catalogExams.concat(customList);
         if (catalogExams.length > 0) pruneOrphanDraft();
         $('exam-grid').setAttribute('aria-busy', 'false');
         renderDashboard();
@@ -826,7 +850,7 @@
         }
       })
       .catch(() => {
-        exams = ExamStorage.getCustomExams();
+        exams = ExamStorage.getCustomExams().map(item => ({ ...item, isCustom: true, custom: true }));
         $('exam-grid').setAttribute('aria-busy', 'false');
         renderDashboard();
         notify('Không thể tải danh sách đề mẫu. Vui lòng thử lại khi có mạng.');
@@ -995,6 +1019,7 @@
 
     $('chart-empty').classList.toggle('hidden', hist.length > 0);
     ExamCharts.progress($('progress-chart'), hist);
+    renderActivityHeatmap();
   }
 
   function categorySlug(name) {
@@ -1068,6 +1093,14 @@
     ExamStorage.getHistory().forEach(item => {
       if (item && item.examId && !item.isSubsetPractice) attemptCounts[item.examId] = (attemptCounts[item.examId] || 0) + 1;
     });
+    const customIdSet = new Set(ExamStorage.getCustomExams().map(c => c && c.id).filter(Boolean));
+    const wrongByExam = {};
+    allWrong.forEach(item => {
+      if (item && item.examId) wrongByExam[item.examId] = (wrongByExam[item.examId] || 0) + 1;
+    });
+    const examDatesMap = window.ExamStudyPlan && typeof window.ExamStudyPlan.getExamDates === 'function'
+      ? window.ExamStudyPlan.getExamDates()
+      : {};
 
     const grid = $('exam-grid');
     grid.replaceChildren();
@@ -1084,19 +1117,29 @@
         );
       })
       .forEach(e => {
+        const customFlag = isCustomExam(e, customIdSet);
         const card = document.createElement('article');
-        card.className = 'exam-card';
+        card.className = 'exam-card' + (customFlag ? ' is-custom-exam' : '');
 
         const top = document.createElement('div');
         top.className = 'exam-card-top';
+        const topLeft = document.createElement('div');
+        topLeft.className = 'exam-card-top-left';
         const cat = document.createElement('span');
         cat.className = 'exam-category';
         cat.dataset.cat = categorySlug(e.category);
         cat.textContent = e.category;
+        topLeft.append(cat);
+        if (customFlag) {
+          const customBadge = document.createElement('span');
+          customBadge.className = 'custom-exam-badge';
+          customBadge.textContent = 'Đề tự thêm';
+          topLeft.append(customBadge);
+        }
         const diff = document.createElement('span');
         diff.className = 'difficulty';
         diff.textContent = e.difficulty;
-        top.append(cat, diff);
+        top.append(topLeft, diff);
 
         const title = document.createElement('h3');
         title.textContent = e.title;
@@ -1104,12 +1147,28 @@
         const desc = document.createElement('p');
         desc.textContent = e.description || 'Củng cố kiến thức với bộ câu hỏi chọn lọc.';
 
+        const totalQ = getExamQuestionCount(e);
         const meta = document.createElement('div');
         meta.className = 'exam-meta';
-        meta.textContent = `◷ ${e.durationMinutes} phút · ▤ ${getExamQuestionCount(e)} câu`;
+        meta.textContent = `◷ ${e.durationMinutes} phút · ▤ ${totalQ} câu`;
 
         const prev = lastResults[e.id];
         const attempts = attemptCounts[e.id] || (prev ? 1 : 0);
+        const masteredCount = prev && Number.isFinite(Number(prev.correct)) ? Math.max(0, Math.floor(Number(prev.correct))) : 0;
+        const wrongCount = wrongByExam[e.id] || 0;
+
+        if (window.ExamStudyPlan && typeof window.ExamStudyPlan.createCountdownBadge === 'function') {
+          const badgeEl = window.ExamStudyPlan.createCountdownBadge(e.id, {
+            examDates: examDatesMap,
+            totalQuestions: totalQ,
+            masteredCount,
+            wrongCount,
+            examTitle: e.title,
+            onClick: (_id, _info, ev) => openExamDateModal(e, ev && ev.currentTarget)
+          });
+          meta.append(badgeEl);
+        }
+
         const lastLine = document.createElement('p');
         if (prev && Number.isFinite(Number(prev.score10))) {
           lastLine.className = 'exam-last-score';
@@ -1119,25 +1178,47 @@
           lastLine.textContent = 'Chưa có lượt làm';
         }
 
+        let paceTip = null;
+        if (window.ExamStudyPlan && typeof window.ExamStudyPlan.getBadgeInfo === 'function') {
+          const info = window.ExamStudyPlan.getBadgeInfo(e.id, {
+            examDates: examDatesMap,
+            totalQuestions: totalQ,
+            masteredCount,
+            wrongCount,
+            examTitle: e.title
+          });
+          if (info && info.hasDate && info.suggestion) {
+            paceTip = document.createElement('p');
+            paceTip.className = 'exam-pace-tip';
+            paceTip.textContent = info.suggestion;
+            paceTip.title = info.suggestion;
+          }
+        }
+
         const actions = document.createElement('div');
         actions.className = 'exam-card-actions';
         const startBtn = safeButton('Bắt đầu →', 'button primary', () => setupExam(e, startBtn));
         actions.append(startBtn);
-        if (categorySlug(e.category) === 'lsd' && !e.custom) {
+        if (categorySlug(e.category) === 'lsd' && !customFlag) {
           const tlBtn = safeButton('Timeline sự kiện', 'button subtle compact timeline-card-btn', () => showPage('timeline-page'));
           tlBtn.setAttribute('aria-label', 'Xem Timeline sự kiện Lịch sử Đảng');
           actions.append(tlBtn);
         }
-        if (e.custom) {
-          actions.append(
-            safeButton('Xuất JSON', 'text-button', () => exportExam(e)),
-            safeButton('Xóa', 'text-button', ev => deleteExam(e.id, ev.currentTarget))
-          );
-        }
 
         const foot = document.createElement('div');
         foot.className = 'exam-card-foot';
-        foot.append(meta, lastLine, actions);
+        foot.append(meta, lastLine);
+        if (paceTip) foot.append(paceTip);
+        foot.append(actions);
+
+        if (customFlag) {
+          const customActions = document.createElement('div');
+          customActions.className = 'custom-exam-actions';
+          const exportBtn = safeButton('Xuất JSON', 'text-button custom-exam-action-btn', () => exportExam(e));
+          const delBtn = safeButton('Xóa', 'text-button custom-exam-action-btn is-danger', () => deleteExam(e.id, delBtn));
+          customActions.append(exportBtn, delBtn);
+          foot.append(customActions);
+        }
 
         card.append(top, title, desc, foot);
         grid.append(card);
@@ -1188,7 +1269,10 @@
   function persistActiveVoucher() {
     if (!activeVoucherMeta) return false;
     const saved = ExamStorage.addVoucher(activeVoucherMeta);
-    if (saved) renderStudyGoal();
+    if (saved) {
+      markCloudLocalUpdated();
+      renderStudyGoal();
+    }
     return saved;
   }
 
@@ -1241,6 +1325,7 @@
         v.redeemed ? 'button secondary compact voucher-redeem-btn' : 'button primary compact voucher-redeem-btn',
         () => {
           ExamStorage.redeemVoucher(v.id, !v.redeemed);
+          markCloudLocalUpdated();
           renderVoucherJar();
           renderStudyGoal();
           notify(v.redeemed ? 'Đã chuyển lại thành chưa đổi.' : 'Đã đánh dấu đã đổi với Toàn ✓');
@@ -1477,13 +1562,44 @@
     if (msg) msg.classList.add('hidden');
   }
 
+  function switchImportTab(tabName) {
+    const isText = tabName === 'text';
+    document.querySelectorAll('[data-import-tab]').forEach(b => b.classList.toggle('active', b.dataset.importTab === tabName));
+    const fileTab = $('file-tab');
+    const textTab = $('text-tab');
+    if (fileTab) fileTab.classList.toggle('hidden', isText);
+    if (textTab) textTab.classList.toggle('hidden', !isText);
+    const footer = $('import-text-footer');
+    if (footer) footer.classList.toggle('hidden', !isText);
+  }
+
+  function resetImportPreviewUI() {
+    importDraftState = null;
+    const panel = $('import-preview-panel');
+    if (panel) panel.classList.add('hidden');
+    const summary = $('import-preview-summary');
+    if (summary) summary.replaceChildren();
+    const notes = $('import-preview-notes');
+    if (notes) {
+      notes.replaceChildren();
+      notes.classList.add('hidden');
+    }
+    const list = $('import-preview-list');
+    if (list) list.replaceChildren();
+    const saveBtn = $('save-import-btn');
+    if (saveBtn) saveBtn.disabled = true;
+    const exportBtn = $('export-import-json-btn');
+    if (exportBtn) exportBtn.disabled = true;
+    text('parse-preview', '0 câu nhận diện');
+    text('parse-error', '');
+  }
+
   function resetImportModal() {
     clearImportFeedback();
-    document.querySelectorAll('[data-import-tab]').forEach(b => b.classList.toggle('active', b.dataset.importTab === 'file'));
-    $('file-tab').classList.remove('hidden');
-    $('text-tab').classList.add('hidden');
-    const footer = $('import-text-footer');
-    if (footer) footer.classList.add('hidden');
+    resetImportPreviewUI();
+    const rawFile = $('raw-file-input');
+    if (rawFile) rawFile.value = '';
+    switchImportTab('file');
   }
 
   function renderQuestion(focusOptionIndex, triggerOptionFeedback) {
@@ -1640,6 +1756,8 @@
       const beforeDone = Math.max(0, Number(beforeGoal.dailyDone[today]) || 0);
       const target = Math.max(1, Number(beforeGoal.dailyTarget) || 20);
       ExamStorage.recordStudyProgress(1);
+      markCloudLocalUpdated();
+      renderActivityHeatmap();
       if (beforeDone < target && beforeDone + 1 >= target && ExamStorage.getDailyRewardDate() !== today) {
         reachedGoalNow = true;
       }
@@ -1831,6 +1949,8 @@
     }
     const wrongEntries = extractWrongEntries(record);
     if (wrongEntries.length) ExamStorage.addWrongQuestions(wrongEntries);
+    markCloudLocalUpdated();
+    renderActivityHeatmap();
     if (window.ExamTelemetry && typeof window.ExamTelemetry.sendExamResult === 'function') {
       window.ExamTelemetry.sendExamResult(record);
     }
@@ -2604,7 +2724,7 @@
       renderTimelinePage();
       return;
     }
-    const historyExams = exams.filter(e => e && !e.custom && categorySlug(e.category) === 'lsd');
+    const historyExams = exams.filter(e => e && !isCustomExam(e) && categorySlug(e.category) === 'lsd');
     if (!historyExams.length) {
       if (!exams.length) {
         pendingTimelineOpen = true;
@@ -2847,12 +2967,14 @@
   function deleteWrongWithUndo(item) {
     const snapshot = { ...item, options: Array.isArray(item.options) ? item.options.slice() : [] };
     ExamStorage.removeWrongQuestion(item.key);
+    markCloudLocalUpdated();
     renderWrongBookPage();
     renderDashboard();
     notify('Đã xóa câu khỏi sổ tay.', 5500, {
       label: 'Hoàn tác',
       onClick: () => {
         ExamStorage.restoreWrongQuestion(snapshot);
+        markCloudLocalUpdated();
         renderWrongBookPage();
         renderDashboard();
         notify('Đã khôi phục câu hỏi về sổ tay.');
@@ -2945,6 +3067,7 @@
     if (myToken !== flashcardUndoToken) return;
     flashcardUndoToken += 1;
     ExamStorage.restoreWrongQuestion(snapshot);
+    markCloudLocalUpdated();
     const after = getFilteredWrongBook(getOrderedFlashcards());
     const idx = after.findIndex(x => x.key === snapshot.key);
     flashcardIndex = idx >= 0 ? idx : 0;
@@ -2967,6 +3090,7 @@
       nextReviewAt: Date.now(),
       wrongCount: (current.wrongCount || 1) + 1
     });
+    markCloudLocalUpdated();
     const reordered = getFilteredWrongBook(getOrderedFlashcards());
     const nextIdx = reordered.findIndex(x => x.key === nextKey);
     flashcardFlipped = false;
@@ -3004,6 +3128,7 @@
             nextReviewAt: Date.now() + 3 * 86400000
           });
           ExamStorage.removeWrongQuestion(current.key);
+          markCloudLocalUpdated();
           const after = getFilteredWrongBook(getOrderedFlashcards());
           const idx = after.findIndex(x => x.key === nextKey);
           flashcardIndex = idx >= 0 ? idx : 0;
@@ -3029,6 +3154,7 @@
       box: nextBox,
       nextReviewAt: Date.now() + delayDays * 86400000
     });
+    markCloudLocalUpdated();
     flashcardFlipped = false;
     const reordered = getFilteredWrongBook(getOrderedFlashcards());
     const nextIdx = reordered.findIndex(x => x.key === nextKey);
@@ -3206,6 +3332,12 @@
   }
 
   function exportExam(e) {
+    if (window.ExamImporter && typeof window.ExamImporter.downloadExamJson === 'function') {
+      const res = window.ExamImporter.downloadExamJson(e);
+      if (res && res.ok) notify(`Đã xuất tệp ${res.filename}.`);
+      else notify((res && res.message) || 'Chưa xuất được tệp JSON lúc này.');
+      return;
+    }
     const blob = new Blob([JSON.stringify(e, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -3215,16 +3347,31 @@
   }
 
   function deleteExam(id, triggerEl) {
+    const target = exams.find(e => e && e.id === id);
+    const label = target && target.title ? `"${target.title}"` : 'bộ đề tự nhập này';
     openConfirmDialog({
       eyebrow: 'XÁC NHẬN XÓA',
       title: 'Xóa đề tự nhập?',
-      message: 'Bộ đề tự nhập này sẽ bị xóa khỏi thiết bị của bạn.',
+      message: `Bộ đề ${label} sẽ bị gỡ khỏi thư viện trên thiết bị của bạn (có thể Hoàn tác trong 5 giây).`,
       confirmLabel: 'Xóa bộ đề',
       cancelLabel: 'Hủy',
       triggerEl,
       onConfirm: () => {
-        const custom = ExamStorage.getCustomExams().filter(e => e.id !== id);
-        if (!ExamStorage.saveCustomExams(custom)) return;
+        let removed = null;
+        let removedIndex = -1;
+        if (window.ExamImporter && typeof window.ExamImporter.removeCustomExam === 'function') {
+          const res = window.ExamImporter.removeCustomExam(id);
+          if (!res || !res.ok) return;
+          removed = res.removed;
+          removedIndex = res.index;
+        } else {
+          const list = ExamStorage.getCustomExams();
+          removedIndex = list.findIndex(e => e && e.id === id);
+          if (removedIndex === -1) return;
+          removed = list[removedIndex];
+          const custom = list.filter(e => e && e.id !== id);
+          if (!ExamStorage.saveCustomExams(custom)) return;
+        }
         exams = exams.filter(e => e.id !== id);
         const draft = ExamStorage.getDraft();
         if (draft && draft.examId === id) {
@@ -3232,8 +3379,33 @@
           session = null;
           ExamStorage.clearDraft();
         }
+        markCloudLocalUpdated();
         renderDashboard();
-        notify('Đã xóa bộ đề tự nhập.');
+        notify('Đã xóa bộ đề tự nhập.', 5000, {
+          label: 'Hoàn tác',
+          onClick: () => {
+            if (!removed) return;
+            let ok = false;
+            if (window.ExamImporter && typeof window.ExamImporter.restoreCustomExam === 'function') {
+              ok = Boolean(window.ExamImporter.restoreCustomExam(removed, removedIndex).ok);
+            } else {
+              const cur = ExamStorage.getCustomExams().filter(item => item && item.id !== removed.id);
+              const at = removedIndex >= 0 ? Math.min(cur.length, removedIndex) : cur.length;
+              cur.splice(at, 0, removed);
+              ok = ExamStorage.saveCustomExams(cur);
+            }
+            if (!ok) {
+              notify('Chưa khôi phục được bộ đề vì bộ nhớ đầy.');
+              return;
+            }
+            const catalogOnly = exams.filter(item => !isCustomExam(item));
+            const nextCustom = ExamStorage.getCustomExams().map(item => ({ ...item, isCustom: true, custom: true }));
+            exams = catalogOnly.concat(nextCustom);
+            markCloudLocalUpdated();
+            renderDashboard();
+            notify(`Đã khôi phục đề "${removed.title}".`);
+          }
+        });
       }
     });
   }
@@ -3242,7 +3414,7 @@
     openConfirmDialog({
       eyebrow: 'CẢNH BÁO',
       title: 'Xóa toàn bộ dữ liệu?',
-      message: 'Sẽ xóa lịch sử làm bài (kèm bản xem lại chi tiết), bài làm dở, sổ tay câu sai, phiên Pomodoro, lời nhắn trả lời, điểm gần nhất và các đề tự nhập. Giao diện sáng/tối, cỡ chữ và âm thanh được giữ nguyên.',
+      message: 'Sẽ xóa lịch sử làm bài (kèm bản xem lại chi tiết), bài làm dở, sổ tay câu sai, ngày thi, lịch hoạt động 30 ngày, thông tin đồng bộ, phiên Pomodoro, lời nhắn trả lời, điểm gần nhất và các đề tự nhập. Giao diện sáng/tối, cỡ chữ và âm thanh được giữ nguyên.',
       confirmLabel: 'Xóa tất cả',
       cancelLabel: 'Hủy',
       triggerEl,
@@ -3258,7 +3430,7 @@
         if (window.ExamFocus && typeof window.ExamFocus.onDataCleared === 'function') {
           window.ExamFocus.onDataCleared();
         }
-        exams = exams.filter(e => !e.custom);
+        exams = exams.filter(e => !isCustomExam(e));
         renderHistoryPage();
         renderDashboard();
         notify('Đã xóa toàn bộ dữ liệu học tập.');
@@ -3287,6 +3459,8 @@
       lastResults: ExamStorage.getLastResults(),
       wrongBook: ExamStorage.getWrongBook(),
       studyGoal: ExamStorage.getStudyGoal(),
+      examDates: typeof ExamStorage.getExamDates === 'function' ? ExamStorage.getExamDates() : {},
+      dailyActivity: typeof ExamStorage.getDailyActivity === 'function' ? ExamStorage.getDailyActivity() : {},
       focus: typeof ExamStorage.getFocus === 'function' ? ExamStorage.getFocus() : { preset: '25-5', autoSwitch: false, sessionsByDate: {} },
       ytSaved: typeof ExamStorage.getYtSaved === 'function' ? ExamStorage.getYtSaved() : [],
       notes: ExamStorage.getNotes(),
@@ -3493,7 +3667,30 @@
       }
     }
 
-    exams = exams.filter(item => !item.custom).concat(nextExams);
+    if (backup.examDates && typeof backup.examDates === 'object' && !Array.isArray(backup.examDates) && typeof ExamStorage.setExamDates === 'function') {
+      const mergedDates = { ...ExamStorage.getExamDates() };
+      const cleanIncoming = typeof ExamStorage.sanitizeExamDates === 'function'
+        ? ExamStorage.sanitizeExamDates(backup.examDates)
+        : {};
+      Object.entries(cleanIncoming).forEach(([examId, entry]) => {
+        if (!mergedDates[examId]) mergedDates[examId] = entry;
+      });
+      ExamStorage.setExamDates(mergedDates);
+    }
+    if (backup.dailyActivity && typeof backup.dailyActivity === 'object' && !Array.isArray(backup.dailyActivity) && typeof ExamStorage.setDailyActivity === 'function') {
+      const mergedAct = { ...ExamStorage.getDailyActivity() };
+      const cleanAct = typeof ExamStorage.sanitizeDailyActivity === 'function'
+        ? ExamStorage.sanitizeDailyActivity(backup.dailyActivity)
+        : {};
+      Object.entries(cleanAct).forEach(([dateKey, count]) => {
+        mergedAct[dateKey] = Math.max(mergedAct[dateKey] || 0, count);
+      });
+      ExamStorage.setDailyActivity(mergedAct);
+    }
+
+    const normalizedCustom = nextExams.map(item => ({ ...item, isCustom: true, custom: true }));
+    exams = exams.filter(item => !isCustomExam(item)).concat(normalizedCustom);
+    markCloudLocalUpdated();
     renderDashboard();
     notify(`Khôi phục xong: ${accepted.length} đề mới, ${validHistory.length} lượt thi đã gộp.`);
   }
@@ -3502,11 +3699,13 @@
     const v = ExamParser.validateExam(exam);
     if (!v.ok) throw Error(v.errors.slice(0, 3).join(' '));
     exam.custom = true;
+    exam.isCustom = true;
     if (exams.some(e => e.id === exam.id)) exam.id = 'custom-' + Date.now();
     const list = ExamStorage.getCustomExams();
     list.push(exam);
     if (!ExamStorage.saveCustomExams(list)) throw Error('Bộ nhớ thiết bị không đủ.');
     exams.push(exam);
+    markCloudLocalUpdated();
     renderDashboard();
     notify('Đã thêm đề vào thư viện.');
     closeDialog(true);
@@ -3904,6 +4103,7 @@
       triggerEl: ev.currentTarget,
       onConfirm: () => {
         ExamStorage.clearWrongBook();
+        markCloudLocalUpdated();
         renderWrongBookPage();
         renderDashboard();
         notify('Đã xóa sổ tay câu sai.');
@@ -4157,6 +4357,7 @@
   if (saveGoalBtn) {
     saveGoalBtn.addEventListener('click', () => {
       ExamStorage.setDailyTarget(pendingGoalTarget);
+      markCloudLocalUpdated();
       renderStudyGoal();
       closeDialog(true);
       notify(`Đã đặt mục tiêu ${pendingGoalTarget} câu/ngày.`);
@@ -4627,38 +4828,655 @@
   });
   $('review-filter').addEventListener('change', renderReview);
 
-  // Import & Backup
+  // ---------- Exam Countdown Modal & Heatmap Scroll ----------
+  function updateExamDatePacePreview() {
+    const preview = $('exam-date-pace-preview');
+    if (!preview || !activeExamDateExam) return;
+    if (!window.ExamStudyPlan || typeof window.ExamStudyPlan.computePaceSuggestion !== 'function') {
+      preview.textContent = '';
+      return;
+    }
+    const totalQ = getExamQuestionCount(activeExamDateExam);
+    const prev = ExamStorage.getLastResults()[activeExamDateExam.id];
+    const masteredCount = prev && Number.isFinite(Number(prev.correct)) ? Math.max(0, Math.floor(Number(prev.correct))) : 0;
+    const wrongCount = ExamStorage.getWrongBook().filter(w => w && w.examId === activeExamDateExam.id).length;
+    const dateVal = ($('exam-date-input') && $('exam-date-input').value || '').trim();
+    const targetVal = Number($('exam-target-score-input') && $('exam-target-score-input').value);
+    const hasTarget = Number.isFinite(targetVal) && targetVal >= 1 && targetVal <= 10;
+
+    if (!dateVal) {
+      preview.textContent = window.ExamStudyPlan.computePaceSuggestion({
+        totalQuestions: totalQ,
+        masteredCount,
+        wrongCount,
+        examTitle: activeExamDateExam.title
+      });
+      return;
+    }
+    if (!window.ExamStudyPlan.isValidDateKey(dateVal)) {
+      preview.textContent = 'Ngày thi chưa hợp lệ — bạn chọn lại từ lịch nhé.';
+      return;
+    }
+    const daysLeft = window.ExamStudyPlan.daysUntil(dateVal);
+    const badge = window.ExamStudyPlan.formatCountdown(daysLeft);
+    const pace = window.ExamStudyPlan.computePaceSuggestion({
+      totalQuestions: totalQ,
+      masteredCount,
+      wrongCount,
+      daysLeft,
+      examTitle: activeExamDateExam.title
+    });
+    const targetSuffix = hasTarget ? ` · Mục tiêu ${Math.round(targetVal * 10) / 10}/10` : '';
+    preview.textContent = `${badge.label}${targetSuffix}${pace ? ' — ' + pace : ''}`;
+  }
+
+  function openExamDateModal(exam, triggerEl) {
+    if (!exam) return;
+    activeExamDateExam = exam;
+    text('exam-date-exam-name', exam.title || 'Bộ đề ôn tập');
+    text('exam-date-error', '');
+    const existing = window.ExamStudyPlan && typeof window.ExamStudyPlan.getExamDate === 'function'
+      ? window.ExamStudyPlan.getExamDate(exam.id)
+      : (typeof ExamStorage.getExamDate === 'function' ? ExamStorage.getExamDate(exam.id) : null);
+    const dateInput = $('exam-date-input');
+    const scoreInput = $('exam-target-score-input');
+    const removeBtn = $('exam-date-remove');
+    if (dateInput) dateInput.value = existing ? existing.date : '';
+    if (scoreInput) scoreInput.value = existing ? String(existing.targetScore) : '8';
+    if (removeBtn) removeBtn.classList.toggle('hidden', !existing);
+    updateExamDatePacePreview();
+    openDialog('exam-date-modal', triggerEl);
+  }
+
+  const scrollHeatmapBtn = $('scroll-heatmap');
+  if (scrollHeatmapBtn) {
+    scrollHeatmapBtn.addEventListener('click', () => {
+      const target = $('heatmap-section');
+      if (!target) return;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
+
+  const examDateInput = $('exam-date-input');
+  if (examDateInput) examDateInput.addEventListener('input', updateExamDatePacePreview);
+  if (examDateInput) examDateInput.addEventListener('change', updateExamDatePacePreview);
+  const examTargetInput = $('exam-target-score-input');
+  if (examTargetInput) examTargetInput.addEventListener('input', updateExamDatePacePreview);
+
+  const examDateSaveBtn = $('exam-date-save');
+  if (examDateSaveBtn) {
+    examDateSaveBtn.addEventListener('click', () => {
+      if (!activeExamDateExam) return;
+      const dateVal = ($('exam-date-input') && $('exam-date-input').value || '').trim();
+      const rawScore = ($('exam-target-score-input') && $('exam-target-score-input').value || '').trim();
+      if (!dateVal || (window.ExamStudyPlan && !window.ExamStudyPlan.isValidDateKey(dateVal))) {
+        text('exam-date-error', 'Bạn chọn một ngày thi hợp lệ trước khi lưu nhé.');
+        return;
+      }
+      const parsedScore = rawScore === '' ? 8 : Number(rawScore);
+      if (!Number.isFinite(parsedScore) || parsedScore < 1 || parsedScore > 10) {
+        text('exam-date-error', 'Điểm mục tiêu cần nằm trong khoảng từ 1 đến 10.');
+        return;
+      }
+      const ok = window.ExamStudyPlan && typeof window.ExamStudyPlan.setExamDate === 'function'
+        ? window.ExamStudyPlan.setExamDate(activeExamDateExam.id, dateVal, parsedScore)
+        : ExamStorage.setExamDate(activeExamDateExam.id, dateVal, parsedScore);
+      if (!ok) {
+        text('exam-date-error', 'Chưa lưu được ngày thi. Bạn thử lại nhé.');
+        return;
+      }
+      markCloudLocalUpdated();
+      renderDashboard();
+      closeDialog(true);
+      notify(`Đã lưu ngày thi cho "${activeExamDateExam.title}".`);
+    });
+  }
+
+  const examDateRemoveBtn = $('exam-date-remove');
+  if (examDateRemoveBtn) {
+    examDateRemoveBtn.addEventListener('click', () => {
+      if (!activeExamDateExam) return;
+      const ok = window.ExamStudyPlan && typeof window.ExamStudyPlan.removeExamDate === 'function'
+        ? window.ExamStudyPlan.removeExamDate(activeExamDateExam.id)
+        : ExamStorage.removeExamDate(activeExamDateExam.id);
+      if (!ok) {
+        text('exam-date-error', 'Chưa xóa được ngày thi lúc này.');
+        return;
+      }
+      markCloudLocalUpdated();
+      renderDashboard();
+      closeDialog(true);
+      notify(`Đã xóa ngày thi của "${activeExamDateExam.title}".`);
+    });
+  }
+
+  // ---------- Cloud Sync Modal (Opt-in Manual Google Sheets Sync) ----------
+  function setSyncFeedback(message, tone = 'neutral') {
+    const el = $('sync-feedback');
+    if (!el) return;
+    el.classList.remove('hidden', 'is-ok', 'is-warn', 'is-soft');
+    if (!message) {
+      el.textContent = '';
+      el.classList.add('hidden');
+      return;
+    }
+    el.textContent = message;
+    if (tone === 'ok') el.classList.add('is-ok');
+    else if (tone === 'warn') el.classList.add('is-warn');
+    else if (tone === 'soft') el.classList.add('is-soft');
+  }
+
+  function formatSyncTime(ts) {
+    const num = Number(ts);
+    if (!Number.isFinite(num) || num <= 0) return 'Chưa có';
+    return formatDateTime(num);
+  }
+
+  function estimateSyncPayloadKb() {
+    if (!window.ExamCloudSync || typeof window.ExamCloudSync.buildPayload !== 'function') return '';
+    try {
+      const sized = window.ExamCloudSync.enforceSizeLimit(window.ExamCloudSync.buildPayload());
+      return `~${(sized.charCount / 1024).toFixed(1)} KB`;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function refreshSyncStatusUI() {
+    if (!window.ExamCloudSync || typeof window.ExamCloudSync.getSyncMeta !== 'function') return;
+    const meta = window.ExamCloudSync.getSyncMeta();
+    const statusEl = $('sync-status-text');
+    const rowEl = $('sync-meta-row');
+    const sizeText = estimateSyncPayloadKb();
+    if (statusEl) {
+      if (meta.lastPushAt || meta.lastPullAt) {
+        const who = meta.name ? `${meta.name}${meta.hasPin ? ' · ••••' : ''}` : 'Tài khoản gần nhất';
+        statusEl.textContent = `Sẵn sàng đồng bộ cho ${who}`;
+      } else {
+        statusEl.textContent = 'Chưa đồng bộ lần nào trên máy này.';
+      }
+    }
+    if (rowEl) {
+      const parts = [
+        `Đẩy gần nhất: ${formatSyncTime(meta.lastPushAt)}`,
+        `Kéo gần nhất: ${formatSyncTime(meta.lastPullAt)}`
+      ];
+      if (sizeText) parts.push(`Gói tin: ${sizeText}`);
+      rowEl.textContent = parts.join(' · ');
+    }
+  }
+
+  function hideSyncChoicePanel() {
+    pendingCloudPull = null;
+    const panel = $('sync-choice-panel');
+    if (panel) panel.classList.add('hidden');
+  }
+
+  function setSyncBusy(busy) {
+    isSyncBusy = Boolean(busy);
+    ['sync-push-btn', 'sync-pull-btn', 'sync-apply-merge', 'sync-apply-overwrite'].forEach(id => {
+      const el = $(id);
+      if (el) el.disabled = isSyncBusy;
+    });
+  }
+
+  function renderSyncChoicePanel(pullResult) {
+    const panel = $('sync-choice-panel');
+    if (!panel || !pullResult || !pullResult.cloudData || !window.ExamCloudSync) return;
+    pendingCloudPull = pullResult;
+    const localState = window.ExamCloudSync.buildPayload();
+    const diff = window.ExamCloudSync.summarizeDiff(localState, pullResult.cloudData);
+    const metaParts = [];
+    if (diff.cloudUpdatedAt) metaParts.push(`Cập nhật: ${formatDateTime(diff.cloudUpdatedAt)}`);
+    if (diff.cloudDevice) metaParts.push(`Từ: ${diff.cloudDevice}`);
+    if (diff.newerSide === 'cloud') metaParts.push('Bản đám mây mới hơn');
+    else if (diff.newerSide === 'local') metaParts.push('Bản trên máy mới hơn');
+    text('sync-choice-meta', metaParts.join(' · '));
+    text('sync-choice-summary', diff.summaryText);
+
+    const diffEl = $('sync-choice-diff');
+    if (diffEl) {
+      const rows = [
+        ['Sổ tay câu sai', diff.counts.wrongBook],
+        ['Ghi chú cá nhân', diff.counts.notes],
+        ['Voucher', diff.counts.vouchers],
+        ['Lịch sử làm bài', diff.counts.history],
+        ['Ngày thi', diff.counts.examDates],
+        ['Nhạc YouTube', diff.counts.ytSaved]
+      ];
+      diffEl.replaceChildren(...rows.map(([label, stat]) => {
+        const chip = document.createElement('span');
+        chip.className = 'sync-diff-pill num';
+        chip.textContent = `${label}: máy ${stat.local} / mây ${stat.cloud}`;
+        return chip;
+      }));
+    }
+    panel.classList.remove('hidden');
+    if (typeof panel.scrollIntoView === 'function') {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      panel.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  }
+
+  function openCloudSyncModal(triggerEl) {
+    if (!window.ExamCloudSync) {
+      notify('Tính năng đồng bộ đám mây hiện chưa sẵn sàng.');
+      return;
+    }
+    const meta = window.ExamCloudSync.getSyncMeta();
+    const nameInput = $('sync-name-input');
+    const pinInput = $('sync-pin-input');
+    const fallbackName = (typeof ExamStorage.getProfileName === 'function' ? ExamStorage.getProfileName() : '')
+      || (typeof ExamStorage.getUserName === 'function' ? ExamStorage.getUserName() : '');
+    if (nameInput) nameInput.value = meta.name || fallbackName || '';
+    if (pinInput) pinInput.value = meta.pin || '';
+    hideSyncChoicePanel();
+    setSyncFeedback('');
+    setSyncBusy(false);
+    refreshSyncStatusUI();
+    openDialog('cloud-sync-modal', triggerEl);
+  }
+
+  function refreshAllAfterSyncApply() {
+    if (window.ExamFocus && typeof window.ExamFocus.onDataCleared === 'function') {
+      window.ExamFocus.onDataCleared();
+    }
+    renderDashboard();
+    if ($('wrong-book-page').classList.contains('active')) renderWrongBookPage();
+    if ($('history-page').classList.contains('active')) renderHistoryPage();
+  }
+
+  const openCloudSyncBtn = $('open-cloud-sync');
+  if (openCloudSyncBtn) {
+    openCloudSyncBtn.addEventListener('click', ev => openCloudSyncModal(ev.currentTarget));
+  }
+
+  const syncPinInput = $('sync-pin-input');
+  if (syncPinInput) {
+    syncPinInput.addEventListener('input', () => {
+      syncPinInput.value = syncPinInput.value.replace(/\D+/g, '').slice(0, 4);
+    });
+  }
+
+  const syncPushBtn = $('sync-push-btn');
+  if (syncPushBtn) {
+    syncPushBtn.addEventListener('click', async () => {
+      if (isSyncBusy || !window.ExamCloudSync) return;
+      hideSyncChoicePanel();
+      const name = ($('sync-name-input') && $('sync-name-input').value || '').trim();
+      const pin = ($('sync-pin-input') && $('sync-pin-input').value || '').trim();
+      setSyncBusy(true);
+      setSyncFeedback('Đang đẩy dữ liệu học tập lên đám mây...', 'neutral');
+      try {
+        const res = await window.ExamCloudSync.pushSync({ name, pin });
+        refreshSyncStatusUI();
+        if (res && res.ok) {
+          setSyncFeedback(res.message, 'ok');
+          notify(res.message);
+        } else {
+          const tone = res && (res.reason === 'not_supported' || res.reason === 'offline') ? 'warn' : 'soft';
+          setSyncFeedback((res && res.message) || 'Chưa đẩy được dữ liệu lúc này.', tone);
+        }
+      } catch (_) {
+        setSyncFeedback('Chưa kết nối được Google Sheets lúc này. Dữ liệu trên máy vẫn an toàn nha.', 'soft');
+      } finally {
+        setSyncBusy(false);
+      }
+    });
+  }
+
+  const syncPullBtn = $('sync-pull-btn');
+  if (syncPullBtn) {
+    syncPullBtn.addEventListener('click', async () => {
+      if (isSyncBusy || !window.ExamCloudSync) return;
+      hideSyncChoicePanel();
+      const name = ($('sync-name-input') && $('sync-name-input').value || '').trim();
+      const pin = ($('sync-pin-input') && $('sync-pin-input').value || '').trim();
+      setSyncBusy(true);
+      setSyncFeedback('Đang kiểm tra bản lưu trên đám mây...', 'neutral');
+      try {
+        const res = await window.ExamCloudSync.pullSync({ name, pin });
+        refreshSyncStatusUI();
+        if (res && res.ok && res.found && res.cloudData) {
+          setSyncFeedback(res.message + ' Chọn cách áp dụng bên dưới nhé.', 'ok');
+          renderSyncChoicePanel(res);
+        } else if (res && res.ok && !res.found) {
+          setSyncFeedback(res.message, 'warn');
+        } else {
+          const tone = res && (res.reason === 'not_supported' || res.reason === 'offline') ? 'warn' : 'soft';
+          setSyncFeedback((res && res.message) || 'Chưa tải được dữ liệu lúc này.', tone);
+        }
+      } catch (_) {
+        setSyncFeedback('Chưa kết nối được Google Sheets lúc này. Dữ liệu trên máy vẫn nguyên vẹn nha.', 'soft');
+      } finally {
+        setSyncBusy(false);
+      }
+    });
+  }
+
+  function applyPendingCloudSync(mode) {
+    if (!pendingCloudPull || !pendingCloudPull.cloudData || !window.ExamCloudSync) return;
+    const res = window.ExamCloudSync.applyState(pendingCloudPull.cloudData, mode);
+    hideSyncChoicePanel();
+    refreshSyncStatusUI();
+    refreshAllAfterSyncApply();
+    setSyncFeedback(res.summary, res.ok ? 'ok' : 'warn');
+    notify(res.summary);
+  }
+
+  const syncMergeBtn = $('sync-apply-merge');
+  if (syncMergeBtn) syncMergeBtn.addEventListener('click', () => applyPendingCloudSync('merge'));
+  const syncOverwriteBtn = $('sync-apply-overwrite');
+  if (syncOverwriteBtn) syncOverwriteBtn.addEventListener('click', () => applyPendingCloudSync('overwrite'));
+  const syncCancelBtn = $('sync-apply-cancel');
+  if (syncCancelBtn) {
+    syncCancelBtn.addEventListener('click', () => {
+      hideSyncChoicePanel();
+      setSyncFeedback('Đã hủy áp dụng bản đám mây. Dữ liệu trên máy giữ nguyên.', 'neutral');
+    });
+  }
+
+  // ---------- Import & Backup (V4 Smart Importer) ----------
+  function getImportMeta() {
+    const title = ($('raw-title') && $('raw-title').value || '').trim();
+    const categoryVal = ($('raw-category') && $('raw-category').value || '').trim();
+    const diffVal = ($('raw-difficulty') && $('raw-difficulty').value) || 'Trung bình';
+    const durVal = Number($('raw-duration') && $('raw-duration').value);
+    return {
+      title: title || 'Đề tự tạo',
+      category: categoryVal || 'Tự tạo',
+      difficulty: diffVal,
+      ...(Number.isFinite(durVal) && durVal >= 1 ? { durationMinutes: Math.round(durVal) } : {})
+    };
+  }
+
+  function updateImportActionButtons() {
+    const saveBtn = $('save-import-btn');
+    const exportBtn = $('export-import-json-btn');
+    const list = importDraftState && Array.isArray(importDraftState.draftQuestions) ? importDraftState.draftQuestions : [];
+    const missing = list.filter(q => !(Number.isInteger(q.answerIndex) && q.answerIndex >= 0 && q.answerIndex <= 3)).length;
+    const ready = list.length > 0 && missing === 0;
+    if (saveBtn) {
+      saveBtn.disabled = !ready;
+      saveBtn.textContent = ready ? `Lưu bộ đề (${list.length} câu)` : 'Lưu bộ đề';
+    }
+    if (exportBtn) exportBtn.disabled = !ready;
+  }
+
+  function renderImportPreviewSummary() {
+    const summaryEl = $('import-preview-summary');
+    if (!summaryEl || !importDraftState) return;
+    const list = importDraftState.draftQuestions || [];
+    const validCount = list.filter(q => Number.isInteger(q.answerIndex) && q.answerIndex >= 0 && q.answerIndex <= 3).length;
+    const needsCount = list.length - validCount;
+    const pills = [
+      { text: `Hợp lệ: ${validCount}`, cls: 'is-ok' },
+      { text: `Thiếu đáp án: ${needsCount}`, cls: needsCount > 0 ? 'is-warn' : 'is-muted' },
+      { text: `Đã gộp trùng: ${importDraftState.duplicatesRemoved || 0}`, cls: (importDraftState.duplicatesRemoved || 0) > 0 ? 'is-info' : 'is-muted' },
+      { text: `Bỏ qua: ${(importDraftState.skipped || []).length}`, cls: (importDraftState.skipped || []).length > 0 ? 'is-warn' : 'is-muted' }
+    ];
+    if (importDraftState.answerKeyApplied > 0) {
+      pills.push({ text: `Bảng đáp án: ${importDraftState.answerKeyApplied}`, cls: 'is-info' });
+    }
+    summaryEl.replaceChildren(...pills.map(p => {
+      const span = document.createElement('span');
+      span.className = `import-stat-pill num ${p.cls}`;
+      span.textContent = p.text;
+      return span;
+    }));
+    const skipNote = (importDraftState.skipped || []).length ? ` · ${(importDraftState.skipped || []).length} bỏ qua` : '';
+    const needNote = needsCount > 0 ? ` · ${needsCount} thiếu đáp án` : '';
+    text('parse-preview', `${list.length} câu nhận diện${needNote}${skipNote}`);
+    updateImportActionButtons();
+  }
+
+  function renderImportPreview() {
+    const panel = $('import-preview-panel');
+    const notesEl = $('import-preview-notes');
+    const listEl = $('import-preview-list');
+    if (!panel || !notesEl || !listEl || !importDraftState) return;
+
+    renderImportPreviewSummary();
+
+    const detailBlocks = [];
+    if (Array.isArray(importDraftState.duplicateItems) && importDraftState.duplicateItems.length) {
+      const d = document.createElement('details');
+      d.className = 'import-note-details';
+      const s = document.createElement('summary');
+      s.textContent = `Đã gộp ${importDraftState.duplicateItems.length} câu trùng nội dung`;
+      const ul = document.createElement('ul');
+      importDraftState.duplicateItems.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `${item.label} trùng với Câu ${item.keptNumber}: ${item.snippet}`;
+        ul.append(li);
+      });
+      d.append(s, ul);
+      detailBlocks.push(d);
+    }
+    if (Array.isArray(importDraftState.skipped) && importDraftState.skipped.length) {
+      const d = document.createElement('details');
+      d.className = 'import-note-details is-warn';
+      const s = document.createElement('summary');
+      s.textContent = `Đã bỏ qua ${importDraftState.skipped.length} mục chưa đủ điều kiện`;
+      const ul = document.createElement('ul');
+      importDraftState.skipped.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `${item.label || 'Mục'}: ${item.reason || 'Thiếu dữ liệu câu hỏi'}`;
+        ul.append(li);
+      });
+      d.append(s, ul);
+      detailBlocks.push(d);
+    }
+    if (Array.isArray(importDraftState.schemaWarnings) && importDraftState.schemaWarnings.length) {
+      const d = document.createElement('details');
+      d.className = 'import-note-details';
+      const s = document.createElement('summary');
+      s.textContent = `Lưu ý định dạng (${importDraftState.schemaWarnings.length})`;
+      const ul = document.createElement('ul');
+      importDraftState.schemaWarnings.slice(0, 8).forEach(msg => {
+        const li = document.createElement('li');
+        li.textContent = msg;
+        ul.append(li);
+      });
+      d.append(s, ul);
+      detailBlocks.push(d);
+    }
+    notesEl.replaceChildren(...detailBlocks);
+    notesEl.classList.toggle('hidden', detailBlocks.length === 0);
+
+    const questions = importDraftState.draftQuestions || [];
+    listEl.replaceChildren(...questions.map((q, idx) => {
+      const card = document.createElement('article');
+      const hasAns = Number.isInteger(q.answerIndex) && q.answerIndex >= 0 && q.answerIndex <= 3;
+      card.className = 'import-q-card' + (hasAns ? ' is-ready' : ' needs-answer');
+      card.setAttribute('role', 'listitem');
+
+      const head = document.createElement('div');
+      head.className = 'import-q-head';
+      const num = document.createElement('strong');
+      num.className = 'num';
+      num.textContent = `Câu ${idx + 1}`;
+      const badge = document.createElement('span');
+      badge.className = 'import-q-status' + (hasAns ? ' is-ok' : ' is-warn');
+      badge.textContent = hasAns ? `Đáp án: ${letters[q.answerIndex]}` : 'Cần chọn đáp án';
+      head.append(num, badge);
+
+      const textEl = document.createElement('p');
+      textEl.className = 'import-q-text';
+      textEl.textContent = q.text || '';
+
+      card.append(head, textEl);
+
+      if (q.showQuickPick) {
+        const pickRow = document.createElement('div');
+        pickRow.className = 'import-quick-pick';
+        pickRow.setAttribute('role', 'group');
+        pickRow.setAttribute('aria-label', `Chọn đáp án đúng cho Câu ${idx + 1}`);
+        letters.forEach((letter, optIdx) => {
+          const optText = Array.isArray(q.options) && q.options[optIdx] ? q.options[optIdx] : '';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'import-pick-btn' + (q.answerIndex === optIdx ? ' is-selected' : '');
+          btn.setAttribute('aria-pressed', q.answerIndex === optIdx ? 'true' : 'false');
+          btn.textContent = `${letter}`;
+          btn.title = optText ? `${letter}. ${optText}` : letter;
+          btn.addEventListener('click', () => {
+            q.answerIndex = optIdx;
+            q.needsAnswer = false;
+            badge.className = 'import-q-status is-ok';
+            badge.textContent = `Đáp án: ${letter}`;
+            card.classList.remove('needs-answer');
+            card.classList.add('is-ready');
+            pickRow.querySelectorAll('.import-pick-btn').forEach((other, j) => {
+              const active = j === optIdx;
+              other.classList.toggle('is-selected', active);
+              other.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            renderImportPreviewSummary();
+          });
+          pickRow.append(btn);
+        });
+        card.append(pickRow);
+      }
+
+      return card;
+    }));
+
+    panel.classList.toggle('hidden', questions.length === 0 && detailBlocks.length === 0);
+  }
+
+  function runSmartImportParse(rawSource, fillMetaFromParsed = false) {
+    clearImportFeedback();
+    const raw = String(rawSource || '');
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      resetImportPreviewUI();
+      showImportError('Bạn dán nội dung đề hoặc chọn tệp .txt/.json trước nhé!');
+      return null;
+    }
+    if (!window.ExamImporter) {
+      showImportError('Trình nhập đề thông minh chưa sẵn sàng. Bạn tải lại trang thử nhé.');
+      return null;
+    }
+    const looksJson = trimmed.startsWith('{') || trimmed.startsWith('[');
+    const metaInput = getImportMeta();
+    const parsed = looksJson
+      ? window.ExamImporter.parseJson(raw, metaInput)
+      : window.ExamImporter.parseText(raw, metaInput);
+
+    if (!parsed || (!parsed.draftQuestions.length && !(parsed.skipped || []).length)) {
+      resetImportPreviewUI();
+      showImportError((parsed && parsed.error) || 'Chưa nhận diện được câu hỏi nào. Bạn thử bấm "Dán mẫu thử" để xem định dạng nhé!');
+      return parsed;
+    }
+
+    if (fillMetaFromParsed && parsed.meta) {
+      const titleEl = $('raw-title');
+      if (titleEl && !titleEl.value.trim() && parsed.meta.title && parsed.meta.title !== 'Đề tự tạo') {
+        titleEl.value = parsed.meta.title;
+      }
+      const catEl = $('raw-category');
+      if (catEl && !catEl.value.trim() && parsed.meta.category && parsed.meta.category !== 'Tự tạo') {
+        catEl.value = parsed.meta.category;
+      }
+      const diffEl = $('raw-difficulty');
+      if (diffEl && parsed.meta.difficulty) diffEl.value = parsed.meta.difficulty;
+      const durEl = $('raw-duration');
+      if (durEl && !durEl.value.trim() && parsed.meta.durationMinutes) {
+        durEl.value = String(parsed.meta.durationMinutes);
+      }
+    }
+
+    importDraftState = {
+      ...parsed,
+      draftQuestions: parsed.draftQuestions.map(q => ({
+        ...q,
+        showQuickPick: !(Number.isInteger(q.answerIndex) && q.answerIndex >= 0 && q.answerIndex <= 3)
+      }))
+    };
+    if (parsed.error && !parsed.draftQuestions.length) {
+      showImportError(parsed.error);
+    }
+    renderImportPreview();
+    if (fillMetaFromParsed) {
+      const panel = $('import-preview-panel');
+      if (panel && !panel.classList.contains('hidden') && typeof panel.scrollIntoView === 'function') {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        panel.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+      }
+    }
+    return parsed;
+  }
+
   document.querySelectorAll('[data-import-tab]').forEach(b => {
     b.addEventListener('click', () => {
-      document.querySelectorAll('[data-import-tab]').forEach(x => x.classList.toggle('active', x === b));
-      const isText = b.dataset.importTab === 'text';
-      $('file-tab').classList.toggle('hidden', isText);
-      $('text-tab').classList.toggle('hidden', !isText);
-      const footer = $('import-text-footer');
-      if (footer) footer.classList.toggle('hidden', !isText);
+      switchImportTab(b.dataset.importTab);
       clearImportFeedback();
     });
   });
+
+  async function handleImportFileSelected(file, fromFileTab = false) {
+    if (!file) return;
+    clearImportFeedback();
+    try {
+      if (file.size > 2 * 1024 * 1024) throw Error('Tệp vượt quá 2 MB. Vui lòng chọn tệp nhỏ hơn.');
+      const content = await file.text();
+      const isJsonFile = /\.json$/i.test(file.name) || content.trim().startsWith('{') || content.trim().startsWith('[');
+      if (fromFileTab && isJsonFile && !window.ExamImporter) {
+        let data;
+        try {
+          data = JSON.parse(content);
+        } catch (_) {
+          throw Error('Tệp không phải định dạng JSON hợp lệ. Vui lòng kiểm tra lại.');
+        }
+        importExam(data);
+        return;
+      }
+      const rawBox = $('raw-text');
+      if (rawBox) rawBox.value = content;
+      const titleEl = $('raw-title');
+      if (titleEl && !titleEl.value.trim() && file.name) {
+        titleEl.value = file.name.replace(/\.(txt|json)$/i, '').replace(/[_-]+/g, ' ').trim().slice(0, 120);
+      }
+      if (fromFileTab) switchImportTab('text');
+      const parsed = runSmartImportParse(content, true);
+      if (fromFileTab && parsed && parsed.draftQuestions.length && parsed.needsAnswerCount === 0 && !parsed.duplicatesRemoved && !(parsed.skipped || []).length && isJsonFile) {
+        const built = window.ExamImporter.buildExam(parsed.draftQuestions, getImportMeta());
+        if (built.ok) {
+          const saved = window.ExamImporter.saveCustomExam(built.exam);
+          if (!saved.ok) {
+            showImportError(saved.message);
+            return;
+          }
+          exams.push({ ...saved.exam, isCustom: true, custom: true });
+          markCloudLocalUpdated();
+          renderDashboard();
+          notify(saved.message);
+          closeDialog(true);
+        }
+      }
+    } catch (err) {
+      showImportError(err && err.message ? err.message : 'Không thể đọc tệp đề thi này. Vui lòng thử lại.');
+    }
+  }
 
   $('json-file').addEventListener('change', async e => {
     const input = e.target;
     const file = input.files && input.files[0];
     input.value = '';
-    if (!file) return;
-    clearImportFeedback();
-    try {
-      if (file.size > 2 * 1024 * 1024) throw Error('Tệp vượt quá 2 MB. Vui lòng chọn tệp nhỏ hơn.');
-      let data;
-      try {
-        data = JSON.parse(await file.text());
-      } catch (_) {
-        throw Error('Tệp không phải định dạng JSON hợp lệ. Vui lòng kiểm tra lại.');
-      }
-      importExam(data);
-    } catch (err) {
-      showImportError(err && err.message ? err.message : 'Không thể đọc tệp đề thi này. Vui lòng thử lại.');
-    }
+    await handleImportFileSelected(file, true);
   });
+
+  const rawFileInput = $('raw-file-input');
+  if (rawFileInput) {
+    rawFileInput.addEventListener('change', async e => {
+      const input = e.target;
+      const file = input.files && input.files[0];
+      input.value = '';
+      await handleImportFileSelected(file, false);
+    });
+  }
 
   $('backup-export').addEventListener('click', exportBackup);
   $('backup-import-trigger').addEventListener('click', () => {
@@ -4701,35 +5519,82 @@
     downloadJson('examlab-template.json', sample);
   });
 
+  const loadSampleBtn = $('load-import-sample');
+  if (loadSampleBtn) {
+    loadSampleBtn.addEventListener('click', () => {
+      if (!window.ExamImporter) return;
+      const rawBox = $('raw-text');
+      if (rawBox) rawBox.value = window.ExamImporter.getSampleText();
+      const titleEl = $('raw-title');
+      if (titleEl && !titleEl.value.trim()) titleEl.value = 'Đề mẫu thử ExamLab';
+      runSmartImportParse(rawBox ? rawBox.value : '', true);
+    });
+  }
+
+  const parseImportBtn = $('parse-import-btn');
+  if (parseImportBtn) {
+    parseImportBtn.addEventListener('click', () => {
+      runSmartImportParse($('raw-text').value, true);
+    });
+  }
+
+  let rawParseTimer = null;
   $('raw-text').addEventListener('input', () => {
-    const result = ExamParser.parseRaw($('raw-text').value, { title: 'X' });
-    const skipNote = result.skippedCount ? ` · ${result.skippedCount} câu bỏ qua` : '';
-    text('parse-preview', `${result.recognized} câu nhận diện${skipNote}`);
-    text(
-      'parse-error',
-      result.skippedCount
-        ? `Bỏ qua: ${formatSkippedSummary(result.skipped)}`
-        : (result.recognized && !result.ok ? result.errors[0] : '')
-    );
+    if (rawParseTimer) clearTimeout(rawParseTimer);
+    rawParseTimer = setTimeout(() => {
+      const val = $('raw-text').value;
+      if (!val.trim()) {
+        resetImportPreviewUI();
+        return;
+      }
+      runSmartImportParse(val, false);
+    }, 280);
   });
 
-  $('import-text').addEventListener('click', () => {
-    clearImportFeedback();
-    try {
-      const parsed = ExamParser.parseRaw($('raw-text').value, { title: $('raw-title').value.trim() || 'Đề tự tạo' });
-      if (!parsed.recognized) {
-        const reason = parsed.skippedCount ? ` Đã bỏ qua ${parsed.skippedCount} câu: ${formatSkippedSummary(parsed.skipped)}.` : '';
-        throw Error(`Chưa nhận diện được câu nào.${reason} Hãy dán theo mẫu: Câu 1: … / A. … / B. … / C. … / D. … / Đáp án: A`);
+  const saveImportBtn = $('save-import-btn');
+  if (saveImportBtn) {
+    saveImportBtn.addEventListener('click', () => {
+      clearImportFeedback();
+      if (!importDraftState || !window.ExamImporter) {
+        runSmartImportParse($('raw-text').value, true);
       }
-      if (!parsed.ok) throw Error(parsed.errors[0]);
-      importExam(parsed.exam);
-      if (parsed.skippedCount) {
-        notify(`Đã thêm ${parsed.recognized} câu, bỏ qua ${parsed.skippedCount} câu: ${formatSkippedSummary(parsed.skipped)}.`, 4000);
+      if (!importDraftState || !importDraftState.draftQuestions.length) {
+        showImportError('Chưa có câu hỏi nào để lưu. Bạn bấm "Phân tích & Xem trước" trước nhé.');
+        return;
       }
-    } catch (e) {
-      showImportError(e && e.message ? e.message : 'Không thể tạo đề từ văn bản đã dán.');
-    }
-  });
+      const built = window.ExamImporter.buildExam(importDraftState.draftQuestions, getImportMeta());
+      if (!built.ok) {
+        showImportError(built.errors[0] || 'Còn câu chưa chọn đáp án đúng (A–D).');
+        return;
+      }
+      const saved = window.ExamImporter.saveCustomExam(built.exam);
+      if (!saved.ok) {
+        showImportError(saved.message || 'Chưa lưu được bộ đề.');
+        return;
+      }
+      exams.push({ ...saved.exam, isCustom: true, custom: true });
+      markCloudLocalUpdated();
+      renderDashboard();
+      notify(saved.message);
+      closeDialog(true);
+    });
+  }
+
+  const exportImportBtn = $('export-import-json-btn');
+  if (exportImportBtn) {
+    exportImportBtn.addEventListener('click', () => {
+      clearImportFeedback();
+      if (!importDraftState || !window.ExamImporter || !importDraftState.draftQuestions.length) return;
+      const built = window.ExamImporter.buildExam(importDraftState.draftQuestions, getImportMeta());
+      if (!built.ok) {
+        showImportError(built.errors[0] || 'Còn câu chưa chọn đáp án đúng (A–D).');
+        return;
+      }
+      const res = window.ExamImporter.downloadExamJson(built.exam);
+      if (res && res.ok) notify(`Đã xuất tệp ${res.filename}.`);
+      else showImportError((res && res.message) || 'Chưa xuất được tệp JSON lúc này.');
+    });
+  }
 
   // Swipe switching in exam room (unified thresholds with motion.js)
   $('exit-exam').addEventListener('pointerdown', e => e.stopPropagation());
@@ -4845,7 +5710,11 @@
     }
     const noteInput = $('drawer-note-input');
     if (!noteInput || !noteInput.dataset.noteKey) return;
+    const prevVal = ExamStorage.getNote(noteInput.dataset.noteKey);
     ExamStorage.setNote(noteInput.dataset.noteKey, noteInput.value);
+    if (String(prevVal || '').trim() !== String(noteInput.value || '').trim()) {
+      markCloudLocalUpdated();
+    }
     const status = $('drawer-note-status');
     if (status) status.textContent = noteInput.value.trim() ? 'Đã lưu ghi chú' : 'Tự động lưu';
   }

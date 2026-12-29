@@ -36,15 +36,18 @@
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./css/style.css?v=24">
-  <script defer src="./js/storage.js?v=24"></script>
-  <script defer src="./js/telemetry.js?v=24"></script>
-  <script defer src="./js/parser.js?v=24"></script>
-  <script defer src="./js/exam-engine.js?v=24"></script>
-  <script defer src="./js/charts.js?v=24"></script>
-  <script defer src="./js/focus-audio.js?v=24"></script>
-  <script defer src="./js/app.js?v=24"></script>
-  <script defer src="./js/motion.js?v=24"></script>
+  <link rel="stylesheet" href="./css/style.css?v=25">
+  <script defer src="./js/storage.js?v=25"></script>
+  <script defer src="./js/telemetry.js?v=25"></script>
+  <script defer src="./js/parser.js?v=25"></script>
+  <script defer src="./js/exam-engine.js?v=25"></script>
+  <script defer src="./js/charts.js?v=25"></script>
+  <script defer src="./js/cloud-sync.js?v=25"></script>
+  <script defer src="./js/study-plan.js?v=25"></script>
+  <script defer src="./js/exam-importer.js?v=25"></script>
+  <script defer src="./js/focus-audio.js?v=25"></script>
+  <script defer src="./js/app.js?v=25"></script>
+  <script defer src="./js/motion.js?v=25"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Bỏ qua đến nội dung chính</a>
@@ -146,6 +149,8 @@
             </div>
           </div>
           <div class="goal-actions">
+            <button id="scroll-heatmap" class="button subtle compact goal-action-btn" type="button" aria-label="Xem lịch chuỗi học 30 ngày">Lịch 30 ngày</button>
+            <button id="open-cloud-sync" class="button subtle compact goal-action-btn" type="button" aria-label="Mở đồng bộ dữ liệu đám mây">Đồng bộ</button>
             <button id="open-voucher-jar" class="button secondary compact goal-jar-btn" type="button" aria-label="Mở hũ thưởng tích lũy">🏺 Hũ thưởng (0)</button>
             <button id="open-goal-modal" class="button subtle compact goal-edit-btn" type="button" aria-label="Chỉnh mục tiêu câu hỏi mỗi ngày">Mục tiêu</button>
           </div>
@@ -202,6 +207,10 @@
 
           <div id="exam-grid" class="exam-grid" aria-busy="true"></div>
           <p id="no-exams" class="empty-state hidden">Không tìm thấy bộ đề phù hợp.</p>
+        </section>
+
+        <section id="heatmap-section" class="panel heatmap-panel" aria-label="Lịch chuỗi học 30 ngày">
+          <div id="heatmap-container"></div>
         </section>
       </section>
 
@@ -701,7 +710,7 @@
       </div>
     </section>
 
-    <section id="import-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <section id="import-modal" class="modal import-modal-wide hidden" role="dialog" aria-modal="true" aria-labelledby="import-title">
       <div class="modal-header">
         <div>
           <p class="eyebrow">MỞ RỘNG THƯ VIỆN</p>
@@ -711,19 +720,19 @@
       </div>
       <div class="modal-body">
         <div class="tab-list">
-          <button class="tab active" type="button" data-import-tab="file">Chọn tệp đề có sẵn</button>
-          <button class="tab" type="button" data-import-tab="text">Dán văn bản</button>
+          <button class="tab active" type="button" data-import-tab="file">Chọn tệp / Sao lưu</button>
+          <button class="tab" type="button" data-import-tab="text">Dán đề thông minh</button>
         </div>
         <p id="import-error" class="error-text" role="alert"></p>
         <div id="file-tab" class="import-tab">
-          <p class="muted">Chọn tệp đề thi có sẵn từ điện thoại hoặc máy tính.</p>
+          <p class="muted">Chọn tệp đề thi <code>.json</code> hoặc <code>.txt</code> từ điện thoại hoặc máy tính.</p>
           <label class="file-picker">
             <span aria-hidden="true">↥</span>
-            <b>Chọn tệp đề thi</b>
-            <small>Định dạng .json · tối đa 2 MB</small>
-            <input id="json-file" type="file" accept=".json,application/json,text/plain">
+            <b>Chọn tệp đề thi (.txt / .json)</b>
+            <small>Định dạng .json hoặc .txt · tối đa 2 MB</small>
+            <input id="json-file" type="file" accept=".json,.txt,application/json,text/plain">
           </label>
-          <button id="download-template" class="button subtle full" type="button">Tải tệp mẫu</button>
+          <button id="download-template" class="button subtle full" type="button">Tải tệp mẫu (.json)</button>
           <small class="template-hint muted">Tệp mẫu có đuôi .json để bạn tự biên soạn đề</small>
           <div class="backup-actions">
             <button id="backup-export" class="button secondary" type="button">Sao lưu dữ liệu</button>
@@ -732,19 +741,55 @@
           </div>
         </div>
         <div id="text-tab" class="import-tab hidden">
-          <label class="form-label" for="raw-text">Dán câu hỏi theo mẫu</label>
-          <textarea id="raw-text" rows="8" placeholder="Câu 1: Nội dung câu hỏi?&#10;A. Phương án A&#10;B. Phương án B&#10;C. Phương án C&#10;D. Phương án D&#10;Đáp án: A&#10;Giải thích: Vì..."></textarea>
-          <div class="preview-line">
-            <span id="parse-preview">0 câu nhận diện</span>
-            <span id="parse-error" class="error-text"></span>
+          <div class="import-meta-grid">
+            <label class="form-group">
+              <span class="form-label">Tên bộ đề</span>
+              <input id="raw-title" class="field-input" type="text" maxlength="120" placeholder="Ví dụ: Ôn tập Thuế TNDN">
+            </label>
+            <label class="form-group">
+              <span class="form-label">Danh mục</span>
+              <input id="raw-category" class="field-input" type="text" maxlength="60" placeholder="Ví dụ: Tự tạo">
+            </label>
+            <label class="form-group">
+              <span class="form-label">Độ khó</span>
+              <select id="raw-difficulty" class="field-input" aria-label="Độ khó bộ đề">
+                <option value="Cơ bản">Cơ bản</option>
+                <option value="Trung bình" selected>Trung bình</option>
+                <option value="Nâng cao">Nâng cao</option>
+              </select>
+            </label>
+            <label class="form-group">
+              <span class="form-label">Thời gian (phút)</span>
+              <input id="raw-duration" class="field-input" type="number" min="1" max="300" placeholder="Tự tính">
+            </label>
           </div>
-          <label class="form-label" for="raw-title">Tên bộ đề</label>
-          <input id="raw-title" type="text" placeholder="Ví dụ: Kiến thức tổng hợp">
+          <div class="import-raw-tools">
+            <label class="form-label" for="raw-text">Dán nội dung đề (.txt) hoặc JSON</label>
+            <div class="import-raw-btns">
+              <button id="load-import-sample" class="button subtle compact" type="button">Dán mẫu thử</button>
+              <label class="button secondary compact import-file-btn" for="raw-file-input">
+                <span>Chọn tệp .txt/.json</span>
+                <input id="raw-file-input" class="sr-only" type="file" accept=".txt,.json,text/plain,application/json">
+              </label>
+            </div>
+          </div>
+          <textarea id="raw-text" rows="6" placeholder="Câu 1: Nội dung câu hỏi?&#10;A. Phương án A&#10;*B. Phương án B (đánh dấu đúng)&#10;C. Phương án C&#10;D. Phương án D&#10;Giải thích: Vì..."></textarea>
+          <div class="import-parse-row">
+            <button id="parse-import-btn" class="button secondary compact" type="button">Phân tích &amp; Xem trước</button>
+            <span id="parse-preview" class="muted num">0 câu nhận diện</span>
+          </div>
+          <span id="parse-error" class="error-text" role="alert"></span>
+          <div id="import-preview-panel" class="import-preview-panel hidden" aria-live="polite">
+            <div id="import-preview-summary" class="import-preview-summary"></div>
+            <div id="import-preview-notes" class="import-preview-notes hidden"></div>
+            <div id="import-preview-list" class="import-preview-list" role="list" aria-label="Danh sách câu hỏi xem trước"></div>
+          </div>
         </div>
         <p id="import-message" class="inline-message hidden" role="status"></p>
       </div>
-      <div id="import-text-footer" class="modal-footer hidden">
-        <button id="import-text" class="button primary full" type="button">Tạo bộ đề</button>
+      <div id="import-text-footer" class="modal-footer import-footer-row hidden">
+        <button id="export-import-json-btn" class="button secondary" type="button" disabled>Xuất JSON</button>
+        <button id="save-import-btn" class="button primary" type="button" disabled>Lưu bộ đề</button>
       </div>
     </section>
 
@@ -954,6 +999,87 @@
       </div>
       <div class="modal-footer">
         <button class="button primary full" type="button" data-close-modal>Đóng hũ thưởng</button>
+      </div>
+    </section>
+
+    <section id="exam-date-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="exam-date-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">LỊCH THI CÁ NHÂN</p>
+          <h2 id="exam-date-title">Đặt ngày thi</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="exam-date-exam-name" class="setup-exam-name"></p>
+        <label class="form-group">
+          <span class="form-label">Ngày thi dự kiến</span>
+          <input id="exam-date-input" class="field-input" type="date">
+        </label>
+        <label class="form-group">
+          <span class="form-label">Điểm mục tiêu (1–10, tùy chọn)</span>
+          <input id="exam-target-score-input" class="field-input num" type="number" min="1" max="10" step="0.5" placeholder="Mặc định 8.0">
+        </label>
+        <div id="exam-date-pace-preview" class="exam-date-pace-preview" role="status" aria-live="polite"></div>
+        <p id="exam-date-error" class="error-text" role="alert"></p>
+      </div>
+      <div class="modal-footer exam-date-footer">
+        <button id="exam-date-remove" class="button danger-soft hidden" type="button">Xóa ngày thi</button>
+        <div class="exam-date-footer-right">
+          <button class="button secondary" type="button" data-close-modal>Đóng</button>
+          <button id="exam-date-save" class="button primary" type="button">Lưu ngày thi</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cloud-sync-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-sync-title">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">ĐỒNG BỘ ĐÁM MÂY</p>
+          <h2 id="cloud-sync-title">Đồng bộ dữ liệu</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted sync-intro">Lưu hoặc kéo tiến độ học tập giữa điện thoại và máy tính qua Google Sheets. Bạn chủ động bấm khi cần — không tự gửi ngầm.</p>
+        <div class="sync-form-grid">
+          <label class="form-group">
+            <span class="form-label">Tên đồng bộ</span>
+            <input id="sync-name-input" class="field-input" type="text" maxlength="60" placeholder="Ví dụ: An Nguyen" autocomplete="nickname">
+          </label>
+          <label class="form-group">
+            <span class="form-label">Mã PIN 4 số (tùy chọn)</span>
+            <input id="sync-pin-input" class="field-input num" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" autocomplete="off">
+          </label>
+        </div>
+        <p class="muted sync-pin-hint">Mã PIN chỉ dùng để tạo khóa đồng bộ riêng và không bao giờ hiển thị trong thông báo.</p>
+
+        <div class="sync-status-box">
+          <p id="sync-status-text" class="sync-status-text">Chưa đồng bộ lần nào trên máy này.</p>
+          <p id="sync-meta-row" class="sync-meta-row muted num"></p>
+        </div>
+
+        <div class="sync-action-row">
+          <button id="sync-push-btn" class="button primary" type="button">Đẩy lên mây</button>
+          <button id="sync-pull-btn" class="button secondary" type="button">Kéo về máy</button>
+        </div>
+
+        <p id="sync-feedback" class="sync-feedback hidden" role="status" aria-live="polite"></p>
+
+        <div id="sync-choice-panel" class="sync-choice-panel hidden" role="region" aria-label="Chọn cách áp dụng dữ liệu đám mây">
+          <h3 class="sync-choice-title">Tìm thấy bản lưu trên đám mây</h3>
+          <p id="sync-choice-meta" class="muted num"></p>
+          <p id="sync-choice-summary" class="sync-choice-summary"></p>
+          <div id="sync-choice-diff" class="sync-choice-diff"></div>
+          <div class="sync-choice-actions">
+            <button id="sync-apply-merge" class="button primary" type="button">Gộp dữ liệu</button>
+            <button id="sync-apply-overwrite" class="button danger-soft" type="button">Ghi đè theo mây</button>
+            <button id="sync-apply-cancel" class="button subtle" type="button">Hủy</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="button secondary full" type="button" data-close-modal>Đóng</button>
       </div>
     </section>
 

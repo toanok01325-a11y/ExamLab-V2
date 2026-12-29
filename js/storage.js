@@ -2,8 +2,10 @@
 (function (global) {
   'use strict';
   const PREFIX = 'examlab.v1.';
-  const DATA_KEYS = ['history', 'historySnapshots', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'focus', 'ytSaved', 'notes', 'vouchers', 'toanReplies', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
+  const DATA_KEYS = ['history', 'historySnapshots', 'draft', 'customExams', 'lastResults', 'wrongBook', 'studyGoal', 'examDates', 'dailyActivity', 'syncMeta', 'focus', 'ytSaved', 'notes', 'vouchers', 'toanReplies', 'userName', 'profileName', 'shareResults', 'dailyRewardDate', 'bugBountyDate'];
   const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const UNSAFE_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+  const MAX_ACTIVITY_DAYS = 60;
   const FOCUS_PRESETS = ['25-5', '50-10', '15-3'];
   const YT_VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
   const YT_LIST_ID_RE = /^[a-zA-Z0-9_-]{10,64}$/;
@@ -16,6 +18,9 @@
     lastResults: {},
     wrongBook: [],
     studyGoal: { dailyTarget: 20, dailyDone: {}, streak: 0, lastActiveDate: '' },
+    examDates: {},
+    dailyActivity: {},
+    syncMeta: null,
     focus: { preset: '25-5', autoSwitch: false, sessionsByDate: {} },
     ytSaved: [],
     notes: {},
@@ -39,11 +44,68 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  function isValidCalendarDateKey(dateKey) {
+    const s = String(dateKey || '').trim();
+    if (!DATE_KEY_RE.test(s)) return false;
+    const [y, m, d] = s.split('-').map(Number);
+    if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
+    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    const check = new Date(Date.UTC(y, m - 1, d));
+    return (
+      check.getUTCFullYear() === y &&
+      check.getUTCMonth() === m - 1 &&
+      check.getUTCDate() === d
+    );
+  }
+
   function shiftLocalDateKey(dateKey, deltaDays) {
-    if (!DATE_KEY_RE.test(String(dateKey || ''))) return '';
-    const [y, m, d] = dateKey.split('-').map(Number);
+    if (!isValidCalendarDateKey(dateKey)) return '';
+    const [y, m, d] = String(dateKey).trim().split('-').map(Number);
     const shifted = new Date(y, m - 1, d + deltaDays);
     return toLocalDateKey(shifted);
+  }
+
+  function sanitizeExamDates(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(key => {
+      const id = String(key || '').trim().slice(0, 120);
+      if (!id || UNSAFE_OBJECT_KEYS.has(id)) return;
+      const entry = raw[key];
+      let dateStr = '';
+      let rawTarget = 8;
+      if (typeof entry === 'string') {
+        dateStr = entry.trim();
+      } else if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+        dateStr = String(entry.date || '').trim();
+        if (entry.targetScore !== undefined && entry.targetScore !== null && entry.targetScore !== '') {
+          rawTarget = Number(entry.targetScore);
+        }
+      } else {
+        return;
+      }
+      if (!isValidCalendarDateKey(dateStr)) return;
+      const targetScore = Number.isFinite(rawTarget)
+        ? Math.min(10, Math.max(1, Math.round(rawTarget * 10) / 10))
+        : 8;
+      out[id] = { date: dateStr, targetScore };
+    });
+    return out;
+  }
+
+  function sanitizeDailyActivity(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    const valid = Object.keys(raw)
+      .filter(k => !UNSAFE_OBJECT_KEYS.has(k) && isValidCalendarDateKey(k))
+      .map(k => ({ key: k, val: Math.floor(Number(raw[k])) }))
+      .filter(item => Number.isFinite(item.val) && item.val > 0)
+      .sort((a, b) => a.key.localeCompare(b.key))
+      .slice(-MAX_ACTIVITY_DAYS);
+    valid.forEach(item => {
+      out[item.key] = item.val;
+    });
+    return out;
   }
 
   function sanitizeStudyGoal(value) {
@@ -473,7 +535,61 @@
     },
 
     getLocalDateKey: dateInput => toLocalDateKey(dateInput),
+    isValidCalendarDateKey: dateKey => isValidCalendarDateKey(dateKey),
     shiftLocalDateKey: (dateKey, deltaDays) => shiftLocalDateKey(dateKey, deltaDays),
+    sanitizeExamDates: raw => sanitizeExamDates(raw),
+    getExamDates: () => sanitizeExamDates(read('examDates', defaults.examDates)),
+    setExamDates: map => write('examDates', sanitizeExamDates(map)),
+    getExamDate: examId => {
+      const id = String(examId || '').trim().slice(0, 120);
+      if (!id || UNSAFE_OBJECT_KEYS.has(id)) return null;
+      const map = sanitizeExamDates(read('examDates', defaults.examDates));
+      return Object.prototype.hasOwnProperty.call(map, id) ? map[id] : null;
+    },
+    setExamDate: (examId, dateKeyOrObj, targetScore) => {
+      const id = String(examId || '').trim().slice(0, 120);
+      if (!id || UNSAFE_OBJECT_KEYS.has(id)) return false;
+      const map = sanitizeExamDates(read('examDates', defaults.examDates));
+      let dateStr = '';
+      let rawTarget = targetScore;
+      if (typeof dateKeyOrObj === 'string') {
+        dateStr = dateKeyOrObj.trim();
+      } else if (dateKeyOrObj && typeof dateKeyOrObj === 'object' && !Array.isArray(dateKeyOrObj)) {
+        dateStr = String(dateKeyOrObj.date || '').trim();
+        if (rawTarget === undefined && dateKeyOrObj.targetScore !== undefined) {
+          rawTarget = dateKeyOrObj.targetScore;
+        }
+      }
+      if (!isValidCalendarDateKey(dateStr)) return false;
+      const prev = Object.prototype.hasOwnProperty.call(map, id) ? map[id] : null;
+      const parsedTarget = rawTarget !== undefined && rawTarget !== null && rawTarget !== ''
+        ? Number(rawTarget)
+        : (prev ? prev.targetScore : 8);
+      const cleanTarget = Number.isFinite(parsedTarget)
+        ? Math.min(10, Math.max(1, Math.round(parsedTarget * 10) / 10))
+        : 8;
+      map[id] = { date: dateStr, targetScore: cleanTarget };
+      return write('examDates', map);
+    },
+    removeExamDate: examId => {
+      const id = String(examId || '').trim().slice(0, 120);
+      if (!id || UNSAFE_OBJECT_KEYS.has(id)) return false;
+      const map = sanitizeExamDates(read('examDates', defaults.examDates));
+      if (!Object.prototype.hasOwnProperty.call(map, id)) return true;
+      delete map[id];
+      return write('examDates', map);
+    },
+    sanitizeDailyActivity: raw => sanitizeDailyActivity(raw),
+    getDailyActivity: () => sanitizeDailyActivity(read('dailyActivity', defaults.dailyActivity)),
+    setDailyActivity: map => write('dailyActivity', sanitizeDailyActivity(map)),
+    recordDailyActivity: (count = 1, nowDate) => {
+      const delta = Math.max(0, Math.floor(Number(count) || 0));
+      const dateKey = toLocalDateKey(nowDate);
+      const map = sanitizeDailyActivity(read('dailyActivity', defaults.dailyActivity));
+      if (delta <= 0) return true;
+      map[dateKey] = (map[dateKey] || 0) + delta;
+      return write('dailyActivity', sanitizeDailyActivity(map));
+    },
     getStudyGoal: () => sanitizeStudyGoal(read('studyGoal', defaults.studyGoal)),
     setStudyGoal: value => write('studyGoal', sanitizeStudyGoal(value)),
     setDailyTarget: target => {
@@ -498,7 +614,11 @@
         goal.streak = 1;
       }
       goal.lastActiveDate = today;
-      return write('studyGoal', goal);
+      const ok = write('studyGoal', goal);
+      if (delta > 0) {
+        Store.recordDailyActivity(delta, nowDate);
+      }
+      return ok;
     },
 
     getNotes: () => {
